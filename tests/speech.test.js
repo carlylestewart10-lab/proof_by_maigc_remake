@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {speech} from '../src/ui/speech.js';
+import {portrait} from '../src/art/portraits.js';
 import {conversation} from '../src/game/story.js';
 import {types} from '../src/content/entities.js';
 import {tasks} from '../src/content/dialogue.js';
@@ -77,4 +78,34 @@ test('speech pauses, finishes, skips, stops and supports reduced motion',t=>{
   voice.play({speaker:'fisher',text:'Aye, lad.'});
   assert.equal(elements.words.textContent,'Aye, lad.');
   assert.ok(!queued && !elements.portrait.hidden);
+});
+
+
+test('Greyhaven and Crescent Bay portraits share the dialogue canvas and preserve expression frames',t=>{
+  globalThis.document={
+    createElement(){
+      const canvas={};
+      const operations=[];
+      const ctx={canvas,fillRect(...args){operations.push([this.fillStyle,...args]);},
+        drawImage(source,...args){operations.push([source.getContext('2d').operations,...args]);},operations};
+      canvas.getContext=()=>ctx;
+      return canvas;
+    }
+  };
+  t.after(()=>{delete globalThis.document;});
+  const speakers=Object.entries(tasks).filter(([,task])=>!task.speaker).map(([id])=>id);
+  const signatures=new Set();
+  for(const speaker of [...speakers,'healer',{id:'islander',variant:9}]){
+    const idle=portrait(speaker),talking=portrait(speaker,{talk:true}),blinking=portrait(speaker,{blink:true});
+    for(const frame of [idle,talking,blinking]){
+      assert.equal(frame.width,40);
+      assert.equal(frame.height,40);
+      assert.equal(frame.getContext('2d').imageSmoothingEnabled,false);
+    }
+    const art=idle.getContext('2d').operations;
+    signatures.add(JSON.stringify(art));
+    assert.notDeepEqual(talking.getContext('2d').operations,art);
+    assert.notDeepEqual(blinking.getContext('2d').operations,art);
+  }
+  assert.equal(signatures.size,speakers.length+2);
 });

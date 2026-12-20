@@ -37,7 +37,7 @@ Write each character’s phrasing in [dialogue](../src/content/dialogue.js), inc
 
 A dialogue’s `next()` returns the following page when the player advances. Georg grants the primer in this step so closing his greeting early keeps his diamond and introductory lesson available. The lesson uses `spotlight: 'proficiency'` to highlight the bar until the player continues or closes the panel.
 
-[Speech](../src/ui/speech.js) handles pacing, punctuation, skipping and reduced motion. [Portraits](../src/art/portraits.js) share coat colours with [walking sprites](../src/art/actors.js). The `pleased` flag changes the expression after a favour. Check the resting and speaking frames when adding a character.
+[Speech](../src/ui/speech.js) handles pacing, punctuation, skipping and reduced motion. [Portraits](../src/art/portraits.js) use flat backgrounds and coarse native pixels, matching the Crescent Bay dialogue style. Greyhaven’s seven busts share coat colours with [walking sprites](../src/art/actors.js); the Bay portraits crop the corresponding [resident sprites](../src/art/islanders.js). All are enlarged without smoothing into the shared 40-pixel dialogue canvas. The `pleased` flag changes the expression after a favour. Check the resting, speaking and blinking frames when adding a character.
 
 ## Change the proof journey
 
