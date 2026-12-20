@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {appearance,cast} from '../src/content/characters.js';
+import {appearance,cast,character,islanders,boatCrew} from '../src/content/characters.js';
 import {crescent} from '../src/content/places/crescent.js';
 import {makeMap} from '../src/game/terrain.js';
 import {portrait} from '../src/art/portraits.js';
@@ -83,5 +83,22 @@ test('sideways eyes remain separated at world scale',()=>{
     assert.equal(c.pixels[start+(compact?1:2)],ink,o.name||o.id);
     assert.notEqual(c.pixels[start+(compact?3:4)],ink,o.name||o.id);
     assert.equal(c.pixels[start+(compact?4:5)],ink,o.name||o.id);
+  }
+});
+
+
+test('gender and expression stay consistent from the roster to dialogue',()=>{
+  const crowd=makeMap(crescent).residents.filter(o=>['islander','boatman'].includes(o.id));
+  const roster=new Map([...islanders,...boatCrew].map(o=>[o.name,o.gender]));
+  for(const o of crowd){
+    assert.equal(appearance(o).gender,roster.get(o.name));
+    assert.equal(appearance({id:o.id,variant:o.variant}).gender,roster.get(o.name));
+  }
+  for(const look of Object.values(cast))assert.ok(look.gender);
+  assert.equal(character({gender:'female'}).feminine,true);
+  assert.equal(character({gender:'female',feminine:false}).feminine,false);
+  for(const id of ['farmer','herder','weaver']){
+    assert.equal(cast[id].gender,'female');
+    assert.notDeepEqual(portrait(id).pixels,portrait(id,{talk:true}).pixels);
   }
 });

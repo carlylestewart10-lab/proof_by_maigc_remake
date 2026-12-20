@@ -37,10 +37,12 @@ The [cast](../src/content/characters.js) is the single source for world sprites 
 
 ```js
 courier:character({
-  shape:'long', skin:skins[1], hair:hair[4], style:'braids',
+  gender:'female', mood:'wry', shape:'long', skin:skins[1], hair:hair[4], style:'braids',
   hat:'wrap', hatColor:dyes[2], outfit:'satchel', coat:dyes[0], height:1
 }),
 ```
+
+Set `gender` in the cast or the island roster. The female preset adds a softer jaw, lashes and a gentle expression. Set `feminine` explicitly to override that default. Choose `warm`, `wry` or `gentle` for the resting expression. Hair, clothing and tools remain independent. The original oval template keeps its own expression strokes.
 
 Place the character with `put('courier', x, y)` and pass `speaker:'courier'` in their dialogue. Give a new speaking role its own conversation rule. For an ordinary resident, reuse `put('islander', x, y, variant)` and pass the same ID and variant to speech. The variant selects a stable combination without changing when the character moves.
 

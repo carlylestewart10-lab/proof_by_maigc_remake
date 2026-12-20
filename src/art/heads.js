@@ -119,17 +119,48 @@ function face(p,look,{side,y},expression){
     oval(x,y+1,w,r,shade);box(x-w+1,y-2,2*w-2,7,mid);box(x-w+2,y,2*w-4,4,light);
     box(x-7,y+1,2,3,mid);
   }
+  if(look.feminine){
+    // A tapered jaw and a hint of colour below the eyes.
+    box(x-3,y+4,7,2,mid);
+    box(x-2,y+5,5,1,light);
+    if(!side){
+      box(-5,y+2,2,1,mid);box(4,y+2,2,1,mid);
+      if(look.mood==='wry'){dot(-4,y+3,shade);dot(4,y+3,shade);}
+    }
+  }
   if(look.earring)box(x-w-1,y+4,2,2,gold);
   // Leave at least one skin pixel between the eyes even when turned.
   const eyeWidth=compact&&!expression?1:2;
   const left=side?(compact?-1:0):-eyes,right=compact?2:eyes;
-  for(const u of [left,right])box(x+u,y+(blink?1:0),blink?2:eyeWidth,blink?1:expression&&compact?2:3,compact?'#201c24':ink);
+  const eyeInk=compact?'#201c24':ink;
+  for(const u of [left,right]){
+    const h=look.feminine||expression&&compact?2:3;
+    box(x+u,y+(blink?1:0),blink?2:eyeWidth,blink?1:h,eyeInk);
+    if(look.feminine&&!side){
+      const outer=u===left?u-1:u+eyeWidth;
+      dot(outer,y,eyeInk);
+      if(expression&&!blink){
+        box(u,y-2-(look.mood==='wry'&&u===left?1:0),2,1,root);
+      }
+    }
+  }
   if(beard==='long'){
     oval(x,y+5,5,3,root);box(x-3,y+4,7,5,shine);box(x-2,y+8,4,2,shine);
     box(x-4,y+3,9,2,'#e8d6b5');
   }else if(beard){
     oval(x,y+5,5,4,root);box(x-4,y+4,8,2,shine);
     if(beard==='rough')poly([x-5,y+5,x+5,y+5,x+4,y+9,x,y+11,x-4,y+8],root);
+  }
+  if(look.feminine&&!beard){
+    const lip=y+mouth,colour='#713938';
+    if(talk){
+      box(x-1,lip,3,2,ink);box(x,lip+1,2,1,'#c77364');
+    }else{
+      box(x-1,lip,3,1,colour);
+      if(pleased||look.mood==='warm')dot(x-2,lip-1,colour);
+      if(pleased||look.mood==='warm'||look.mood==='wry')dot(x+2,lip-1,colour);
+    }
+    return;
   }
   if(expression||beard||!compact){
     const lip=y+(beard==='short'?5:mouth);
@@ -140,8 +171,15 @@ function face(p,look,{side,y},expression){
 }
 
 export function head(p,look,pose,expression){
-  const {box,oval,line,dot}=p,{up,y}=pose;
+  const {box,oval,line,dot,poly}=p,{up,y}=pose;
   const {shape,style,hair}=look,[root,shine]=hair;
+  if(style==='ponytail'){
+    const a=pose.side?-9:-7;
+    oval(a,y-3,4,5,ink);oval(a,y-3,3,4,root);
+    poly([a-2,y-4,a+2,y-3,a+1,y+6,a-5,y+10,a-3,y+3],root);
+    line(a-2,y-1,a-3,y+6,shine);
+    box(a-2,y-5,5,2,look.coat[2]);
+  }
   if(style==='silver'||style==='waves'){
     for(const d of [-1,1]){
       oval(d*7,y+3,3,7,root);
@@ -170,6 +208,11 @@ export function head(p,look,pose,expression){
   }else if(style!=='silver'){
     box(-6,y-6,13,4,root);box(-5,y-7,6,1,shine);
     detail(p,style,y,hair,look.coat,pose.side);
+  }
+  if(look.feminine&&shape!=='oval'&&!up){
+    box(-6,y-4,2,5,root);box(-5,y-4,3,2,root);
+    line(-5,y-4,-3,y-5,shine);
+    if(!pose.side)box(5,y-4,2,4,root);
   }
   hatLayer(p,look,y,pose.side);
 }

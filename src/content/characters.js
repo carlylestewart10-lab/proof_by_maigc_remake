@@ -30,6 +30,8 @@ const base={
 };
 export function character(parts){
   const look={...base,...parts};
+  look.feminine??=look.gender==='female';
+  look.mood??=look.feminine?'gentle':'neutral';
   look.hand??=look.skin[1];
   look.hatColor??=look.coat;
   look.background??=look.coat[0];
@@ -37,39 +39,71 @@ export function character(parts){
 }
 
 export const cast={
-  player:character({...village,outfit:'traveller',coat:coats.player,style:'tousled'}),
-  elder:character({...village,hair:['#968777','#d7cfb5'],beard:'long',outfit:'robe',coat:coats.elder,tool:'cane'}),
-  woodcutter:character({...village,hat:'cap',background:'#47232a',outfit:'work',coat:coats.woodcutter,tool:'axe'}),
-  farmer:character({...village,hair:['#7e452d','#aa6742'],hat:'field',outfit:'work',coat:coats.farmer,tool:'grain'}),
-  herder:character({...village,hat:'bonnet',coat:coats.herder,outfit:'work',tool:'crook'}),
-  cook:character({...village,hat:'wool',coat:coats.cook,outfit:'work',tool:'pot'}),
-  weaver:character({...village,hat:'wrap',earring:true,coat:coats.weaver,outfit:'work',tool:'yarn'}),
-  fisher:character({...village,hat:'patched',coat:coats.fisher,outfit:'work',tool:'rod'}),
-  healer:character({
+  player:character({gender:'male',...village,outfit:'traveller',coat:coats.player,style:'tousled'}),
+  elder:character({gender:'male',...village,hair:['#968777','#d7cfb5'],beard:'long',outfit:'robe',coat:coats.elder,tool:'cane'}),
+  woodcutter:character({gender:'male',...village,hat:'cap',background:'#47232a',outfit:'work',coat:coats.woodcutter,tool:'axe'}),
+  farmer:character({gender:'female',...village,hair:['#7e452d','#be7542'],style:'braids',mood:'wry',hat:'field',outfit:'work',coat:coats.farmer,tool:'grain'}),
+  herder:character({gender:'female',...village,style:'waves',hair:['#80502d','#d79a51'],mood:'warm',hat:'bonnet',coat:coats.herder,outfit:'work',tool:'crook'}),
+  cook:character({gender:'male',...village,hat:'wool',coat:coats.cook,outfit:'work',tool:'pot'}),
+  weaver:character({gender:'female',...village,style:'ponytail',hair:['#392735','#844d58'],mood:'gentle',hat:'wrap',earring:true,coat:coats.weaver,outfit:'work',tool:'yarn'}),
+  fisher:character({gender:'male',...village,hat:'patched',coat:coats.fisher,outfit:'work',tool:'rod'}),
+  healer:character({gender:'female',
     shape:'oval',skin:['#975b43','#c38458','#e7ac78'],hair:['#57464d','#c8b4a0'],style:'silver',hairBase:'#74636a',jewel:'#e5ba69',
     hat:'feathers',hatColor:['#503843','#d1ad61','#7cceb2'],outfit:'shawl',
     coat:['#3c2748','#79578c','#bfa0c2'],tool:'orb',height:4,hand:'#c18252',background:'#49394f'
   })
 };
 
+export const islanders=[
+  {name:'Lior',gender:'male'},{name:'Mika',gender:'female'},{name:'Eren',gender:'male'},
+  {name:'Hana',gender:'female'},{name:'Nima',gender:'female'},{name:'Rafi',gender:'male'},
+  {name:'Kesh',gender:'male'},{name:'Yara',gender:'female'},{name:'Nuri',gender:'male'},
+  {name:'Aven',gender:'male'},{name:'Mira',gender:'female'},{name:'Dara',gender:'female'},
+  {name:'Sela',gender:'female'},{name:'Iren',gender:'male'},{name:'Runa',gender:'female'},
+  {name:'Kato',gender:'male'},{name:'Luma',gender:'female'},{name:'Zari',gender:'female'},
+  {name:'Nash',gender:'male'},{name:'Tavi',gender:'male'},{name:'Oren',gender:'male'},
+  {name:'Veya',gender:'female'},{name:'Sima',gender:'female'},{name:'Rian',gender:'male'},
+  {name:'Amra',gender:'female'},{name:'Hali',gender:'female'},{name:'Toren',gender:'male'},
+  {name:'Jessa',gender:'female'},{name:'Raya',gender:'female'},{name:'Maren',gender:'female'},
+  {name:'Nilo',gender:'male'},{name:'Kira',gender:'female'},{name:'Teren',gender:'male'},
+  {name:'Lina',gender:'female'},{name:'Ivo',gender:'male'},{name:'Sana',gender:'female'},
+  {name:'Deni',gender:'male'},{name:'Asha',gender:'female'},{name:'Nera',gender:'female'},
+  {name:'Zeno',gender:'male'},{name:'Arin',gender:'male'},{name:'Lani',gender:'female'},
+  {name:'Nami',gender:'female'},{name:'Rilo',gender:'male'},{name:'Yani',gender:'female'},
+  {name:'Tova',gender:'female'},{name:'Esha',gender:'female'},{name:'Rami',gender:'male'},
+  {name:'Tari',gender:'female'},{name:'Nira',gender:'female'},{name:'Rika',gender:'female'},
+  {name:'Ansel',gender:'male'},{name:'Milo',gender:'male'},{name:'Esra',gender:'female'},
+  {name:'Vani',gender:'female'},{name:'Kavi',gender:'male'}
+];
+export const boatCrew=[
+  {name:'Soren',gender:'male',variant:56},{name:'Ilya',gender:'female',variant:57},{name:'Tala',gender:'female',variant:58}
+];
+
 const styles=['bun','crop','curls','crop','braids','crop','crop','knot','crop','crop','flowers','crest'];
 const hats=[null,'straw',null,'wrap',null,null,'scarf',null,'hood',null,null,null];
-function resident(i){
+const looseStyles=['waves','ponytail','braids','curls','waves','bun'];
+function resident(i,gender){
   const j=i%styles.length;
+  const female=gender==='female';
+  const style=female&&styles[j]==='crop'?looseStyles[Math.floor(i/2)%looseStyles.length]:styles[j];
   return character({
+    gender,mood:female?['warm','wry','gentle'][i%3]:'neutral',
     shape:['round','broad','long'][Math.floor(i/4)%3],skin:skins[(i*3)%skins.length],
-    hair:hair[(i+Math.floor(i/12)*2)%hair.length],style:styles[j],hat:hats[j],hatColor:hats[j]==='straw'?['#593028','#cf8536','#f9c459']:undefined,
-    beard:j===5?'short':null,earring:i%2===0,
+    hair:hair[(i+Math.floor(i/12)*2)%hair.length],style,hat:hats[j],hatColor:hats[j]==='straw'?['#593028','#cf8536','#f9c459']:undefined,
+    beard:!female&&j===5?'short':null,earring:i%2===0,
     coat:dyes[(i*5+Math.floor(i/8))%dyes.length],
     outfit:['dress','satchel','tunic'][i%3],tool:i%7===2?'stick':i%7===4?'fruit':null,
     width:[6,5,7,5,6][i%5],height:[0,2,-2,1,-1,3,-2][i%7]
   });
 }
 
-const residents=[];
+const residents={islander:[],boatman:[]};
 export function appearance(speaker){
   const {id,variant=0}=typeof speaker==='string'?{id:speaker}:speaker;
   if(Object.hasOwn(cast,id))return cast[id];
-  if(id==='islander'||id==='boatman')return residents[variant]??=resident(variant);
+  if(id==='islander'||id==='boatman'){
+    const member=id==='islander'?islanders[variant]:boatCrew.find(o=>o.variant===variant);
+    return residents[id][variant]??=resident(variant,member?.gender??'male');
+  }
   throw Error('Missing character appearance: '+id);
 }

@@ -1,3 +1,4 @@
+import {islanders,boatCrew} from '../characters.js';
 import {rng,noise} from '../../random.js';
 
 const crag=noise(462),growth=noise(885);
@@ -64,8 +65,10 @@ export const crescent={
     for(const [x,y,u,v] of [[93,86,87,78],[91,70,98,63],[77,76,64,82],[35,57,43,45],
       [61,47,76,43],[103,40,112,37],[117,72,132,79],[162,64,153,52],[139,40,128,40],
       [93,86,105,91],[30,89,23,101],[105,91,117,95]])patrol(x,y,u,v);
-    for(const [name,x,y,u,v] of [['Soren',84,94,90,96],['Ilya',99,96,104,96],['Tala',110,98,115,99]]){
-      const o=patrol(x,y,u,v,'boatman');o.name=name;o.voice=name;
+    for(const [index,[x,y,u,v]] of [[84,94,90,96],[99,96,104,96],[110,98,115,99]].entries()){
+      const {name,variant}=boatCrew[index];
+      const o=put('boatman',x,y,variant,[u,v]);o.name=name;o.voice=name;
+      resident=Math.max(resident,variant+1);
     }
     for(const [i,[x,y]] of [[83,100],[96,102],[106,104],[116,106],[125,108]].entries())
       put('canoe',x,y,i);
@@ -120,10 +123,8 @@ export const crescent={
       const distance=o=>Math.hypot(o.x-x,o.y-y);
       monkeyTrees.reduce((a,b)=>distance(a)<distance(b)?a:b).monkey=true;
     }
-    const names=['Lior','Mika','Eren','Hana','Nima','Rafi','Kesh','Yara','Nuri','Aven','Mira','Dara','Sela','Iren','Runa','Kato','Luma','Zari','Nash','Tavi','Oren','Veya','Sima','Rian','Amra','Hali','Toren','Jessa','Raya','Maren','Nilo','Kira','Teren','Lina','Ivo','Sana','Deni','Asha','Nera','Zeno','Arin','Lani','Nami','Rilo','Yani','Tova','Esha','Rami','Tari','Nira','Rika','Ansel','Milo','Esra','Vani','Kavi'];
-    let i=0;
     for(const o of objects){
-      if(o.id==='islander')o.name=names[i++];
+      if(o.id==='islander')o.name=islanders[o.variant].name;
       if(o.routine)o.routine.time+=o.variant*1.71;
     }
   }
