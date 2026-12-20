@@ -44,7 +44,7 @@ courier:character({
 
 Place the character with `put('courier', x, y)` and pass `speaker:'courier'` in their dialogue. Give a new speaking role its own conversation rule. For an ordinary resident, reuse `put('islander', x, y, variant)` and pass the same ID and variant to speech. The variant selects a stable combination without changing when the character moves.
 
-- [Faces](../src/art/heads.js) define the eye spacing, jaw and mouth offset for round, broad, long and oval heads. Hair, beards, earrings and hats are separate layers. The oval template retains Adaria’s original fine expression strokes.
+- [Faces](../src/art/heads.js) define the eye spacing, jaw and mouth offset for compact, round, broad, long and oval heads. The compact preset preserves Greyhaven’s original narrow eyes and hairline in the world. Its portrait lifts the fringe and leaves more room for the mouth. Side views keep a skin-coloured gap between the eyes. Hair, beards, earrings and hats are separate layers. The oval template retains Adaria’s original fine expression strokes.
 - [Composition](../src/art/islanders.js) combines the outfit, head and equipment. Clothing and skin palettes use shadow, base and highlight colours. Hat colour defaults to the coat palette. Hair uses a base and highlight.
 - [Portraits](../src/art/portraits.js) frame the same front-facing sprite around the eye row. Expressions are drawn relative to that row. The feather crown gets extra space above the eyes.
 

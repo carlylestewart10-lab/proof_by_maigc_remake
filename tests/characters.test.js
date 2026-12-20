@@ -59,3 +59,29 @@ test('every face speaks below its eyes, independently of height, hat and beard',
     if(who.id)assert.deepEqual(appearance(who),appearance({id:who.id,variant:who.variant}));
   }
 });
+
+test('the traveller keeps the pre-rework face and hair in every direction and stride',()=>{
+  const hash=createHash('sha256');
+  for(const face of ['down','left','right','up'])for(let n=0;n<4;n++){
+    const c=characterSprite({id:'player',face},n,{inventory:{}});
+    for(let y=-32;y< -15-n%2;y++){
+      const centre=(c.height+y)*c.width+c.width/2;
+      hash.update(Buffer.from(c.pixels.slice(centre-8,centre+8).buffer));
+    }
+  }
+  assert.equal(hash.digest('hex'),'dc310d8150e9ec0f7ebd9dd18249d4a3407784529218eb7d4499634e58571705');
+});
+
+test('sideways eyes remain separated at world scale',()=>{
+  const crowd=makeMap(crescent).residents.filter(o=>['islander','boatman'].includes(o.id));
+  for(const o of [...Object.keys(cast).map(id=>({id})),...crowd]){
+    const look=appearance(o);
+    if(look.shape==='oval')continue; // Covered by the original-frame test.
+    const c=characterSprite({...o,face:'right'},0,{inventory:{}});
+    const start=(c.height-20-look.height)*c.width+c.width/2;
+    const compact=look.shape==='compact',ink=compact?0x201c24ff:0x211c26ff;
+    assert.equal(c.pixels[start+(compact?1:2)],ink,o.name||o.id);
+    assert.notEqual(c.pixels[start+(compact?3:4)],ink,o.name||o.id);
+    assert.equal(c.pixels[start+(compact?4:5)],ink,o.name||o.id);
+  }
+});

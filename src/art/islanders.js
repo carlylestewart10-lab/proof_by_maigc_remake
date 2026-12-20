@@ -87,7 +87,7 @@ function equipment(p,{tool,coat:[,,trim]},{y,step,side,up,bag}){
 
 const outfits={tunic,dress:tunic,satchel:tunic,shawl,work:workClothes,robe:workClothes,traveller:workClothes};
 export const eyeHeight=look=>20+look.height;
-export function compose(look,face='down',step=0,bag={},expression={}){
+export function compose(look,face='down',step=0,bag={},expression){
   const pose={side:face==='left'||face==='right',up:face==='up',step,bag,y:-eyeHeight(look)-step%2};
   const height=eyeHeight(look)+(look.hat==='feathers'?22:16);
   return sprite(40,Math.max(35,height),p=>{

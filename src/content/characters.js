@@ -23,6 +23,7 @@ const coats={
 };
 
 // Each palette runs from shadow to highlight. The same recipe feeds both views.
+const village={shape:'compact',skin:['#ac633f','#e39c5b','#f6bf79'],hair:['#482b25','#76432b'],style:'fringe'};
 const base={
   shape:'round',skin:skins[2],hair:hair[5],style:'crop',hat:null,beard:null,
   outfit:'tunic',coat:dyes[0],tool:null,width:6,height:0
@@ -36,14 +37,14 @@ export function character(parts){
 }
 
 export const cast={
-  player:character({outfit:'traveller',coat:coats.player,style:'tousled'}),
-  elder:character({shape:'long',hair:hair[3],style:'waves',beard:'long',outfit:'robe',coat:coats.elder,tool:'cane'}),
-  woodcutter:character({shape:'broad',skin:skins[4],hair:hair[4],beard:'short',hat:'cap',outfit:'work',coat:coats.woodcutter,tool:'axe'}),
-  farmer:character({style:'braids',hair:hair[4],hat:'field',hatColor:dyes[2],outfit:'work',coat:coats.farmer,tool:'grain'}),
-  herder:character({style:'waves',hair:['#74442a','#cc914a'],hat:'bonnet',smile:true,coat:coats.herder,outfit:'work',tool:'crook'}),
-  cook:character({shape:'broad',style:'curls',hat:'wool',smile:true,coat:coats.cook,outfit:'work',tool:'pot'}),
-  weaver:character({shape:'long',skin:skins[4],style:'braids',hair:hair[2],hat:'wrap',earring:true,coat:coats.weaver,outfit:'work',tool:'yarn'}),
-  fisher:character({shape:'long',skin:skins[0],style:'waves',hair:['#443937','#ac9884'],hat:'patched',beard:'rough',coat:coats.fisher,outfit:'work',tool:'rod'}),
+  player:character({...village,outfit:'traveller',coat:coats.player,style:'tousled'}),
+  elder:character({...village,hair:['#968777','#d7cfb5'],beard:'long',outfit:'robe',coat:coats.elder,tool:'cane'}),
+  woodcutter:character({...village,hat:'cap',background:'#47232a',outfit:'work',coat:coats.woodcutter,tool:'axe'}),
+  farmer:character({...village,hair:['#7e452d','#aa6742'],hat:'field',outfit:'work',coat:coats.farmer,tool:'grain'}),
+  herder:character({...village,hat:'bonnet',coat:coats.herder,outfit:'work',tool:'crook'}),
+  cook:character({...village,hat:'wool',coat:coats.cook,outfit:'work',tool:'pot'}),
+  weaver:character({...village,hat:'wrap',earring:true,coat:coats.weaver,outfit:'work',tool:'yarn'}),
+  fisher:character({...village,hat:'patched',coat:coats.fisher,outfit:'work',tool:'rod'}),
   healer:character({
     shape:'oval',skin:['#975b43','#c38458','#e7ac78'],hair:['#57464d','#c8b4a0'],style:'silver',hairBase:'#74636a',jewel:'#e5ba69',
     hat:'feathers',hatColor:['#503843','#d1ad61','#7cceb2'],outfit:'shawl',
@@ -57,7 +58,7 @@ function resident(i){
   const j=i%styles.length;
   return character({
     shape:['round','broad','long'][Math.floor(i/4)%3],skin:skins[(i*3)%skins.length],
-    hair:hair[(i+Math.floor(i/12)*2)%hair.length],style:styles[j],hat:hats[j],
+    hair:hair[(i+Math.floor(i/12)*2)%hair.length],style:styles[j],hat:hats[j],hatColor:hats[j]==='straw'?['#593028','#cf8536','#f9c459']:undefined,
     beard:j===5?'short':null,earring:i%2===0,
     coat:dyes[(i*5+Math.floor(i/8))%dyes.length],
     outfit:['dress','satchel','tunic'][i%3],tool:i%7===2?'stick':i%7===4?'fruit':null,

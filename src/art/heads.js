@@ -10,7 +10,7 @@ function feathers(p,x,y,[band,trim,jewel]){
   for(let i=-5;i<6;i+=4)b(i,1,2,2,'#7d5148');
   b(-1,1,2,3,jewel);
 }
-function detail(p,style,y,[root,shine],[dark,cloth,trim],up){
+function detail(p,style,y,[root,shine],[dark,cloth,trim],side){
   const {box,oval,line,poly,dot}=p;
   switch(style){
     case 'straw':
@@ -23,7 +23,7 @@ function detail(p,style,y,[root,shine],[dark,cloth,trim],up){
       oval(0,y-7,8,4,ink);oval(0,y-7,7,3,cloth);
       line(-7,y-6,4,y-10,trim,2);line(1,y-8,6,y-6,dark,2);
       if(style==='wrap')oval(0,y-6,1,1,gold);
-      else for(const x of [-8,6])box(x,y-5,3,11,cloth);
+      else for(const x of [-8,side?8:6])box(x,y-5,3,11,cloth);
       break;
     case 'curls':
     case 'flowers':
@@ -43,8 +43,8 @@ function detail(p,style,y,[root,shine],[dark,cloth,trim],up){
       break;
     case 'braids':
       for(const d of [-1,1]){
-        for(let j=0;j<4;j++)oval(d*(7+j%2),y+3*j,2,2,root);
-        box(7*d-1,y+8,3,2,gold);
+        for(let j=0;j<4;j++)oval(d*(7+j%2)+(side&&d>0?2:0),y+3*j,2,2,root);
+        box(7*d-1+(side&&d>0?2:0),y+8,3,2,gold);
       }
       break;
     case 'scarf':
@@ -62,16 +62,19 @@ function detail(p,style,y,[root,shine],[dark,cloth,trim],up){
 
 // Coordinates are relative to the eye row. Expressions move with the head.
 export const shapes={
-  round:{width:6,radius:6,eyes:3,mouth:4},
+  compact:{width:5,radius:5,eyes:3,mouth:4},
+  round:{width:6,radius:5,eyes:3,mouth:4},
   broad:{width:7,radius:5,eyes:3,mouth:4},
-  long:{width:6,radius:7,eyes:3,mouth:5},
+  long:{width:6,radius:6,eyes:3,mouth:5},
   oval:{width:6,radius:5,eyes:3,mouth:4,fineExpression:true}
 };
 
-function hatLayer(p,{hat,hatColor, hair},y,up){
+function hatLayer(p,{hat,hatColor,hair},y,side){
   const {box,oval,line,dot,poly}=p,[dark,cloth,trim]=hatColor;
   if(hat==='feathers')return feathers(p,0,y-7,hatColor);
-  if(hat==='field'){
+  if(hat==='cap'){
+    oval(0,y-5,7,4,dark);box(-7,y-4,15,3,trim);box(-6,y-4,12,1,'#bd935f');
+  }else if(hat==='field'){
     poly([-8,y-5,-5,y-11,5,y-11,8,y-5],ink);
     box(-5,y-10,11,5,cloth);box(-6,y-7,13,2,dark);
     box(-12,y-5,25,3,ink);box(-11,y-5,23,2,trim);
@@ -80,65 +83,93 @@ function hatLayer(p,{hat,hatColor, hair},y,up){
     poly([-9,y-5,-7,y-10,-4,y-11,5,y-9,8,y-5],cloth);
     box(-7,y-9,4,3,'#956943');dot(-6,y-9,gold);
     line(-9,y-4,7,y-6,trim,2);
-  }else if(['wool','cap','bonnet'].includes(hat)){
+  }else if(['wool','bonnet'].includes(hat)){
     oval(hat==='wool'?-1:0,y-7,8,4,ink);
     oval(hat==='wool'?-1:0,y-7,7,3,cloth);
     box(-8,y-6,17,3,dark);box(-7,y-5,15,1,trim);
     if(hat==='bonnet'){oval(-7,y-6,2,2,cream);dot(-7,y-6,gold);}
-  }else detail(p,hat,y,hair,hatColor,up);
+  }else detail(p,hat,y,hair,hatColor,side);
 }
 
-export function head(p,look,{side,up,y},{talk,blink,pleased}){
-  const {box,oval,line,dot,poly}=p;
-  const {shape,style,hair,skin,beard}=look;
-  const [root,shine]=hair,[shade,mid,light]=skin;
-  const {width:w,radius:r,eyes,mouth}=shapes[shape],x=side?2:0;
-  const ovalFace=shape==='oval';
+// A directional pose controls the hairline, cheek and eye spacing together.
+// At world scale the compact face leaves its smile implied by the cheek.
+function face(p,look,{side,y},expression){
+  const {box,oval,dot,poly}=p;
+  const {shape,skin,beard,hair}=look;
+  const [shade,mid,light]=skin,[root,shine]=hair;
+  const {width:w,radius:r,eyes,mouth}=shapes[shape];
+  const {talk,blink,pleased}=expression||{};
+  const x=side?2:0;
+  if(shape==='oval'){
+    oval(x,y+1,w,r,shade);box(x-5,y-1,10,6,mid);box(x-4,y+1,8,3,light);
+    for(const u of [-eyes,eyes])box(x+u,y,2,2,'#28282d');
+    box(x-1,y+mouth,3,1,'#714c42');
+    if(look.jewel)dot(x,y-2,look.jewel);
+    return;
+  }
+  const compact=shape==='compact';
+  if(compact){
+    box(x-5,y-1,10,6,shade);box(x-4,y-2,9,7,mid);
+    if(expression){
+      oval(x,y+3,5,4,mid);
+      box(x-4,y,8,5,light);
+    }else box(x-4,y,8,4,light);
+    box(x-4,y+3,2,1,'#d97d52');box(x-6,y+1,1,2,'#d18a52');
+  }else{
+    oval(x,y+1,w,r,shade);box(x-w+1,y-2,2*w-2,7,mid);box(x-w+2,y,2*w-4,4,light);
+    box(x-7,y+1,2,3,mid);
+  }
+  if(look.earring)box(x-w-1,y+4,2,2,gold);
+  // Leave at least one skin pixel between the eyes even when turned.
+  const eyeWidth=compact&&!expression?1:2;
+  const left=side?(compact?-1:0):-eyes,right=compact?2:eyes;
+  for(const u of [left,right])box(x+u,y+(blink?1:0),blink?2:eyeWidth,blink?1:expression&&compact?2:3,compact?'#201c24':ink);
+  if(beard==='long'){
+    oval(x,y+5,5,3,root);box(x-3,y+4,7,5,shine);box(x-2,y+8,4,2,shine);
+    box(x-4,y+3,9,2,'#e8d6b5');
+  }else if(beard){
+    oval(x,y+5,5,4,root);box(x-4,y+4,8,2,shine);
+    if(beard==='rough')poly([x-5,y+5,x+5,y+5,x+4,y+9,x,y+11,x-4,y+8],root);
+  }
+  if(expression||beard||!compact){
+    const lip=y+(beard==='short'?5:mouth);
+    box(x-1,lip,talk||beard?3:2,talk?2:1,talk?ink:beard?'#655248':shade);
+    if(talk&&beard==='short')box(x-1,lip+1,3,1,'#c67756');
+    if(pleased&&!talk){dot(x-2,lip-1,shade);dot(x+1,lip-1,shade);}
+  }
+}
+
+export function head(p,look,pose,expression){
+  const {box,oval,line,dot}=p,{up,y}=pose;
+  const {shape,style,hair}=look,[root,shine]=hair;
   if(style==='silver'||style==='waves'){
     for(const d of [-1,1]){
       oval(d*7,y+3,3,7,root);
       line(d*8,y+1,d*8,y+8,shine);
     }
   }
-  oval(0,y,8,8,ovalFace?'#302a33':ink);
-  oval(0,y-1,7,7,look.hairBase||root);
-  if(!up){
-    oval(x,y+1,w,r,shade);
-    box(x-w+1,y-1,2*w-2,6,mid);
-    box(x-w+2,y+1,2*w-4,3,light);
-    if(!ovalFace){
-      oval(x,y+2,w-1,r-2,mid);
-      box(x-w+1,y-3,2*w-2,3,mid);
-      box(x-w+2,y-2,2*w-4,6,light);
-      box(x-w-1,y,2,3,mid);
-      if(look.earring)box(x-w-1,y+3,2,2,gold);
-    }
-    if(beard){
-      const end=y+(beard==='long'?11:beard==='rough'?9:7);
-      poly([-6,y+2,-3,y+4,3,y+4,6,y+2,6,y+6,1,end,-2,end,-6,y+6],root);
-      poly([-5,y+4,0,y+5,5,y+4,4,y+7,0,end-1,-4,y+7],shine);
-      if(beard==='rough'){box(-6,y+5,2,3,shine);box(2,y+7,2,3,root);}
-      box(x-2,y+mouth-1,5,2,mid);
-    }
-    for(const u of [side&&!ovalFace?0:-eyes,ovalFace?eyes:eyes-1]){
-      box(x+u,y+(blink?1:0),2,blink?1:2,ovalFace?'#28282d':ink);
-    }
-    const lip=ovalFace?'#714c42':'#63332f';
-    box(x-1,y+mouth,3,talk?2:1,talk?ink:lip);
-    if((pleased||look.smile)&&!talk){dot(x-2,y+mouth-1,lip);dot(x+2,y+mouth-1,lip);}
-    if(!ovalFace&&!beard){dot(x-4,y+2,mid);dot(x+3,y+2,mid);}
-    if(look.jewel)dot(x,y-2,look.jewel);
+  if(shape==='compact'){
+    oval(0,y,7,7,'#201c24');box(-6,y-4,13,9,'#201c24');
+    oval(-1,y-2,6,5,root);box(-6,y-4,12,7,root);
+  }else{
+    const h=y-(shape==='oval'?0:1);
+    oval(0,h,8,8,shape==='oval'?'#302a33':ink);
+    oval(0,h-1,7,7,look.hairBase||root);
   }
-  if(style!=='silver'){
-    box(-6,y-6,13,3,root);
-    if(style==='waves'){
-      for(const u of [-5,-1,3])oval(u,y-6,3,2,shine);
-      box(-4,y-7,3,1,root);box(2,y-5,2,1,root);
-      box(-6,y-5,3,3,shine);
-    }else if(style==='tousled'){
-      box(-5,y-8,5,3,root);box(-5,y-7,4,1,shine);
-      box(2,y-5,3,4,root);box(-6,y-3,2,5,root);line(0,y-6,3,y-9,root);
-    }else detail(p,style,y,hair,look.coat,up);
+  if(!up)face(p,look,pose,expression);
+  if(style==='fringe'||style==='tousled'){
+    for(const [u,v,w] of [[-6,-6,5],[-2,-8,5],[2,-6,4],[-4,-4,5],[0,-6,4]]){
+      const row=y+v-(expression?2:0);
+      box(u,row,w,5,root);box(u,row,w-1,1,shine);
+    }
+    if(style==='tousled'){
+      box(-5,y-8,4,3,root);box(-4,y-7,4,1,shine);
+      box(2,y-5,3,4,root);box(-5,y-4,3,4,root);box(-6,y-3,2,5,root);
+      line(0,y-7,3,y-9,root);dot(1,y-7,'#ab6736');
+    }
+  }else if(style!=='silver'){
+    box(-6,y-6,13,4,root);box(-5,y-7,6,1,shine);
+    detail(p,style,y,hair,look.coat,pose.side);
   }
-  hatLayer(p,look,y,up);
+  hatLayer(p,look,y,pose.side);
 }
