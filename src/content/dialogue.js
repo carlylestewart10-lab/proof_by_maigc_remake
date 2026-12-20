@@ -57,9 +57,9 @@ Don’t hold much with spells myself. Still, it’s me who’ll have to tell you
     done:'Oh, she’s cross. Look at her. She’s going to spend the whole afternoon working that one out.\n\nHere’s your milk. Give my regards to Otto.'
   },
   cook:{
-    action:'Keep the pot from boiling over',
-    ask:'Barley and fresh milk? I can bake you some biscuits. Could you make that pot lift its own lid when the broth boils?\n\nI’ve only got the two hands.',
-    done:'Excellent. If anyone asks, it’s an old family recipe. The bit with the lid, too.\n\nKeep the biscuits dry. And do try to leave a few for the journey.'
+    action:'Enchant Otto’s soup',
+    ask:"Could you cast a love spell on my soup? I used all mine trying to woo Nell. It didn't work.",
+    done:'Well, the soup’s blushing. That’s more than I ever got out of Nell.\n\nHere are your biscuits. I made those the usual way.'
   },
   weaver:{
     action:'Bind the loose threads',

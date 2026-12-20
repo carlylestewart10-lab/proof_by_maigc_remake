@@ -11,7 +11,7 @@ Open the standalone **Proof-by-Magic.html** in a current browser. It includes th
 1. Follow the gold diamond to **Georg** by the fire. He gives you the primer and introduces the empty Propositional Logic bar. The diamond then moves to **Bram** in red west of the fire. Steady his axe with the first proof, then talk to him again to borrow it.
 2. Chop two trees in the northwest forest. Gather two bundles of fibre from reeds or brambles. Take the fibre to **Nell** near the well and help her bind a braid. Use her rope and four timber to build a raft in your inventory.
 3. Mend **Mara’s** fence for a sack of barley and fix **Tess’s** latch for milk. You can do these in either order. Loose grain from the field is for the animals.
-4. Bring both ingredients to **Otto** by the fire. Help with his pot and he’ll bake biscuits for the voyage.
+4. Bring both ingredients to **Otto** by the fire. Cast a love spell on his soup and he’ll bake biscuits for the voyage.
 5. Check **Georg’s** notes for a sea map, then verify **Edric’s** tale on the east shore for a sailing lesson. Walk into the sea to launch the raft and steer away from shore.
 
 The strip at the top shows your current objective. Gold diamonds mark villagers to visit. A blue diamond marks the active proof. Choose **Offer help** to read a request. You can close the book and resume later. Each of the seven favours earns 5% in Propositional Logic, taking you to **35%**.
