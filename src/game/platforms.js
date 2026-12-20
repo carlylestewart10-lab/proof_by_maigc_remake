@@ -22,13 +22,14 @@ export function onLadder(home,x,y){
 
 // The same vertical movement keys control entry, progress and reversal.
 // Returning true consumes movement while the player is on a ladder.
-export function moveOnLadder(map,s,dy,dt){
+export function moveOnLadder(map,s,dy,dt,canStand){
   const p=s.player;
   if(!s.climb){
     if(s.deck?dy<=0:dy>=0)return false;
     const home=nearLadder(map,s);
     if(!home)return false;
     const entry=ladderPoint(home,s.deck);
+    if(!canStand(map,s,entry.x,entry.y))return false;
     s.route=[];s.target=null;
     s.climb=home;s.deck=null;
     Object.assign(p,entry);
@@ -36,11 +37,14 @@ export function moveOnLadder(map,s,dy,dt){
   p.moving=!!dy;
   if(!dy)return true;
   const home=s.climb,top=ladderPoint(home,true).y,foot=ladderPoint(home,false).y;
-  p.y=Math.max(top,Math.min(foot,p.y+dy*4*dt));
+  const y=Math.max(top,Math.min(foot,p.y+dy*4*dt));
   p.face=dy<0?'up':'down';
-  if(p.y===top||p.y===foot){
-    s.deck=p.y===top?home:null;
+  if(y===top||y===foot){
+    const deck=y===top?home:null;
+    if(!canStand(map,{...s,deck},p.x,y)){p.moving=false;return true;}
+    s.deck=deck;
     s.climb=null;
   }
+  p.y=y;
   return true;
 }

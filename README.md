@@ -91,7 +91,8 @@ flowchart TD
 | Crescent Bay, dense tropical flora and walkable decks | [Map](src/content/places/crescent.js) · [Art](src/art/canopy.js) · [Bridges and gate art](src/art/jungle.js) · [Platforms](src/game/platforms.js) |
 | Crescent Bay residents and wildlife | [Islanders](src/art/islanders.js) · [Canopy](src/art/canopy.js) · [Snakes](src/art/wildlife.js) |
 | Villager and animal movement | [Routines](src/game/routines.js) |
-| Shoreline and walking rules | [Terrain](src/game/terrain.js) · [Navigation](src/game/navigation.js) |
+| Shoreline and walking rules, NPC collisions | [Terrain](src/game/terrain.js) · [Navigation](src/game/navigation.js) |
+| Scene rendering and overlapping scenery | [Scene](src/art/scene.js) · [Occlusion](src/art/occlusion.js) |
 | Actions, conversations and story conditions | [Interaction rules](src/game/play.js) · [Story](src/game/story.js) |
 | Villager voices, favours and completion | [Dialogue](src/content/dialogue.js) · [Task rules](src/game/tasks.js) |
 | Dialogue pacing, expressions and colours | [Speech](src/ui/speech.js) · [Portraits](src/art/portraits.js) · [Clothing](src/art/actors.js) |

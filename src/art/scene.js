@@ -1,3 +1,4 @@
+import {occlusionLayer,obscures} from './occlusion.js';
 import {sameLevel,ladderPoint} from '../game/platforms.js';
 import {objective} from '../game/journey.js';
 import {types} from '../content/entities.js';
@@ -26,7 +27,7 @@ function layers(objects,player) {
 
 export function renderer(canvas,map) {
   const ground=paintGround(map), water=waterLight(map,tile);
-  const library=spriteLibrary(), {light,dusk}=atmosphere(), boat=raft();
+  const library=spriteLibrary(), {light,dusk}=atmosphere(), boat=raft(), beginOcclusion=occlusionLayer();
   let left=0,top=0,visible=[],deck;
   const project=(x,y)=>[Math.round(x*tile)-left,Math.round(y*tile)-top];
 
@@ -75,16 +76,15 @@ export function renderer(canvas,map) {
       }
       return {o,art,X,Y};
     });
-    for(const {o,art,X,Y} of visible) {
-      const {image}=art;
+    const hero=visible.find(({o})=>o.id==='player'),pass=beginOcclusion(g);
+    let foreground=false;
+    for(const entry of visible) {
+      const {o,art,X,Y}=entry,{image}=art;
       if(o.id==='gate')light(g,X,Y-81,27,t);
       if(o.id==='fire')light(g,X,Y-5,69,t);
       if(o.id==='player' && map.water(o.x,o.y))g.drawImage(boat,X-19,Y-15);
-      const behind=player.y<o.y && (o.y-player.y)*tile<image.height-12 &&
-        Math.abs(o.x-player.x)*tile<image.width*.37;
-      if(behind && image.height>38 && !s.deck && !s.climb)g.globalAlpha=.4;
-      g.drawImage(image,X-(image.width>>1),Y-image.height);
-      g.globalAlpha=1;
+      pass.sprite(image,X-(image.width>>1),Y-image.height,foreground&&obscures(hero,entry));
+      if(o.id==='player')foreground=true;
       if(o.id==='treehouse'){
         for(const d of [-1,1])light(g,X+d*43,Y-113,24,t+o.x);
       }
@@ -95,6 +95,7 @@ export function renderer(canvas,map) {
       }
       if(o.id==='lodge')smoke(g,X,Y-55,t+o.x);
     }
+    pass.finish();
     dusk(g,w,h);
     const {targets}=objective(s);
     for(const {o,X,Y} of visible){

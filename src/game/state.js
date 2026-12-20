@@ -47,8 +47,19 @@ export function loadGame(text,map) {
     return state;
   }
   if(saved.deck)state.deck=map.objects.find(o=>o.id==='treehouse' && o.uid===saved.deck);
-  if (Number.isFinite(player.x) && Number.isFinite(player.y) && canStand(map,state,player.x,player.y)) {
-    Object.assign(state.player,player);
-  }else state.deck=null;
+  if(Number.isFinite(player.x)&&Number.isFinite(player.y)&&canStand(map,state,player.x,player.y,{characters:false})){
+    if(canStand(map,state,player.x,player.y)){
+      Object.assign(state.player,player);return state;
+    }
+    // Residents move and can occupy a saved position on reload. Find the
+    // nearest free spot on that same level rather than resetting the journey.
+    for(let r=.25;r<=2;r+=.25)for(let i=0;i<16;i++){
+      const x=player.x+r*Math.cos(i*Math.PI/8),y=player.y+r*Math.sin(i*Math.PI/8);
+      if(canStand(map,state,x,y)){
+        Object.assign(state.player,player,{x,y});return state;
+      }
+    }
+  }
+  state.deck=null;
   return state;
 }

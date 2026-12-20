@@ -7,16 +7,16 @@ const flags = {
 
 export const groups = {
   characters: {
-    islander:{name:'Islander',scenery:true},
-    boatman:{name:'Boatman',talkative:true},
+    islander:{solid:true, name:'Islander',scenery:true},
+    boatman:{solid:true, name:'Boatman',talkative:true},
     player: {name: 'Traveller'},
-    elder: {name: 'Elder Georg', talkative: true},
-    woodcutter: {name:'Bram', talkative:true},
-    herder: {name:'Tess', talkative:true},
-    cook: {name:'Otto', talkative:true},
-    weaver: {name:'Nell', talkative:true},
-    farmer: {name: 'Mara', talkative: true},
-    fisher: {name: 'Edric', talkative: true}
+    elder: {solid:true, name: 'Elder Georg', talkative: true},
+    woodcutter: {solid:true, name:'Bram', talkative:true},
+    herder: {solid:true, name:'Tess', talkative:true},
+    cook: {solid:true, name:'Otto', talkative:true},
+    weaver: {solid:true, name:'Nell', talkative:true},
+    farmer: {solid:true, name: 'Mara', talkative: true},
+    fisher: {solid:true, name: 'Edric', talkative: true}
   },
   animals: {
     snake:{name:'Jungle snake',scenery:true},

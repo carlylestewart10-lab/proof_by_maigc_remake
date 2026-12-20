@@ -65,7 +65,7 @@ test('residents follow clear routes and wait when selected',()=>{
   for(let i=0;i<300;i++){
     routines(m,s,.05);
     for(const o of m.residents){
-      assert.ok(canStand(m,s,o.x,o.y),o.uid);
+      assert.ok(canStand(m,s,o.x,o.y,{characters:false}),o.uid);
       if(o.moving)seen.add(o.uid);
     }
   }

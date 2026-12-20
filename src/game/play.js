@@ -2,7 +2,7 @@ import {moveOnLadder,onDeck,sameLevel} from './platforms.js';
 import {helped,canSail} from './journey.js';
 import {types} from '../content/entities.js';
 import {conversation,observations,launchLesson} from './story.js';
-import {withinReach,routeTo,move} from './navigation.js';
+import {withinReach,routeTo,move,canStand} from './navigation.js';
 import {collect} from './inventory.js';
 
 export function verb(o,s) {
@@ -60,7 +60,7 @@ export function walkTo(map,s,point,o=null) {
 }
 
 export function advance(map,s,dx,dy,dt,run=false) {
-  if(map.exploring && moveOnLadder(map,s,dy,dt))return;
+  if(map.exploring && moveOnLadder(map,s,dy,dt,canStand))return;
   if(!s.exploring && (dx||dy) && s.inventory.raft && !canSail(s) &&
       map.water(s.player.x+dx*.33,s.player.y+dy*.33))return launchLesson(s);
   const message = move(map,s,dx,dy,dt,run);

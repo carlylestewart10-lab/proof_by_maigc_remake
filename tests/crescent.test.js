@@ -45,11 +45,12 @@ test('a player can cross every bridge and descend at the other end',()=>{
   for(const bridge of map.objects.filter(o=>o.id==='bridge')){
     const [a,b,c,d]=bridge.span;
     const s=newGame(map);s.deck=bridge.deck;
-    Object.assign(s.player,{x:a,y:b});
+    Object.assign(s.player,{x:a-.5,y:b-.7});
+    assert.ok(canStand(map,s,s.player.x,s.player.y));
     assert.ok(onDeck(s.deck,c,d));
-    assert.equal(walkTo(map,s,{x:c,y:d}),undefined);
+    assert.equal(walkTo(map,s,{x:c+3.2,y:d+.7}),undefined);
     finish(s);
-    assert.ok(Math.hypot(s.player.x-c,s.player.y-d)<.5);
+    assert.ok(Math.hypot(s.player.x-c-3.2,s.player.y-d-.7)<.5);
     const other=homes.find(o=>Math.abs(o.x-(c+3.2))<.01);
     assert.ok(other);
     walkTo(map,s,ladderPoint(other,true));
@@ -58,13 +59,32 @@ test('a player can cross every bridge and descend at the other end',()=>{
     assert.ok(!s.deck);
   }
 });
+test('characters block the player at ground and deck height without blocking the other level',()=>{
+  const s=newGame(map);
+  const ground=map.residents.find(o=>o.id==='boatman');
+  Object.assign(s.player,{x:ground.x-2,y:ground.y});
+  assert.ok(canStand(map,s,s.player.x,s.player.y));
+  for(let i=0;i<30;i++)advance(map,s,1,0,.04);
+  assert.ok(s.player.x<ground.x-.3);
+  assert.ok(!canStand(map,s,ground.x,ground.y));
+  const raised=map.residents.find(o=>o.id==='islander'&&o.deck);
+  s.deck=raised.deck;
+  assert.ok(!canStand(map,s,raised.x,raised.y));
+  assert.ok(canStand(map,{...s,deck:null},raised.x,raised.y)===
+    canStand(map,{...s,deck:null},raised.x,raised.y,{characters:false}));
+  s.deck=null;
+  Object.assign(s.player,{x:ground.x,y:ground.y});
+  const restored=loadGame(packSave(s),map);
+  assert.ok(canStand(map,restored,restored.player.x,restored.player.y));
+  assert.ok(Math.hypot(restored.player.x-ground.x,restored.player.y-ground.y)<2);
+});
 test('residents stay on their own level and cliffs block travel',()=>{
   const s=newGame(map);
   assert.ok(!canStand(map,s,94,3));
   assert.ok(!canStand(map,s,94,126));
   for(let i=0;i<180;i++){
     routines(map,s,.05);
-    for(const o of map.residents)assert.ok(canStand(map,{...s,deck:o.deck},o.x,o.y),o.uid+' at '+o.x+','+o.y);
+    for(const o of map.residents)assert.ok(canStand(map,{...s,deck:o.deck},o.x,o.y,{characters:false}),o.uid+' at '+o.x+','+o.y);
   }
 });
 test('the shore has talkative boatmen and the inland gate is reachable but closed',()=>{

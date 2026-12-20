@@ -8,18 +8,24 @@ function footprint(o) {
 }
 
 function distance(p,o) {
-  if(!types[o.id].solid)return Math.hypot(p.x-o.x,p.y-o.y);
+  if(!types[o.id].solid || types[o.id].group==='characters')return Math.hypot(p.x-o.x,p.y-o.y);
   const f=footprint(o);
   return Math.hypot(Math.max(Math.abs(p.x-f.x)-f.w,0),Math.max(Math.abs(p.y-f.y)-f.h,0));
 }
 
-export function canStand(map,s,x,y) {
-  if(s.deck)return onDeck(s.deck,x,y);
-  if(map.cliff?.(x,y)<=0)return false;
-  if (x<1 || x>map.width-1 || y<1 || y>map.height-1) return false;
-  if (map.water(x,y) && (s.exploring || !canSail(s))) return false;
+// Static terrain can be checked separately for patrols and saved positions;
+// actual player movement also considers the moving characters on that level.
+export function canStand(map,s,x,y,{characters=true}={}) {
+  if(s.deck){
+    if(!onDeck(s.deck,x,y))return false;
+  }else{
+    if(map.cliff?.(x,y)<=0)return false;
+    if (x<1 || x>map.width-1 || y<1 || y>map.height-1) return false;
+    if (map.water(x,y) && (s.exploring || !canSail(s))) return false;
+  }
   for(const o of map.near(x,y,4)){
-    if(!types[o.id].solid||s.removed.has(o.uid))continue;
+    const t=types[o.id];
+    if(!t.solid || (!characters && t.group==='characters') || s.removed.has(o.uid) || !sameLevel(s.deck,o.deck))continue;
     const f=footprint(o);
     if(Math.abs(f.x-x)<f.w&&Math.abs(f.y-y)<f.h)return false;
   }
