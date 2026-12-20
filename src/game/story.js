@@ -1,4 +1,4 @@
-import {boatmen,islandChatter,healerChatter} from '../content/bay-dialogue.js';
+import {boatmen,islandChatter,healerChatter,healerAfterChatter,healerFarewell} from '../content/bay-dialogue.js';
 import {greeting,proficiencyIntro,directions,bram,chatter,reactions} from '../content/dialogue.js';
 import {canHelp,helped,lead,objective,bayTask} from './journey.js';
 import {offer,taskResult} from './tasks.js';
@@ -31,8 +31,12 @@ export function conversation(s,id,title,voiceName,person) {
       if(!s.inventory.book)s.inventory.book=1;
       return offer(s,task,title);
     }
-    const n=s.visits.healer||0;s.visits.healer=(n+1)%healerChatter.length;
-    return {title,speaker:id,text:healerChatter[n]};
+    const n=s.visits.healer||0;
+    // Once the lessons are done, the final reply does not loop back.
+    const finished=helped(s,'venomWard');
+    const lines=finished?healerAfterChatter:healerChatter;
+    s.visits.healer=finished?Math.min(n+1,lines.length):(n+1)%lines.length;
+    return {title,speaker:id,text:lines[n]??healerFarewell};
   }
   const voice={title,speaker:id};
   if(id==='elder' && !s.inventory.book){

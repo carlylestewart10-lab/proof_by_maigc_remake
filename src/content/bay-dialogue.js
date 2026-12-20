@@ -47,3 +47,9 @@ export const healerChatter=[
   'A little advice, dear. Never argue with a dream before breakfast.',
   'The old man in the cave dislikes visitors. I suspect he dislikes the absence of visitors even more.'
 ];
+export const healerAfterChatter=[
+  ...healerChatter,
+  'I dreamt last night that I was a mushroom. I haven’t entirely ruled it out.',
+  'A frog looked at me this morning as though it knew something I didn’t. Naturally, I’ve been trying to avoid it.'
+];
+export const healerFarewell='Well, dear, the silence and I have an appointment. If you wouldn’t mind leaving us to it.';

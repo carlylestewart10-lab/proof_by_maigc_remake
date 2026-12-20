@@ -5,6 +5,7 @@ import {greyhaven} from '../src/content/places/greyhaven.js';
 import {makeMap} from '../src/game/terrain.js';
 import {newGame,packSave,loadGame,loadDestination,clearDestination,saveKey} from '../src/game/state.js';
 import {conversation} from '../src/game/story.js';
+import {healerAfterChatter,healerFarewell} from '../src/content/bay-dialogue.js';
 import {objective,canHelp,helped} from '../src/game/journey.js';
 import {walkTo,advance,interact} from '../src/game/play.js';
 import {routines} from '../src/game/routines.js';
@@ -195,4 +196,25 @@ test('the witness walks to the poisoned player and back without snapping to the 
   }
   assert.ok(dialog && !s.bayAid, 'Witness walked over and returned');
   assert.ok(approachDistance>.1 && returnDistance>.1);
+});
+
+
+test('Adaria has five post-lesson quips, then a permanent farewell even after reload',async()=>{
+  const healer=map.objects.find(o=>o.id==='healer');
+  let s=newGame(map);
+  talk(s,healer);talk(s,healer);
+  assert.equal(s.visits.healer,2);
+  s.bay.phase='referred';s.bay.poisoned=true;
+  assert.ok(talk(s,healer).accept());
+  const cure=await submitDraft(s,'p1','venom','test');
+  assert.ok(cure.dialog.next().accept());
+  await submitDraft(s,'p2','ward','test');
+  assert.equal(s.visits.healer,0);
+  assert.equal(healerAfterChatter.length,5);
+  for(const line of healerAfterChatter)assert.equal(talk(s,healer).text,line);
+  assert.equal(talk(s,healer).text,healerFarewell);
+  s=loadGame(packSave(s),map);
+  assert.equal(talk(s,healer).text,healerFarewell);
+  assert.equal(talk(s,healer).text,healerFarewell);
+  assert.equal(s.visits.healer,healerAfterChatter.length);
 });
