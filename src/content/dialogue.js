@@ -16,24 +16,24 @@ export const directions=`Now, if memory serves me right, there lives a rather ac
 You’ll need to build yourself a raft. Speak to Bram, the woodcutter. He should be able to lend you an axe.`;
 
 export const bram={
-  early:'Lookin’ for work? Ain’t got any. Lookin’ for Georg? He’s over by the fire.',
-  lend:`Right. Here y’are.
+  early:'Looking for work? Haven’t got any. Looking for Georg? He’s over by the fire.',
+  lend:`Right. Here you are.
 
-Good timber up northwest. Two trees oughta do ya. Get yerself some fibre off them reeds down by the shore. Bind the logs good an’ tight.
+Good timber up northwest. Two trees ought to do it. Get some fibre from the reeds down by the shore. Bind the logs good and tight.
 
-An’ mind, I lent ya one axe. I want it back in one piece.`
+Mind you, I lent you one axe. I want it back in one piece.`
 };
 
 export const tasks={
   woodcutter:{
     action:'Steady the blade',
-    ask:`Me axe? What d’you want with me axe?
+    ask:`My axe? What d’you want with my axe?
 
 …
 
-A raft, eh? Well, let’s see ya do the first spell in that book o’ urs. Keeps the blade from slippin’, so Georg says.
+A raft, eh? Show me the first spell in that book o’ urs. Keeps the blade from slipping, so Georg says.
 
-Don’t hold much with spells meself. Still, it’s me who’ll have to tell yer ma how ya lost a foot.`,
+Don’t hold much with spells myself. Still, it’s me who’ll have to tell your ma how you lost a foot.`,
     done:'The blade holds steady. Speak to Bram to collect the axe.'
   },
   farmer:{
@@ -43,7 +43,7 @@ Don’t hold much with spells meself. Still, it’s me who’ll have to tell yer
   },
   fisher:{
     action:'Check Edric’s tale',
-    ask:'Last summer I hauled up a cod so big, I had to row her home in two trips. Took me the better part of a tide, it did.\n\nNow Georg swears ye can’t land one fish twice. Ye’ve got his book, haven’t ye? Go on, prove him wrong.',
+    ask:'Last summer I hauled up a cod so big, I had to row her home in two trips. Took the better part of a tide.\n\nNow Georg swears you can’t land the same fish twice. You’ve got his book, lad. Think you can prove him wrong?',
     done:'“Provided the fish was cut in half.” Aye, well… no call to read that last bit out to Georg.'
   },
   herder:{
@@ -75,9 +75,9 @@ export const chatter={
     'I do hope you haven’t been paying too much attention to my notes in the margins. Some of them are quite wrong.'
   ],
   woodcutter:[
-    'Keep that edge outta the dirt, will ya? Took me all mornin’ to sharpen it.',
-    'Good axe’ll last ya a lifetime. Had that one forty years. Six new handles an’ two new heads.',
-    'Still here, are ya? Trees won’t fell themselves.'
+    'Keep that edge out of the dirt, will you? Took me all morning to sharpen it.',
+    'A good axe lasts a lifetime. Had that one forty years. Six new handles and two new heads.',
+    'Still here, are you? Trees won’t fell themselves.'
   ],
   farmer:[
     'Don’t let those damned chickens near my barley.',
@@ -87,8 +87,8 @@ export const chatter={
     'I’d be a wealthy woman if I had a copper for every time I’ve had to mend that fence.'
   ],
   fisher:[
-    'Ever clapped eyes on a sea serpent, lad? Nay, I reckoned as much. Few as see one live to tell of it.\n\nI’ve seen twelve.',
-    'East o’ here, on a moonlit night, ye’ll see lights swimmin’ down below the keel.\n\n“Stars,” says Georg. “Reflected in the water.” Well, lad, when’d ye last see a star give chase to a herring?'
+    'Ever seen a sea serpent, lad? Few who see one live to tell the tale.\n\nI’ve seen twelve.',
+    'Just east of here, on a moonlit night, you’ll see lights swimming under the keel.\n\n“Stars,” says Georg. “Reflected in the water.” Well, when did you last see a star chase a herring?'
   ],
   herder:[
     'That’s Buttercup, and the brown one’s called Duchess. Don’t stand behind Duchess.',
@@ -111,6 +111,6 @@ export const chatter={
 export const reactions={
   farmer:'I saw that.',
   herder:'Oh, you’ve made a friend now. She’ll be expecting that every time she sees you.',
-  fisher:'Ye mean to put to sea on THAT?\n\n…\n\nAye, she’ll do. I’ve sailed worse.',
+  fisher:'You mean to put to sea on THAT?\n\n…\n\nAye, she’ll do. I’ve sailed worse.',
   weaver:'So you’re really leaving?\n\n…\n\nIf you ever come across a place where the trees have blue leaves, would you bring me one?\n\nI read about such a place once, when I was little. I’ve always wondered whether it was real.'
 };
