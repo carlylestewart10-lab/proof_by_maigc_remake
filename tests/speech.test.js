@@ -11,7 +11,16 @@ test('each villager keeps the correct portrait through introductions, tasks and 
   const talk=id=>conversation(state,id,types[id].name);
   const greeting=talk('elder');
   assert.equal(greeting.speaker,'elder');
-  assert.equal(greeting.next.speaker,'elder');
+  assert.ok(!state.inventory.book);
+  const tutorial=greeting.next();
+  assert.equal(state.inventory.book,1);
+  assert.equal(tutorial.spotlight,'proficiency');
+  assert.equal(tutorial.speaker,undefined);
+  assert.match(tutorial.text,/proficiency bar.*propositional logic/);
+  const directions=tutorial.next();
+  assert.equal(directions.speaker,'elder');
+  assert.match(directions.note,/Bram/);
+  assert.ok(!talk('elder').next);
   const bram=talk('woodcutter');
   assert.equal(bram.speaker,'woodcutter');
   assert.match(bram.text,/book o’ urs/);
@@ -22,7 +31,7 @@ test('each villager keeps the correct portrait through introductions, tasks and 
     const line=talk(id);
     assert.equal(line.speaker,id);
     if(id==='woodcutter')continue;
-    assert.equal(line.next.speaker,id);
+    assert.equal(line.next().speaker,id);
     const reply=taskResult(state,id,5);
     assert.equal(reply.speaker,id);
     assert.ok(reply.pleased);

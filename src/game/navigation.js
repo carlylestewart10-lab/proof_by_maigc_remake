@@ -27,7 +27,7 @@ export const withinReach=(p,o)=>distance(p,o)<=1.52;
 export function closest(map,s) {
   let best,dist=1.52;
   for(const o of map.near(s.player.x,s.player.y,6)){
-    if (s.removed.has(o.uid) || ['fence','rock'].includes(o.id)) continue;
+    if (s.removed.has(o.uid) || types[o.id].scenery || ['fence','rock'].includes(o.id)) continue;
     const d=distance(s.player,o);
     if(d<=dist) {best=o;dist=d;}
   }

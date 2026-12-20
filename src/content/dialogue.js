@@ -11,6 +11,11 @@ export const greeting=name=>`Ahh, young ${name || 'one'}, you wish to learn the 
 
 I myself have dabbled over the years, but I could never quite master Propositional Logic. You can have my old book to get you started, but if you really want to cross the great Falla-sea, you will need to learn from a master.`;
 
+export const proficiencyIntro={
+  title:'Proficiency',
+  text:'The proficiency bar shows you how skilled you are at a particular type of sorcery. The first type of sorcery you will learn is propositional logic.'
+};
+
 export const directions=`Now, if memory serves me right, there lives a rather accomplished sorcerer on one of the neighbouring islands. I haven’t seen the fellow in some thirty years, mind you.
 
 You’ll need to build yourself a raft. Speak to Bram, the woodcutter. He should be able to lend you an axe.`;

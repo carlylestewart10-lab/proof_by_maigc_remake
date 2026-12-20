@@ -25,10 +25,11 @@ export function panels(s,map,scene,actions) {
     mode=null;
     el('world').focus();
   }
-  function show(id,title) {
+  function show(id,title,spotlight='') {
     voice.stop();
     stop(s);
     mode=id;
+    panel.dataset.spotlight=spotlight;
     hover.hidden=toastBox.hidden=prompt.hidden=true;
     el('panel-title').textContent=title;
     for(const section of panel.querySelectorAll('section'))section.hidden=section.id!==id;
@@ -38,7 +39,7 @@ export function panels(s,map,scene,actions) {
   }
   function dialog(message) {
     const {title,note,next,accept}=message;
-    show('speech',title);
+    show('speech',title,message.spotlight);
     el('name-field').hidden=s.started;
     el('note').textContent=note || '';
     el('later').hidden=!accept || s.task==='woodcutter';
@@ -46,7 +47,13 @@ export function panels(s,map,scene,actions) {
     voice.play(message);
     button.onclick=()=>{
       if(voice.reveal())return;
-      if(next)return dialog(next);
+      if(next){
+        const page=next();
+        sync();
+        if(page.spotlight)scene.draw(s,performance.now()/1000);
+        actions.save();
+        return dialog(page);
+      }
       if(accept && accept()){
         actions.save();
         return tree();

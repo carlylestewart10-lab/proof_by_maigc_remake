@@ -1,11 +1,12 @@
-import {canHelp} from '../game/tasks.js';
+import {hasMarker} from '../game/tasks.js';
+import {types} from '../content/entities.js';
 import {proficiency,islandLimit} from '../content/proficiencies.js';
 import {paintGround,tile} from './ground.js';
 import {waterLight} from './water.js';
 import {castShadow,atmosphere,smoke} from './light.js';
 import {spriteLibrary,raft} from './sprites.js';
 
-// Filled diamonds award progress. A hollow one marks an optional favour.
+// Filled diamonds guide progress. A hollow one marks an optional favour.
 function marker(g,x,y,optional,active) {
   for(let j=-5;j<=5;j++){
     const w=5-Math.abs(j);
@@ -36,14 +37,20 @@ export function renderer(canvas,map) {
   }
   function hit(x,y) {
     const p=screenPoint(x,y);
+    let blocked=false;
     for(let i=visible.length-1;i>=0;i--){
       const {o,art,X,Y}=visible[i];
       if(o.id==='player')continue;
       const {image,mask}=art;
       const u=Math.floor(p.x*tile-left-X)+Math.floor(image.width/2);
       const v=Math.floor(p.y*tile-top-Y)+image.height;
-      if(u>=0 && u<image.width && v>=0 && v<image.height && mask[(u+v*image.width)*4+3]>50)return o;
+      if(u>=0 && u<image.width && v>=0 && v<image.height && mask[(u+v*image.width)*4+3]>50){
+        if(!types[o.id].scenery)return {object:o};
+        // Keep looking for a resident behind the roof. A bare roof ignores clicks.
+        blocked=true;
+      }
     }
+    return {blocked};
   }
 
   function draw(s,t,focus) {
@@ -83,7 +90,7 @@ export function renderer(canvas,map) {
     dusk(g,w,h);
     const optional=proficiency(s)>=islandLimit;
     for(const {o,X,Y} of visible){
-      if(o.routine && canHelp(s,o.id))marker(g,X,Y-37,optional,s.task===o.id);
+      if(o.routine && hasMarker(s,o.id))marker(g,X,Y-37,optional,s.task===o.id);
     }
     const dest=s.route[s.route.length-1];
     if(dest) {
@@ -110,7 +117,7 @@ export function renderer(canvas,map) {
       g.drawImage(image,Math.round(o.x*tile)-(image.width>>1),Math.round(o.y*tile)-image.height);
     }
     for(const o of map.residents){
-      if(canHelp(s,o.id))marker(g,Math.round(o.x*tile),Math.round(o.y*tile)-37,proficiency(s)>=islandLimit,s.task===o.id);
+      if(hasMarker(s,o.id))marker(g,Math.round(o.x*tile),Math.round(o.y*tile)-37,proficiency(s)>=islandLimit,s.task===o.id);
     }
     const x=Math.round(s.player.x*tile),y=Math.round(s.player.y*tile);
     for(let i=-18;i<=18;i++){

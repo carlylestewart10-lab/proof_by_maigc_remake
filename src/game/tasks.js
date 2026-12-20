@@ -14,6 +14,11 @@ export function canHelp(s,id) {
   return id!=='woodcutter' && !helped(s,id);
 }
 
+// Georg guides the player to the primer before any favour is available.
+export function hasMarker(s,id) {
+  return s.inventory.book ? canHelp(s,id) : id==='elder';
+}
+
 export function offer(s,id,title) {
   const task=tasks[id];
   const resume=s.task===id;

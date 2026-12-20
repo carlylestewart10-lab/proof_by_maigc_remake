@@ -1,7 +1,7 @@
 // The shared catalogue. Unspecified flags are false. Footprints are in tiles
 // and extend up from the base of the sprite. Visual shadows never block walking.
 const flags = {
-  solid: false, talkative: false, choppable: false,
+  solid: false, scenery: false, talkative: false, choppable: false,
   gatherable: false, portable: false, buoyant: false
 };
 
@@ -30,9 +30,9 @@ export const groups = {
     barley: {name: 'Barley', gatherable: true, yields: 'grain'}
   },
   structures: {
-    tent: {name: 'Hide tent', solid: true, size: [4.5, 2.15]},
-    lodge: {name: 'Pole tent', solid: true, size: [3.65, 1.93]},
-    well: {name: 'Village well', solid: true, size: [2.1, 1.1]},
+    tent: {name: 'Hide tent', solid: true, scenery: true, size: [4.5, 2.15]},
+    lodge: {name: 'Pole tent', solid: true, scenery: true, size: [3.65, 1.93]},
+    well: {name: 'Village well', solid: true, scenery: true, size: [2.1, 1.1]},
     fire: {name: 'Hearth', solid: true, size: [1.38, 0.8]},
     fence: {name: 'Wattle fence', solid: true, size: [1.08, 0.22]},
   },

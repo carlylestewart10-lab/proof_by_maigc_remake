@@ -5,11 +5,11 @@ import {types} from '../src/content/entities.js';
 import {nodes,proficiency,available} from '../src/content/proficiencies.js';
 import {makeMap} from '../src/game/terrain.js';
 import {newGame,loadGame,packSave,saveKey} from '../src/game/state.js';
-import {canStand,withinReach} from '../src/game/navigation.js';
+import {canStand,closest,withinReach} from '../src/game/navigation.js';
 import {walkTo,advance,interact,verb} from '../src/game/play.js';
 import {routines} from '../src/game/routines.js';
 import {canSail,craftRaft} from '../src/game/inventory.js';
-import {canHelp,helped} from '../src/game/tasks.js';
+import {canHelp,hasMarker,helped} from '../src/game/tasks.js';
 import {submitDraft} from '../src/game/spells.js';
 import {sprites} from '../src/art/sprites.js';
 import {reflection} from '../src/art/water.js';
@@ -30,7 +30,7 @@ const use=(s,o)=>walk(s,o,o);
 function start() {
   const s=newGame(map);
 
-  use(s,first('elder'));
+  use(s,first('elder')).next();
   return s;
 }
 
@@ -77,11 +77,40 @@ test('residents follow clear routes and wait when selected',()=>{
 
 test('each interaction target can be reached on foot from the starting point',()=>{
   for(const o of map.objects) {
-    if(['fence','rock'].includes(o.id))continue;
+    if(types[o.id].scenery || ['fence','rock'].includes(o.id))continue;
     const s=newGame(map);
     assert.ok(use(s,o),o.uid);
     assert.ok(canStand(map,s,s.player.x,s.player.y));
   }
+});
+
+test('solid scenery never competes with a nearby villager',()=>{
+  const s=newGame(map);
+  for(const id of ['tent','lodge','well']){
+    const o=first(id);
+    assert.ok(types[id].scenery && types[id].solid);
+    assert.ok(!canStand(map,s,o.x,o.y));
+    Object.assign(s.player,{x:o.x,y:o.y+.4});
+    assert.ok(withinReach(s.player,o));
+    assert.equal(interact(s,o),undefined);
+    walkTo(map,s,o,o);
+    assert.equal(s.target,null);
+    const neighbour={...first('weaver'),x:o.x,y:o.y+1.5};
+    assert.equal(closest({near:()=>[o,neighbour]},s),neighbour);
+  }
+});
+
+test('the opening diamond moves from Georg to Bram when the primer is received',()=>{
+  const s=newGame(map);
+  const marked=state=>map.residents.filter(o=>hasMarker(state,o.id)).map(o=>o.id);
+  assert.deepEqual(marked(s),['elder']);
+  assert.ok(!canHelp(s,'elder'));
+  const greeting=use(s,first('elder'));
+  assert.deepEqual(marked(loadGame(packSave(s),map)),['elder']);
+  greeting.next();
+  const resumed=loadGame(packSave(s),map);
+  assert.deepEqual(marked(resumed),['woodcutter']);
+  assert.ok(!use(resumed,first('elder')).next);
 });
 
 test('only Georg gives the book and only Bram lends the axe after proof one',async()=>{
@@ -93,7 +122,7 @@ test('only Georg gives the book and only Bram lends the axe after proof one',asy
   const tree=first('oak');
   assert.match(use(s,tree),/axe/);
   assert.ok(!s.removed.has(tree.uid));
-  use(s,first('elder'));
+  use(s,first('elder')).next();
   assert.equal(proficiency(s),0);
   assert.equal(nodes.length,20);
   assert.equal((await submitDraft(s,'p1','','')).accepted,false);
@@ -149,7 +178,7 @@ async function apprentice(){
   return s;
 }
 function accept(s,id){
-  const offer=use(s,first(id)).next;
+  const offer=use(s,first(id)).next();
   assert.ok(offer?.accept(),id);
   return offer;
 }

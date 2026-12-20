@@ -14,7 +14,7 @@ export function verb(o,s) {
 }
 
 export function interact(s,o) {
-  if (!o || s.removed.has(o.uid) || !withinReach(s.player,o)) return;
+  if (!o || types[o.id].scenery || s.removed.has(o.uid) || !withinReach(s.player,o)) return;
   const t = types[o.id];
   if (t.talkative) return conversation(s,o.id,t.name);
   if (t.choppable && !s.inventory.axe)return 'You need an axe. Ask Bram on the west side of the clearing.';
@@ -40,6 +40,7 @@ export function stop(s) {
 }
 
 export function walkTo(map,s,point,o=null) {
+  if(o && types[o.id].scenery)return;
   stop(s);
   if (o && withinReach(s.player,o)) return interact(s,o);
   if (!o && map.water(point.x,point.y)) {

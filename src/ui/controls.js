@@ -11,6 +11,8 @@ export function controls(canvas,map,scene,s,ui,{handle,save,use}) {
       w/map.width/tile,h/map.height/tile);
     canvas.width=Math.round(w/scale);
     canvas.height=Math.round(h/scale);
+    // Resizing clears the canvas even when a dialogue has paused the world.
+    if(ui.mode)scene.draw(s,performance.now()/1000);
   }
   function zoomBy(factor) {
     zoom=Math.max(.52,Math.min(2.1,zoom*factor));
@@ -29,19 +31,19 @@ export function controls(canvas,map,scene,s,ui,{handle,save,use}) {
   }
   canvas.onpointermove=e=>{
     if(e.pointerType==='touch' || ui.mode)return;
-    focus=scene.hit(e.clientX,e.clientY);
+    focus=scene.hit(e.clientX,e.clientY).object;
     ui.tooltip(focus,e.clientX,e.clientY);
   };
   canvas.onpointerleave=clearHover;
   canvas.onclick=e=>{
     if(ui.mode)return;
-    const point=scene.screenPoint(e.clientX,e.clientY),o=scene.hit(e.clientX,e.clientY);
+    const {object,blocked}=scene.hit(e.clientX,e.clientY);
     clearHover();
-    handle(walkTo(map,s,point,o));
+    if(!blocked)handle(walkTo(map,s,scene.screenPoint(e.clientX,e.clientY),object));
   };
   canvas.oncontextmenu=e=>{
     e.preventDefault();
-    const o=scene.hit(e.clientX,e.clientY);
+    const o=scene.hit(e.clientX,e.clientY).object;
     if(o)ui.toast(types[o.id].name+' · '+verb(o,s)+' with a click or E nearby.');
   };
 

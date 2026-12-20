@@ -8,7 +8,7 @@ Your father, Greyhaven’s finest sorcerer, left for the Zermelo Islands more th
 
 Open the standalone **Proof-by-Magic.html** in a current browser. It includes the game, artwork and audio. The first chapter takes place in a single island village. You begin in ordinary clothes with an empty bag.
 
-1. **Georg** gives you the primer and an empty Propositional Logic bar. Find **Bram** in red west of the fire. Steady his axe with the first proof, then talk to him again to borrow it.
+1. Follow the gold diamond to **Georg** by the fire. He gives you the primer and introduces the empty Propositional Logic bar. The diamond then moves to **Bram** in red west of the fire. Steady his axe with the first proof, then talk to him again to borrow it.
 2. Pick a villager with a gold diamond and choose **Offer help**. Read the request and accept it to open the next page. You can close the book and resume later or switch favours without losing the draft.
 3. Each task can be completed once. The first five, including Bram’s, each earn 5%. Every route through the village gives you the same sequence of proofs.
 4. At **20%**, chop two trees in the northwest forest, gather two bundles of fibre from brambles or reeds, then build the raft in your inventory. You can collect materials earlier.

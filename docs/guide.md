@@ -20,7 +20,7 @@ Residents have a second activity point as the fifth argument to `put`. [Routines
 
 ## Add an entity
 
-1. Choose a group in the [catalogue](../src/content/entities.js). A new tree could use `willow: {name:'Willow', solid:true, choppable:true}`. Missing flags default to false. Add a flag only when there is a behaviour for it.
+1. Choose a group in the [catalogue](../src/content/entities.js). A new tree could use `willow: {name:'Willow', solid:true, choppable:true}`. Missing flags default to false. Use `solid` to block movement and `scenery` to exclude an object from clicks and nearby actions. Tents and wells use both.
 2. Register its image in [sprites](../src/art/sprites.js), for instance by reusing the oak art with a different variant. Portable items use [inventory icons](../src/art/icons.js).
 3. Place the tree with `put('willow', x, y)` at a clear point on land. Its type and coordinates determine the ID used in saves. Moving an object can give it a new identity.
 4. Check the new object with keyboard and pointer controls. The tests cover catalogue consistency, placement and reachability.
@@ -28,6 +28,8 @@ Residents have a second activity point as the fifth argument to `put`. [Routines
 ## Give a villager a voice
 
 Write each character’s phrasing in [dialogue](../src/content/dialogue.js), including their requests, reactions and replies. Keep directions and other gameplay messages easy to scan. Use the villager’s entity ID in the `speaker` field on every spoken page. Leave it out for narration.
+
+A dialogue’s `next()` returns the following page when the player advances. Georg grants the primer in this step so closing his greeting early keeps his diamond and introductory lesson available. The lesson uses `spotlight: 'proficiency'` to highlight the bar until the player continues or closes the panel.
 
 [Speech](../src/ui/speech.js) handles pacing, punctuation, skipping and reduced motion. [Portraits](../src/art/portraits.js) share coat colours with [walking sprites](../src/art/actors.js). The `pleased` flag changes the expression after a favour. Check the resting and speaking frames when adding a character.
 
