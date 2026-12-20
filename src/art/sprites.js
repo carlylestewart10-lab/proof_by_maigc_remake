@@ -1,6 +1,7 @@
 import {bridge,canoe,gate,boatgear} from './jungle.js';
+import {snake} from './wildlife.js';
 import {islander} from './islanders.js';
-import {treehouse,banyan,fern} from './canopy.js';
+import {treehouse,banyan,kapok,palm,fern,broadleaf} from './canopy.js';
 import {helped} from '../game/journey.js';
 import {person, cow, hen} from './actors.js';
 import {tree, bush, stone, reeds, barley} from './nature.js';
@@ -9,8 +10,8 @@ import {well, fence, hearth} from './buildings.js';
 import {sprite,surface} from './pixels.js';
 
 export const sprites = {
-  treehouse,banyan,fern,bridge,canoe,gate,boatgear,mooring:()=>raft(),
-  islander,boatman:islander,
+  treehouse,banyan,kapok,palm,fern,broadleaf,bridge,canoe,gate,boatgear,mooring:()=>raft(),
+  islander,boatman:islander,snake,
   player:(o,n,s)=>person('player',o.face,n,s.inventory.book),
   ...Object.fromEntries(['woodcutter','herder','cook','weaver','farmer','elder','fisher'].map(id=>
     [id,(o,n,s)=>person(id,o.face,n,false,s.inventory.axe)])),
@@ -31,6 +32,7 @@ export const sprites = {
 };
 
 function frame(o,t) {
+  if(o.id==='snake')return Math.floor(t*(o.moving?7:1.5)+o.variant)%8;
   if(o.monkey)return Math.floor(t*2.6+o.x)%8;
   if(o.id==='islander'||o.id==='boatman')return o.moving?Math.floor(t*7+o.variant*.73)%4:0;
   if(o.routine && o.moving)return Math.floor(t*7)%4;

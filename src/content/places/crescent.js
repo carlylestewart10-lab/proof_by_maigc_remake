@@ -24,7 +24,7 @@ const paths=[
   ...clusters.map(group=>group.map(([x,y])=>[x,y+1]))
 ];
 function clearing(x,y){
-  return clearings.some(([a,b,w,h])=>Math.hypot((x-a)/w,(y-b)/h)<1+growth(x/5,y/5)*.15);
+  return clearings.some(([a,b,w,h])=>Math.hypot((x-a)/w,(y-b)/h)<.77+growth(x/5,y/5)*.17);
 }
 export const crescent={
   id:'crescent',exploring:true,name:'Crescent Bay',width:192,height:132,spawn:{x:94,y:95},cliff,
@@ -32,6 +32,7 @@ export const crescent={
     [133,103],[125,105],[116,103],[105,99],[96,100],[87,98],[75,105],[64,103],
     [57,112],[47,109],[41,110],[30,115],[22,116],[16,125],[8,126],[-4,132]],
   paths,
+  turf:['#172f2c','#234438','#32583e','#426847','#52764b','#638550','#809254'],
   populate({put,objects,depth,path}){
     const r=rng(484);
     let resident=0,bridge=0;
@@ -72,21 +73,50 @@ export const crescent={
     let gy=4;
     while(cliff(gateX,gy)<.75)gy+=.25;
     const gate=put('gate',gateX,gy+1.3);
-    for(let i=0;i<9900;i++){
-      const x=5+r()*182,y=8+r()*117;
-      if(cliff(x,y)<1.4||depth(x,y)<1.8||path(x,y)<1.75)continue;
-      if(clusters.flat().some(([a,b])=>Math.abs(x-a)<5 && y>b-8 && y<b+6))continue;
-      if(Math.hypot(x-gate.x,y-gate.y)<6)continue;
-      if(objects.some(o=>Math.hypot(o.x-x,o.y-y)<2.6))continue;
-      const field=clearing(x,y)||depth(x,y)<9||y>84+8*growth(x/14,y/16);
-      if(field && r()<.9)continue;
-      if(!field && growth(x/9,y/11)<-.2 && r()<.6)continue;
-      put(field || r()<.16?'fern':'banyan',x,y,Math.floor(r()*15));
+    // These short patrols use the same resident movement as villagers.
+    patrol(73,77,76,76,'snake');
+    patrol(95,45,95,48,'snake');
+    patrol(134,80,137,79,'snake');
+
+    const homes=clusters.flat(),groundPatrols=objects.filter(o=>o.routine&&!o.deck).map(o=>o.routine);
+    function nearPatrol(x,y,radius){
+      return groundPatrols.some(({x:a,y:b,dx,dy})=>{
+        const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));
+        return Math.hypot(x-a-t*dx,y-b-t*dy)<radius;
+      });
     }
-    const trees=objects.filter(o=>o.id==='banyan');
+    function open(x,y){
+      return clearing(x,y)||depth(x,y)<8||y>87+8*growth(x/14,y/16);
+    }
+    function land(x,y){
+      return cliff(x,y)>1.4 && depth(x,y)>1.8 && Math.hypot(x-gate.x,y-gate.y)>5;
+    }
+    // Seeded canopy placement, with density changing gradually across the map.
+    const trees=[];
+    for(let i=0;i<14000;i++){
+      const x=5+r()*182,y=8+r()*117;
+      if(!land(x,y)||path(x,y)<1.9||nearPatrol(x,y,1.65))continue;
+      if(homes.some(([a,b])=>Math.abs(x-a)<4.8 && y>b-7 && y<b+4))continue;
+      if(open(x,y)||trees.some(o=>Math.hypot(o.x-x,o.y-y)<2.85+growth(x/12,y/12)*.45))continue;
+      const f=r(),id=f<.39?'banyan':f<.71?'kapok':'palm';
+      trees.push(put(id,x,y,Math.floor(r()*12)));
+    }
+    // Fill the understory separately from the trees. Solid leafy thickets
+    // constrain movement, while ferns fill gaps; paths and patrols stay clear.
+    for(let v=8;v<125;v+=1.7)for(let u=5;u<187;u+=1.7){
+      const x=u+(r()-.5)*1.5,y=v+(r()-.5)*1.5;
+      if(!land(x,y)||path(x,y)<1.47||nearPatrol(x,y,1.55))continue;
+      if(homes.some(([a,b])=>Math.abs(x-a)<2.6 && y>b-2 && y<b+2.6))continue;
+      if(trees.some(o=>Math.hypot(o.x-x,o.y-y)<.76))continue;
+      const field=open(x,y);
+      if(r()<(field?.84:.08))continue;
+      const id=field||r()<.46?'fern':'broadleaf';
+      put(id,x,y,Math.floor(r()*12));
+    }
+    const monkeyTrees=trees.filter(o=>o.id==='banyan');
     for(const [x,y] of [[24,60],[58,63],[70,38],[80,69],[121,49],[135,66],[164,72],[103,24],[136,86]]){
       const distance=o=>Math.hypot(o.x-x,o.y-y);
-      trees.reduce((a,b)=>distance(a)<distance(b)?a:b).monkey=true;
+      monkeyTrees.reduce((a,b)=>distance(a)<distance(b)?a:b).monkey=true;
     }
     for(const o of objects)if(o.routine)o.routine.time+=o.variant*1.71;
   }

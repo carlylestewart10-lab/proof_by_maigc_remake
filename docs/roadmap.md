@@ -8,7 +8,7 @@ Greyhaven has a fire circle, eight tents, seven villagers, animals, a barley plo
 
 Each of the seven proofs grants 5% in Propositional Logic. Thirteen vertices remain sealed for later chapters. The temporary checker accepts any entry. Finding a master and crossing the Falla-sea are future chapters.
 
-Crescent Bay is a 192 × 132 exploration map with a coastal landing, boatsmen, deep jungle, six clearings with 14 treehouses and eight traversable bridges. Movement-controlled ladders connect separate walking levels. Villagers patrol on the ground and across elevated bridges. The cliff passage is sealed for a later chapter. Greyhaven and Crescent Bay load separately.
+Crescent Bay is a 192 × 132 exploration map with a coastal landing, boatsmen, dense jungle with several tree species and three snakes, six clearings with 14 treehouses and eight traversable bridges. Movement-controlled ladders connect separate walking levels. Villagers patrol on the ground and across elevated bridges. The cliff passage is sealed for a later chapter. Greyhaven and Crescent Bay load separately.
 
 ## Questions for playtesting
 

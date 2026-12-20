@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {types} from '../src/content/entities.js';
 import {crescent} from '../src/content/places/crescent.js';
 import {makeMap} from '../src/game/terrain.js';
 import {newGame,packSave,loadGame} from '../src/game/state.js';
@@ -88,6 +89,21 @@ test('Crescent Bay has a larger jungle, distinct residents and small canopy wild
   assert.deepEqual(makeMap(crescent).residents.map(o=>o.variant),people.map(o=>o.variant));
 });
 
+test('dense jungle mixes several tree species and thickets, with exactly three snakes',()=>{
+  const fauna=map.objects.filter(o=>o.id==='snake');
+  assert.equal(fauna.length,3);
+  assert.ok(fauna.every(o=>o.routine && types[o.id].scenery));
+  for(const id of ['banyan','kapok','palm'])assert.ok(map.objects.filter(o=>o.id===id).length>50,id);
+  const thickets=map.objects.filter(o=>o.id==='broadleaf');
+  assert.ok(thickets.length>500);
+  assert.ok(thickets.every(o=>map.path(o.x,o.y)>1.3));
+  const plant=thickets[0];
+  assert.ok(!canStand(map,newGame(map),plant.x,plant.y-.4));
+  // The same shared routine animates the snakes, with no hostile interactions.
+  const start=fauna.map(o=>[o.x,o.y]);
+  for(let i=0;i<90;i++)routines(map,newGame(map),.05);
+  assert.notDeepEqual(fauna.map(o=>[o.x,o.y]),start);
+});
 test('climbing pauses, reverses, and resumes at the same rung after loading',()=>{
   const home=homes[0];let s=newGame(map);
   Object.assign(s.player,{x:home.x,y:home.y+2});

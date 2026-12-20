@@ -19,11 +19,15 @@ export const groups = {
     fisher: {name: 'Edric', talkative: true}
   },
   animals: {
+    snake:{name:'Jungle snake',scenery:true},
     hen: {name: 'Hen'},
     cow: {name: 'Cow'}
   },
   nature: {
     banyan:{name:'Banyan',solid:true,scenery:true,size:[1.3,.8]},
+    kapok:{name:'Kapok',solid:true,scenery:true,size:[1.35,.85]},
+    palm:{name:'Palm',solid:true,scenery:true,size:[.85,.65]},
+    broadleaf:{name:'Broadleaf thicket',solid:true,scenery:true,size:[1.9,1.3]},
     fern:{name:'Fern',scenery:true},
     oak: {name: 'Oak', solid: true, choppable: true},
     pine: {name: 'Pine', solid: true, choppable: true},

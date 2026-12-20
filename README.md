@@ -88,8 +88,8 @@ flowchart TD
 | --- | --- |
 | Island shape, paths, farm, tents and population | [Greyhaven](src/content/places/greyhaven.js) |
 | Object categories, flags, footprints and yields | [Catalogue](src/content/entities.js) |
-| Crescent Bay, tropical trees and walkable decks | [Map](src/content/places/crescent.js) · [Art](src/art/canopy.js) · [Bridges and gate art](src/art/jungle.js) · [Platforms](src/game/platforms.js) |
-| Crescent Bay residents and tree monkeys | [Islanders](src/art/islanders.js) · [Canopy](src/art/canopy.js) |
+| Crescent Bay, dense tropical flora and walkable decks | [Map](src/content/places/crescent.js) · [Art](src/art/canopy.js) · [Bridges and gate art](src/art/jungle.js) · [Platforms](src/game/platforms.js) |
+| Crescent Bay residents and wildlife | [Islanders](src/art/islanders.js) · [Canopy](src/art/canopy.js) · [Snakes](src/art/wildlife.js) |
 | Villager and animal movement | [Routines](src/game/routines.js) |
 | Shoreline and walking rules | [Terrain](src/game/terrain.js) · [Navigation](src/game/navigation.js) |
 | Actions, conversations and story conditions | [Interaction rules](src/game/play.js) · [Story](src/game/story.js) |

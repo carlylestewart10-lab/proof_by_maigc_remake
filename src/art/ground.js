@@ -28,7 +28,7 @@ function colour(map,x,y,r) {
   if(road<.97 || d<1.46+fleck*.3) {
     return band(earth, tone-Math.max(0,(road-.27)*2.85) + (road>2?road*3-4:0));
   }
-  return band(turf,tone);
+  return band(map.turf||turf,tone);
 }
 
 function undergrowth(g,map,w,h,r) {
