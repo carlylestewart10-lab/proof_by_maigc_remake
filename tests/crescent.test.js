@@ -46,3 +46,15 @@ test('residents stay on their own level and cliffs block travel',()=>{
     for(const o of map.residents)assert.ok(canStand(map,{...s,deck:o.deck},o.x,o.y),o.uid);
   }
 });
+
+test('Crescent Bay has individual residents, six occupied banyans and no cows',()=>{
+  assert.ok(!map.objects.some(o=>o.id==='cow'));
+  const people=map.residents.filter(o=>o.id==='islander');
+  assert.equal(people.length,34);
+  assert.equal(new Set(people.map(o=>o.variant)).size,people.length);
+  assert.equal(map.objects.filter(o=>o.id==='banyan' && o.monkey).length,6);
+  const original=people.map(o=>o.variant);
+  routines(map,newGame(map),.05);
+  assert.deepEqual(people.map(o=>o.variant),original);
+  assert.deepEqual(makeMap(crescent).residents.map(o=>o.variant),original);
+});

@@ -1,3 +1,4 @@
+import {islander} from './islanders.js';
 import {treehouse,banyan,fern} from './canopy.js';
 import {helped} from '../game/journey.js';
 import {person, cow, hen} from './actors.js';
@@ -8,7 +9,7 @@ import {sprite,surface} from './pixels.js';
 
 export const sprites = {
   treehouse,banyan,fern,mooring:()=>raft(),
-  islander:(o,n)=>person(['herder','weaver','cook','farmer','fisher','woodcutter'][o.variant],o.face,n,false,true),
+  islander,
   player:(o,n,s)=>person('player',o.face,n,s.inventory.book),
   ...Object.fromEntries(['woodcutter','herder','cook','weaver','farmer','elder','fisher'].map(id=>
     [id,(o,n,s)=>person(id,o.face,n,false,s.inventory.axe)])),
@@ -29,6 +30,8 @@ export const sprites = {
 };
 
 function frame(o,t) {
+  if(o.monkey)return Math.floor(t*2.6+o.x)%8;
+  if(o.id==='islander')return o.moving?Math.floor(t*7+o.variant*.73)%4:0;
   if(o.routine && o.moving)return Math.floor(t*7)%4;
   if(o.routine && !['hen','cow','elder'].includes(o.id))return Math.floor(t*1.6+o.x)%2;
   switch (o.id) {
@@ -44,7 +47,7 @@ export function spriteLibrary() {
   const cache=new Map();
   return (o,s,t) => {
     const n=o.repair?Number(helped(s,o.repair)):frame(o,t);
-    const key=[o.id,o.variant,o.repair,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book].join('/');
+    const key=[o.id,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book].join('/');
     if (!cache.has(key)) {
       let image=sprites[o.id](o,n,s);
       // Mirror once so hit tests, the map and shadows share the same pixels.

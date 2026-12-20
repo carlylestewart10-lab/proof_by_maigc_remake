@@ -17,22 +17,21 @@ export const crescent={
     [[22,46],[28,46],[39,38],[47,36]],[[72,36],[86,40],[96,45],[103,48]]],
   populate({put,objects,depth,path}){
     const r=rng(484);
+    let resident=0;
     for(const [i,[x,y]] of homes.entries()){
       const home=put('treehouse',x,y,i);
-      put('islander',x-3,y-5.8,i%6,[x+3,y-4.8]).deck=home;
+      put('islander',x-3,y-5.8,resident++,[x+3,y-4.8]).deck=home;
     }
-    function patrol(id,x,y,u,v,n){
+    function patrol(x,y,u,v){
       if(depth(x,y)>1 && depth(u,v)>1 && cliff(x,y)>1 && cliff(u,v)>1)
-        put(id,x,y,n,[u,v]);
+        put('islander',x,y,resident++,[u,v]);
     }
     for(const [i,[x,y]] of lane.slice(1).entries()){
       const [u,v]=lane[i];
-      for(let j=0;j<2;j++)patrol('islander',x+j*.7,y+j,u+j*.7,v+j,(i+j*3)%6);
+      for(let j=0;j<2;j++)patrol(x+j*.7,y+j,u+j*.7,v+j);
     }
-    for(const [i,[x,y,u,v]] of [[47,36,56,39],[62,37,60,28],[72,36,65,38],[79,39,86,40],[29,46,36,41]].entries())
-      patrol('islander',x,y,u,v,i);
-    for(const [i,[x,y]] of [[51,40],[54,36],[68,39],[71,41],[41,42],[83,44]].entries())
-      patrol('cow',x,y,x+2,y-.7,i%2);
+    for(const [x,y,u,v] of [[47,36,56,39],[62,37,60,28],[72,36,65,38],[79,39,86,40],[29,46,36,41]])
+      patrol(x,y,u,v);
     put('mooring',65,44.8);
     for(let i=0;i<2400;i++){
       const x=4+r()*116,y=11+r()*65;
@@ -42,6 +41,16 @@ export const crescent={
       const field=depth(x,y)<10 || (Math.abs(x-62)<22 && y>30);
       if(field && r()<.87)continue;
       put(field?'fern':'banyan',x,y,Math.floor(r()*9));
+    }
+    // Pick the nearest canopy to each lookout along the village trails.
+    const trees=objects.filter(o=>o.id==='banyan');
+    for(const [x,y] of [[13,44],[32,25],[53,23],[67,30],[83,29],[110,49]]){
+      const distance=o=>Math.hypot(o.x-x,o.y-y);
+      const tree=trees.reduce((a,b)=>distance(a)<distance(b)?a:b);
+      tree.monkey=true;
+    }
+    for(const o of objects){
+      if(o.id==='islander')o.routine.time+=o.variant*1.71;
     }
   }
 };

@@ -26,7 +26,6 @@ export function interact(s,o) {
   if (t.choppable) return collect(s,o,'wood',2);
   if (t.gatherable) return collect(s,o,t.yields);
   if (t.group==='animals') {
-    if(s.exploring && !s.inventory.grain)return 'The cow goes back to grazing.';
     if (!s.fed.has(o.uid) && s.inventory.grain) {
       s.inventory.grain--;
       s.fed.add(o.uid);

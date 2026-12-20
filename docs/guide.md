@@ -18,6 +18,8 @@ Keep actions in the game layer so walking, clicking and tapping apply the same r
 
 [Platforms](../src/game/platforms.js) controls climbing and deck bounds. A resident assigned a deck renders above the treehouse. The player switches collision planes at the end of a climb. Deck coordinates correspond to the planks in [canopy art](../src/art/canopy.js). Adjust the bounds if the deck dimensions change.
 
+Crescent Bay gives each resident a stable appearance number. [Islanders](../src/art/islanders.js) combines silhouettes, clothing, hair and accessories using that number. The map selects banyans near the paths for animated monkeys. They are part of the tree artwork and have no separate collision area.
+
 Residents have a second activity point as the fifth argument to `put`. [Routines](../src/game/routines.js) moves them along that segment and pauses selected residents. The ID always uses the original position. Check the whole segment for obstacles.
 
 ## Add an entity

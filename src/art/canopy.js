@@ -35,12 +35,13 @@ function trunk(p,r,h,w){
     for(let i=0;i<6;i++)box(j,-12-r()*(h-12),1,6,'#3e302b');
   }
 }
-export function banyan(o){
+export function banyan(o,frame=0){
   const r=rng(193+o.variant*391),h=68+Math.floor(r()*42);
   return sprite(128,162,p=>{
     trunk(p,r,h,8);
     for(const d of [-1,1])leaves(p,r,d*26,-h+10,28,16,o.variant%3);
     leaves(p,r,-4,-h-8,36,25,(o.variant+1)%3);
+    if(o.monkey)monkey(p,h,frame);
   });
 }
 export function fern(o){
@@ -127,4 +128,43 @@ export function treehouse(o){
       box(-9,y,19,5,ink);box(-8,y,17,3,'#c38340');box(-8,y,17,1,'#ffdf8b');
     }
   });
+}
+
+// The branch and monkey belong to the same tree so they fade together
+// when the player passes behind it. A curious glance, then a bite of fruit.
+function monkey({box,oval,line,dot},h,frame){
+  const bark='#6b402b',fur='#98472a',sun='#d17738',muzzle='#ffcb80';
+  const base=-h+27,x=30;
+  line(1,base+8,46,base-4,ink,5);
+  line(3,base+8,46,base-4,bark,3);
+  line(4,base+8,46,base-4,'#b16e3c');
+  const sway=[0,2,4,3,1,-1,-3,-2][frame];
+  const tail=[[x-3,base-3],[x-11,base+2],[x-11+sway,base+13],
+    [x-5+sway,base+17],[x+sway,base+15],[x+sway,base+10],[x-3+sway,base+10]];
+  for(let i=1;i<tail.length;i++){
+    const [a,b]=tail[i-1],[u,v]=tail[i];
+    line(a,b,u,v,ink,4);line(a+1,b+1,u+1,v+1,sun,2);
+  }
+  const nibble=frame===4||frame===6;
+  const y=base-16+(nibble?2:0),look=frame<3?-2:1;
+  oval(x,base-7,7,8,ink);oval(x,base-7,6,7,fur);oval(x+1,base-7,4,5,muzzle);
+  for(const d of [-1,1]){
+    oval(x+5*d,base-1,3,2,ink);box(x+5*d-1,base-2,3,2,sun);
+    oval(x+7*d,y,4,4,ink);oval(x+7*d,y,3,3,sun);oval(x+7*d,y,2,2,'#883e2b');
+  }
+  oval(x,y,8,8,ink);oval(x,y,7,7,fur);
+  line(x-2,y-7,x+1,y-10,ink,2);line(x-4,y-6,x,y-8,sun);
+  for(const d of [-1,1]){
+    const a=x+look+d*3;
+    oval(a,y,3,4,muzzle);
+    if(frame===7)box(a-1,y,3,1,ink);
+    else {box(a-1,y-2,2,4,ink);dot(a-1,y-2,'#fff6d0');}
+  }
+  oval(x+look,y+4,4,2,muzzle);box(x+look-1,y+2,2,1,ink);
+  const fruit=nibble?y+6:base-5;
+  for(const d of [-1,1]){
+    line(x+d*6,base-8,x+d*3,fruit,ink,3);
+    line(x+d*6,base-8,x+d*3,fruit,sun,2);
+  }
+  oval(x+1,fruit,3,3,'#8d2c23');oval(x+1,fruit-1,2,2,'#ff6235');dot(x,fruit-2,'#ffed88');
 }
