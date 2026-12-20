@@ -1,3 +1,4 @@
+import {helped} from './tasks.js';
 import {types} from '../content/entities.js';
 import {conversation,observations,launchLesson,departure} from './story.js';
 import {withinReach,routeTo,move} from './navigation.js';
@@ -27,6 +28,8 @@ export function interact(s,o) {
     }
     return s.fed.has(o.uid) ? 'Already fed.' : 'Try bringing barley from the field.';
   }
+  if(o.repair==='farmer')return helped(s,o.repair)?'The new rails hold firm.':'A hen could walk straight through that gap.';
+  if(o.repair==='herder')return helped(s,o.repair)?'Lift and turn. Buttercup hasn’t worked it out yet.':'The latch lifts with a nudge.';
   return observations[o.id];
 }
 

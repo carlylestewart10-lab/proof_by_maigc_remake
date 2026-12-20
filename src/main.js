@@ -1,4 +1,4 @@
-import {intro} from './game/story.js';
+import {intro} from './content/dialogue.js';
 import {routines} from './game/routines.js';
 import {greyhaven} from './content/places/greyhaven.js';
 import {renderer} from './art/scene.js';

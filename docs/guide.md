@@ -29,9 +29,13 @@ Residents have a second activity point as the fifth argument to `put`. [Routines
 
 [The tree definition](../src/content/proficiencies.js) gives each vertex a stable internal ID, a position in percentages, a positive weight and a list of prerequisite IDs. A join requires every incoming page. The same list drives the connecting lines and the submission rules. Keep the graph acyclic and preserve IDs for existing pages.
 
-[Georg’s dialogue](../src/game/story.js) grants the primer. Bram lends his axe at 5%. Starting construction opens the next three pages. Building the raft opens page five. [The scroll](../src/ui/tree.js) keeps drafts separate from accepted proofs. [Submission](../src/game/spells.js) checks access and passes `{id, statement, proof}` to [Part B](../src/verifier/check.js). Its response is `{accepted, message}`. The temporary checker accepts everything.
+[Georg](../src/game/story.js) grants the book. Bram opens the first page. After that, accepting a favour through [the dialogue panel](../src/ui/panels.js) assigns the next unproved page to one villager. Changing your mind before submission keeps the draft, since the page is the same for every villager. Crafting and launching the raft only check existing progress.
 
-The twenty weights add up to 100. Each completed page contributes its weight in percentage points. A proof is stored once under its ID. Revising it changes the saved page. The [raft recipe](../src/game/inventory.js) reads the percentage and inventory directly. Changing a weight, count or cost may also call for updated dialogue and tests.
+[Dialogue](../src/content/dialogue.js) defines each villager’s request, action and reply. The key is the villager’s entity ID. [Task rules](../src/game/tasks.js) derive completion from the villager stored on each accepted proof. To add a favour for a new resident, add their chatter and task together. Keep mathematical statements in page order, independent of dialogue.
+
+[The scroll](../src/ui/tree.js) keeps drafts separate from accepted proofs. [Submission](../src/game/spells.js) checks access and passes only `{id, statement, proof}` to [Part B](../src/verifier/check.js). A successful check links the page to its villager and clears the active task. Revising a proof preserves the original link. Failed checks leave the task open. Earlier v3 saves retain accepted pages, inventory and drafts. Old raft pages have no assigned villager.
+
+Greyhaven caps the sum of page weights at 25%. Additional tasks can still change the village. For example, the [destination](../src/content/places/greyhaven.js) tags broken rails with Mara’s entity ID. The [sprite cache](../src/art/sprites.js) uses her completion state to draw the mended fence in both views.
 
 ## Before a change ships
 

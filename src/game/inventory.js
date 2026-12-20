@@ -1,10 +1,10 @@
 import {types} from '../content/entities.js';
-import {proficiency} from '../content/proficiencies.js';
+import {proficiency,islandLimit} from '../content/proficiencies.js';
 
 export const raftCost = {wood:4, fibre:2};
 
 export function canSail(state) {
-  return !!state.inventory.raft && types.raft.buoyant && proficiency(state)>=25;
+  return !!state.inventory.raft && types.raft.buoyant && proficiency(state)>=islandLimit;
 }
 
 export function hasMaterials(state) {
@@ -15,17 +15,10 @@ export function canCraftRaft(state) {
   return !!state.inventory.axe && !state.inventory.raft && proficiency(state)>=20 && hasMaterials(state);
 }
 
-export function beginRaft(state) {
-  if(!state.inventory.axe || state.inventory.raft || !hasMaterials(state))return false;
-  state.building=true;
-  return true;
-}
-
 export function craftRaft(state) {
   if (!canCraftRaft(state)) return false;
   for (const [id,n] of Object.entries(raftCost)) state.inventory[id] -= n;
   state.inventory.raft = 1;
-  state.building=false;
   return true;
 }
 

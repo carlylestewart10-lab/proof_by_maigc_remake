@@ -1,20 +1,27 @@
-import {craftRaft} from './inventory.js';
 import {verifyProof} from '../verifier/check.js';
-import {available,nodes} from '../content/proficiencies.js';
+import {available,nodes,proficiency} from '../content/proficiencies.js';
+import {canHelp,taskResult} from './tasks.js';
 
-// The game controls access and progression. Only Part B decides validity.
+// The verifier sees only the mathematics. The game assigns credit after
+// acceptance, and rechecks the task if the player left while it was pending.
 export async function submitDraft(state,id,statement,proof,check=verifyProof) {
-  const node = nodes.find(n => n.id === id);
-  if (!node || !available(state,node)) {
-    return {accepted:false, message:'This page is still sealed.'};
-  }
-  const submission = {id,statement,proof};
-  const result = await check(submission);
-  if (result.accepted) {
-    state.proofs[id] = submission;
-    const draft = state.drafts[id];
-    if (draft?.statement === statement && draft.proof === proof) delete state.drafts[id];
-    if(state.building && craftRaft(state))return {...result,message:'Your raft is ready.'};
-  }
-  return result;
+  const node=nodes.find(n=>n.id===id);
+  const original=state.proofs[id];
+  const villager=original?original.villager:state.task;
+  if(!node || !available(state,node) || (!original && !canHelp(state,villager)))
+    return {accepted:false,message:'This page is still sealed.'};
+
+  const submission={id,statement,proof};
+  const result=await check(submission);
+  if(!result.accepted)return result;
+  if(state.proofs[id]!==original || (!original && villager!==state.task))
+    return {accepted:false,message:'The page has changed. Please try again.'};
+
+  const before=proficiency(state);
+  state.proofs[id]={...submission,villager};
+  const draft=state.drafts[id];
+  if(draft?.statement===statement && draft.proof===proof)delete state.drafts[id];
+  if(original)return result;
+  state.task=null;
+  return {...result,dialog:taskResult(state,villager,proficiency(state)-before)};
 }

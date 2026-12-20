@@ -41,7 +41,11 @@ function populate({put,objects,depth,path}) {
   put('hen',18,26.5,2,[20,26.9]);
   put('hen',27.7,19.3,3,[25.8,21]);
   for(const [x,y,n] of [[15.8,27.2,4],[16,31.2,6],[11,26.8,4],[37,28,3]]){
-    for(let i=0;i<n;i++)put('fence',x+i,y+.09*Math.sin(i*2+x),i);
+    for(let i=0;i<n;i++){
+      const rail=put('fence',x+i,y+.09*Math.sin(i*2+x),i);
+      if(x===15.8 && (i===1 || i===2))rail.repair='farmer';
+      if(x===11 && i===2)rail.repair='herder';
+    }
   }
   for(let j=0;j<3;j++)for(let i=0;i<6;i++)
     put('barley',garden.x-2.36+i*.94+random()*.15,garden.y-1+j*1.11+random()*.24,i+j*6);

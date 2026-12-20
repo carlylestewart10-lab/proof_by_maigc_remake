@@ -49,7 +49,11 @@ export function controls(canvas,map,scene,s,ui,{handle,save,use}) {
     if(e.ctrlKey || e.metaKey || e.altKey)return;
     const k=e.key.toLowerCase();
     if(ui.mode) {
-      if(k==='escape' || (ui.mode==='speech' && k==='e') ||
+      if(ui.mode==='speech' && e.target.tagName!=='INPUT' && k==='e'){
+        if(!e.repeat)document.getElementById('continue').click();
+        return;
+      }
+      if(k==='escape' ||
          (ui.mode==='inventory' && k==='i') || (ui.mode==='chart' && k==='m') ||
          (ui.mode==='instructions' && k==='h')) {
         e.preventDefault();

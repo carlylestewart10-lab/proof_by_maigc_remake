@@ -4,15 +4,15 @@
 
 ## Playable now
 
-Greyhaven has a fire circle, eight tents, seven villagers, animals, a barley plot, plains and a northwest forest. Georg gives the player a logic primer. Bram lends an axe after one proof. Three more proofs bind the raft. One final proof allows the player to sail away.
+Greyhaven has a fire circle, eight tents, seven villagers, animals, a barley plot, plains and a northwest forest. Georg gives the player a logic primer. Bram lends an axe after one proof. Choose any three more villagers to help to unlock raft building. Helping a fourth unlocks sailing. The last two favours remain optional.
 
-Five of the twenty unnamed vertices are available here. The temporary checker accepts any entry. Finding a master and crossing the Great Sea are future chapters.
+Seven of the twenty unnamed vertices are available here. Only the first five grant proficiency. The temporary checker accepts any entry. Finding a master and crossing the Falla-sea are future chapters.
 
 ## Questions for playtesting
 
 - Can a new player find Georg and Bram and understand the empty bar without a tutorial?
 - Do the roads, lighting and walking speed make a small village worth exploring?
-- Is the last proof a satisfying point to launch the raft? Can the player find the materials?
+- Do the villagers’ requests and reactions make you want to do the optional tasks?
 - Which detail about the father should lead the player across the strait?
 
 ## Later possibilities

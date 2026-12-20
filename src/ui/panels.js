@@ -13,7 +13,11 @@ export function panels(s,map,scene,actions) {
   let mode=null,timer;
 
   function close() {
-    if(!s.started){s.started=true;actions.save();}
+    if(!s.started){
+      s.name=el('player-name').value.trim();
+      s.started=true;
+      actions.save();
+    }
     panel.close();
     mode=null;
     el('world').focus();
@@ -26,14 +30,26 @@ export function panels(s,map,scene,actions) {
     for(const name of ['speech','tree','chart','inventory','instructions'])el(name).hidden=name!==id;
     if (!panel.open)panel.showModal();
     panel.scrollTop=0;
-    el(id==='speech'?'continue':'close').focus();
+    if(id!=='speech')el('close').focus();
   }
-  function dialog({title,text,note,lesson}) {
+  function dialog({title,text,note,action,next,accept}) {
     show('speech',title);
-    el('continue').onclick=lesson?tree:close;
-    el('continue').setAttribute('aria-label',lesson?'Open the next proof':'Continue');
+    el('name-field').hidden=s.started;
     el('words').textContent=text;
     el('note').textContent=note || '';
+    el('later').hidden=!accept || s.task==='woodcutter';
+    const button=el('continue');
+    button.textContent=action?action+' >>':'>>';
+    button.setAttribute('aria-label',action || 'Continue');
+    button.onclick=()=>{
+      if(next)return dialog(next);
+      if(accept && accept()){
+        actions.save();
+        return tree();
+      }
+      close();
+    };
+    button.focus({preventScroll:true});
   }
   function sync() {
     bar.hidden=!s.inventory.book;
@@ -67,12 +83,12 @@ export function panels(s,map,scene,actions) {
     hover.style.top=Math.max(6,y-43)+'px';
   }
 
-  const tree=proofTree(s,{...actions,show,sync});
+  const tree=proofTree(s,{...actions,show,sync,dialog});
   const bag=pack(s,map,scene,{...actions,show,close,tree,dialog});
   bar.onclick=tree;
   prompt.onclick=actions.use;
   el('help').onclick=help;
-  el('close').onclick=close;
+  el('close').onclick=el('later').onclick=close;
   panel.oncancel=e=>{e.preventDefault();close();};
   el('audio').onclick=()=>{
     const enabled=actions.toggleSound();

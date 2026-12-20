@@ -55,6 +55,7 @@ export function makeMap(place) {
       o.routine.time=o.routine.period+duration+(y%2);
     }
     objects.push(o);
+    return o;
   }
   place.populate({put,objects,depth,path});
   const near = (x,y,r) => objects.filter(o => Math.abs(x-o.x)<=r && Math.abs(y-o.y)<=r);

@@ -1,7 +1,25 @@
+import {canHelp} from '../game/tasks.js';
+import {proficiency,islandLimit} from '../content/proficiencies.js';
 import {paintGround,tile} from './ground.js';
 import {waterLight} from './water.js';
 import {castShadow,atmosphere,smoke} from './light.js';
 import {spriteLibrary,raft} from './sprites.js';
+
+// Filled diamonds award progress. A hollow one marks an optional favour.
+function marker(g,x,y,optional,active) {
+  for(let j=-5;j<=5;j++){
+    const w=5-Math.abs(j);
+    g.fillStyle='#221b22';
+    g.fillRect(x-w,y+j,2*w+1,1);
+    if(w<2)continue;
+    g.fillStyle=active?'#adebdf':'#ffd77b';
+    g.fillRect(x-w+2,y+j,2*w-3,1);
+  }
+  if(optional){
+    g.fillStyle='#221b22';
+    g.fillRect(x-1,y-1,3,3);
+  }
+}
 
 function layers(objects,player) {
   return [...objects,player].sort((a,b)=>a.y-b.y);
@@ -63,6 +81,10 @@ export function renderer(canvas,map) {
       if(o.id==='lodge')smoke(g,X,Y-55,t+o.x);
     }
     dusk(g,w,h);
+    const optional=proficiency(s)>=islandLimit;
+    for(const {o,X,Y} of visible){
+      if(o.routine && canHelp(s,o.id))marker(g,X,Y-37,optional,s.task===o.id);
+    }
     const dest=s.route[s.route.length-1];
     if(dest) {
       const [x,y]=project(dest.x,dest.y);
@@ -86,6 +108,9 @@ export function renderer(canvas,map) {
       if(s.removed.has(o.uid))continue;
       const {image}=library(o,s,0);
       g.drawImage(image,Math.round(o.x*tile)-(image.width>>1),Math.round(o.y*tile)-image.height);
+    }
+    for(const o of map.residents){
+      if(canHelp(s,o.id))marker(g,Math.round(o.x*tile),Math.round(o.y*tile)-37,proficiency(s)>=islandLimit,s.task===o.id);
     }
     const x=Math.round(s.player.x*tile),y=Math.round(s.player.y*tile);
     for(let i=-18;i<=18;i++){

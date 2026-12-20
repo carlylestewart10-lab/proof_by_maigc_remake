@@ -178,3 +178,10 @@ dialog button:not(#close):not(#graph button){
   #items{grid-template-columns:1fr}
   #recipe{flex-wrap:wrap}
 }
+
+#responses{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:18px}
+#responses #continue{margin:0;font-size:16px}
+#name-field{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;color:var(--text)}
+#player-name{font:16px monospace;width:min(100%,210px);background:#141e22;color:var(--text);padding:7px;border:2px solid var(--line)}
+#assignment{font:bold 15px/1.4 var(--serif);border-bottom:2px solid #92734b;padding-bottom:8px;margin-bottom:10px}
+#assignment:empty{display:none}

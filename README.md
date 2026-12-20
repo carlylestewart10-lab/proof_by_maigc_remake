@@ -1,6 +1,6 @@
 # Proof by Magic
 
-Your father, Greyhaven’s finest sorcerer, left for the Zermelo Islands more than three years ago. To follow him across the Great Sea you must first find a master.
+Your father, Greyhaven’s finest sorcerer, left for the Zermelo Islands more than three years ago. To follow him across the Falla-sea you must first find a master.
 
 [Architecture diagram](#architecture) · [Where to edit](#where-to-edit) · [Content guide](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
@@ -8,13 +8,13 @@ Your father, Greyhaven’s finest sorcerer, left for the Zermelo Islands more th
 
 Open the standalone **Proof-by-Magic.html** in a current browser. It includes the game, artwork and audio. The first chapter takes place in a single island village. You begin in ordinary clothes with an empty bag.
 
-1. Speak to **Elder Georg** beside the central fire. He gives you a primer on Propositional Logic.
-2. Ask **Bram**, the woodcutter in red west of the fire, for his axe. Choose **»** to open the first proof. At 5%, speak to him again to borrow it.
-3. Chop two trees in the northwest forest. Gather two bundles of fibre from reeds or brambles.
-4. Choose **Build raft** in your inventory. Complete three more proofs to bind the raft at 20%.
-5. Try to launch it at the shore. Complete one last proof to reach 25%, then sail out to sea. The chapter ends as you leave Greyhaven.
+1. **Georg** gives you the primer and an empty Propositional Logic bar. Find **Bram** in red west of the fire. Steady his axe with the first proof, then talk to him again to borrow it.
+2. Pick a villager with a gold diamond and choose **Offer help**. Read the request and accept it to open the next page. You can close the book and resume later or switch favours without losing the draft.
+3. Each task can be completed once. The first five, including Bram’s, each earn 5%. Every route through the village gives you the same sequence of proofs.
+4. At **20%**, chop two trees in the northwest forest, gather two bundles of fibre from brambles or reeds, then build the raft in your inventory. You can collect materials earlier.
+5. At **25%**, you can sail away. Hollow diamonds mark optional tasks. The remaining villagers still respond to your help and their proofs stay in the book. They grant no extra proficiency on this island.
 
-**Practice mode** accepts any entry, including an empty page. Each unnamed vertex contributes 5% once. Five of the twenty pages are playable in this chapter.
+**Practice mode** accepts any entry, including an empty page. The twenty vertices are unnamed. Seven can be completed in a fresh Greyhaven playthrough. Revising a proof never completes a second task.
 
 | Control | Action |
 | --- | --- |
@@ -49,6 +49,8 @@ flowchart TD
     State <--> Save["Browser save"]
     State --> UI["Inventory, dialogue and tree"]
     UI -->|Craft| Play
+    Play -->|Conversation| Tasks["Villager tasks"]
+    Tasks -->|Active task| Submit
     Nodes["Vertices and weights"] --> UI
     Nodes --> Submit["Submission rules"]
     UI -->|Scroll| Submit
@@ -70,6 +72,7 @@ flowchart TD
 | Villager and animal movement | [Routines](src/game/routines.js) |
 | Shoreline and walking rules | [Terrain](src/game/terrain.js) · [Navigation](src/game/navigation.js) |
 | Actions, conversations and story conditions | [Interaction rules](src/game/play.js) · [Story](src/game/story.js) |
+| Villager voices, favours and completion | [Dialogue](src/content/dialogue.js) · [Task rules](src/game/tasks.js) |
 | Recipe, resource collection and sailing | [Inventory](src/game/inventory.js) |
 | Vertices, weights, prerequisites and recording | [Proficiency](src/content/proficiencies.js) · [Submissions](src/game/spells.js) |
 | What qualifies as a valid proof | [Verifier](src/verifier/check.js) |

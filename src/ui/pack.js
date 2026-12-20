@@ -1,7 +1,7 @@
 import {types} from '../content/entities.js';
 import {itemImage} from '../art/icons.js';
 import {lead} from '../game/story.js';
-import {beginRaft,hasMaterials,raftCost} from '../game/inventory.js';
+import {craftRaft,canCraftRaft,raftCost} from '../game/inventory.js';
 import {proficiency} from '../content/proficiencies.js';
 
 const el=id=>document.getElementById(id);
@@ -36,8 +36,7 @@ export function pack(s,map,scene,{show,close,save,travel,tree,dialog}) {
     el('cost').textContent=[proficiency(s)+'% / 20% logic',
       ...Object.entries(raftCost).map(([id,n])=>(s.inventory[id] || 0)+'/'+n+' '+types[id].name.toLowerCase())
     ].join(' · ');
-    el('craft').textContent=s.building?'Resume':'Build raft';
-    el('craft').disabled=!s.inventory.axe || !hasMaterials(s);
+    el('craft').disabled=!canCraftRaft(s);
   }
   function openMap() {
     show('chart',map.name);
@@ -49,10 +48,9 @@ export function pack(s,map,scene,{show,close,save,travel,tree,dialog}) {
     travel({x:map.width*(e.clientX-rect.left)/rect.width,y:map.height*(e.clientY-rect.top)/rect.height});
   };
   el('craft').onclick=()=>{
-    if(s.building)return tree();
-    if(!beginRaft(s))return;
+    if(!craftRaft(s))return;
     save();
-    dialog({title:'Binding the raft',text:'The knots keep slipping. You need 20% in Propositional Logic to bind the timbers. Complete three more proofs to finish the raft.',lesson:true});
+    dialog({title:'Your raft is ready.',text:lead(s)});
   };
   el('pack').onclick=el('show-items').onclick=el('to-pack').onclick=inventory;
   el('place').onclick=el('show-map').onclick=openMap;

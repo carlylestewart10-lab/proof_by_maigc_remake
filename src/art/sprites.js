@@ -1,3 +1,4 @@
+import {helped} from '../game/tasks.js';
 import {person, cow, hen} from './actors.js';
 import {tree, bush, stone, reeds, barley} from './nature.js';
 import {tent, lodge} from './tents.js';
@@ -20,7 +21,7 @@ export const sprites = {
   tent:o=>tent(o.variant),
   lodge:o=>lodge(o.variant),
   well,
-  fence:o=>fence(o.variant),
+  fence:(o,n)=>fence(o.variant,o.repair,n),
   fire:(_,n)=>hearth(n)
 };
 
@@ -39,8 +40,8 @@ function frame(o,t) {
 export function spriteLibrary() {
   const cache=new Map();
   return (o,s,t) => {
-    const n=frame(o,t);
-    const key=[o.id,o.variant,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book].join('/');
+    const n=o.repair?Number(helped(s,o.repair)):frame(o,t);
+    const key=[o.id,o.variant,o.repair,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book].join('/');
     if (!cache.has(key)) {
       let image=sprites[o.id](o,n,s);
       // Mirror once so hit tests, the map and shadows share the same pixels.

@@ -67,13 +67,27 @@ export function hearth(frame) {
   });
 }
 
-export function fence(seed) {
+export function fence(seed,repair,done) {
   return sprite(22,18,p=>{
+    if(repair==='farmer' && !done){
+      p.line(-9,-4,8,-1,dark,2);
+      p.line(-9,-5,8,-2,wood);
+      p.line(-5,-1,6,-5,pale);
+      pole(p,seed%2,-1,4);
+      return;
+    }
     for(let i=0;i<4;i++){
       const y=-4-2*i;
       p.line(-9,y,8,y-1,dark,2);p.line(-9,y,8,y-1,i%2?wood:'#995f35');
     }
     pole(p,seed%2,-1,11+seed%4);
     p.box(-3,-10,7,2,dark);p.box(-2,-10,5,1,pale);
+    if(repair==='herder'){
+      p.line(-8,-3,8,-11,dark,2);
+      p.line(-8,-4,8,-12,pale);
+      p.box(3,-9,6,4,dark);
+      p.line(4,-8,8,done?-8:-12,'#f3cd72',2);
+    }
+    if(repair==='farmer')p.line(-8,-12,8,-4,'#e1b675',2);
   });
 }

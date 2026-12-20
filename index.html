@@ -47,7 +47,11 @@
     <section id="speech" hidden>
       <p id="words"></p>
       <p id="note" class="note"></p>
-      <button id="continue" class="primary">&gt;&gt;</button>
+      <label id="name-field" hidden>Your name <input id="player-name" maxlength="24" placeholder="Optional" autocomplete="off"></label>
+      <div id="responses">
+        <button id="later" hidden>Maybe later</button>
+        <button id="continue" class="primary">&gt;&gt;</button>
+      </div>
     </section>
     <section id="inventory" hidden>
       <p id="lead" class="note"></p>
@@ -69,12 +73,15 @@
       <div class="spread">
         <div id="graph" aria-label="Proof tree"></div>
         <div class="page">
+          <p id="assignment"></p>
+          <div id="writing">
           <label for="statement">Statement</label>
           <textarea id="statement" rows="2" placeholder="Write a statement…" spellcheck="false"></textarea>
           <label for="proof">Proof</label>
           <textarea id="proof" rows="5" placeholder="Write your reasoning…" spellcheck="false"></textarea>
           <button class="primary" id="submit">Record proof</button>
           <p class="practice">Practice mode accepts every entry.</p>
+          </div>
         </div>
       </div>
       <p id="result" class="note" role="status"></p>

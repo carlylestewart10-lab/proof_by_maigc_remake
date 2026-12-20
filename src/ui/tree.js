@@ -1,10 +1,12 @@
-import {nodes,available,proficiency} from '../content/proficiencies.js';
+import {tasks} from '../content/dialogue.js';
+import {types} from '../content/entities.js';
+import {nodes,available,proficiency,nextPage,islandLimit} from '../content/proficiencies.js';
 import {submitDraft} from '../game/spells.js';
 import {lead} from '../game/story.js';
 
 const el=id=>document.getElementById(id);
 
-export function proofTree(s,{show,sync,save,sound}) {
+export function proofTree(s,{show,sync,save,sound,dialog}) {
   const graph=el('graph'), statement=el('statement'), proof=el('proof');
   const submit=el('submit'), result=el('result');
   let selected, busy=false;
@@ -34,16 +36,26 @@ export function proofTree(s,{show,sync,save,sound}) {
       button.setAttribute('aria-label','Vertex '+(i+1)+(done?', proven':open?', available':', locked'));
       button.textContent=done?'✓':'';
     });
-    submit.disabled=busy;
-    submit.textContent=s.proofs[selected.id]?'Update proof':'Record proof';
-    result.textContent=message || (s.building?'Complete the next proofs to bind the raft.':lead(s));
-    el('to-pack').hidden=!s.inventory.axe || s.building || !!s.inventory.raft;
+    const recorded=selected && s.proofs[selected.id];
+    const owner=recorded?recorded.villager:s.task;
+    el('assignment').textContent=owner ? types[owner].name+' · '+tasks[owner].action :
+      selected?'':'The first page is sealed. Speak to Bram about his axe.';
+    el('writing').hidden=!selected;
+    submit.disabled=busy || !selected;
+    submit.textContent=recorded?'Update proof':'Record proof';
+    let hint=lead(s);
+    if(!selected)hint='Look for the woodcutter in red, west of the fire.';
+    else if(!recorded)hint=proficiency(s)>=islandLimit?
+      'This favour is just for fun. Your proficiency will stay at 25%.':
+      'Record this proof to complete the task and earn 5%.';
+    result.textContent=message || hint;
+    el('to-pack').hidden=proficiency(s)<20 || !!s.inventory.raft;
   }
 
   function select(node) {
-    if (busy || !available(s,node)) return;
+    if (busy || (node && !available(s,node))) return;
     selected=node;
-    const page=s.drafts[node.id] || s.proofs[node.id];
+    const page=node && (s.drafts[node.id] || s.proofs[node.id]);
     statement.value=page?.statement || '';
     proof.value=page?.proof || '';
     refresh();
@@ -54,7 +66,7 @@ export function proofTree(s,{show,sync,save,sound}) {
     save();
   };
   submit.onclick=async()=>{
-    if (busy) return;
+    if (busy || !selected) return;
     busy=true;
     refresh('Reading…');
     let message;
@@ -62,14 +74,7 @@ export function proofTree(s,{show,sync,save,sound}) {
       const answer=await submitDraft(s,selected.id,statement.value,proof.value);
       if(answer.accepted) {save();sound('page');}
       message=answer.message;
-      if(answer.accepted){
-        const next=nodes.find(n=>available(s,n)&&!s.proofs[n.id]);
-        if(s.building && next){
-          busy=false;
-          select(next);
-          message+=' The next page is open.';
-        }else message+=' '+lead(s);
-      }
+      if(answer.dialog && !el('tree').hidden)dialog(answer.dialog);
     } catch {
       message='Unable to check this proof. Your draft is still here.';
     } finally {
@@ -79,8 +84,8 @@ export function proofTree(s,{show,sync,save,sound}) {
     }
   };
   return ()=>{
-    if(!s.inventory.book)return;
+    if(!s.inventory.book || busy)return;
     show('tree','Proficiency');
-    select(nodes.find(n=>available(s,n)&&!s.proofs[n.id]) || nodes.filter(n=>s.proofs[n.id]).at(-1) || nodes[0]);
+    select(s.task?nextPage(s):nodes.filter(n=>s.proofs[n.id]).at(-1));
   };
 }
