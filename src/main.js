@@ -22,6 +22,21 @@ function save() {
   try {localStorage.setItem(key,packSave(s));}
   catch {storage=false;ui.toast('Could not save. This session is temporary.');}
 }
+function restart() {
+  try {localStorage.removeItem(key);}
+  catch {if(storage)return false;}
+  // Reload fires blur, visibilitychange and pagehide. None may restore the old save.
+  storage=false;
+  window.location.reload();
+  return true;
+}
+window.addEventListener('storage',event=>{
+  if(event.key===key && event.newValue===null){
+    storage=false;
+    ui.toast('Progress was cleared in another tab. Reload to start again.');
+  }
+});
+
 function handle(message) {
   if(!message)return;
   if(typeof message==='string')ui.toast(message);
@@ -36,7 +51,7 @@ function use() {
 }
 
 const ui=panels(s,map,scene,{
-  save,sound,toggleSound,use,travel:point=>handle(walkTo(map,s,point))
+  save,restart,sound,toggleSound,use,travel:point=>handle(walkTo(map,s,point))
 });
 const input=controls(canvas,map,scene,s,ui,{handle,save,use});
 scene.draw(s,0);

@@ -26,8 +26,11 @@ Open the standalone **Proof-by-Magic.html** in a current browser. It includes th
 | M or the compass | View the island and choose a walking destination |
 | P or the bar | Open the tree and scroll after receiving Georg’s primer |
 | Mouse wheel or + / − | Zoom |
+| Gear in the upper right | Open Settings for help or a fresh start |
 | H or ? | Show controls and the next clue |
 | Escape | Close a panel or stop walking |
+
+To start over, choose **Settings → Clear progress → Clear and restart**. This deletes only the current Greyhaven save in this browser. Cancel keeps your progress.
 
 Progress and unfinished drafts are saved in local browser storage when available. Keep the same browser and file path. Greyhaven uses its own save key and leaves the earlier island save untouched.
 

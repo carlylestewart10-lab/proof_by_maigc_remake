@@ -29,7 +29,11 @@
           </g>
         </svg>
       </button>
-      <button id="help" class="round" aria-label="Controls and help" title="Controls and help · H">?</button>
+      <button id="settings-button" class="round" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor" fill-rule="evenodd">
+          <path d="M8 0h4v3h2l2-2 3 3-2 2v2h3v4h-3v2l2 2-3 3-2-2h-2v3H8v-3H6l-2 2-3-3 2-2v-2H0V8h3V6L1 4l3-3 2 2h2z M8 6h4v1h1v1h1v4h-1v1h-1v1H8v-1H7v-1H6V8h1V7h1z"/>
+        </svg>
+      </button>
     </div>
   </header>
   <button id="proficiency" class="brass" hidden title="Open the proof tree · P">
@@ -87,6 +91,18 @@
       <p id="result" class="note" role="status"></p>
       <button id="to-pack" hidden>Open inventory</button>
     </section>
+    <section id="settings" hidden>
+      <button id="help"><span aria-hidden="true">?</span> How to play</button>
+      <button id="clear-progress">Clear progress</button>
+    </section>
+    <section id="confirm-reset" hidden>
+      <p>This will erase your Greyhaven save in this browser, including your inventory, favours, proofs and drafts. You’ll start again at the introduction.</p>
+      <p id="reset-error" role="alert" hidden>Couldn’t clear your save. Your game is still open.</p>
+      <div class="reset-actions">
+        <button id="cancel-reset">Cancel</button>
+        <button id="restart">Clear and restart</button>
+      </div>
+    </section>
     <section id="instructions" hidden>
       <p class="note" id="guidance"></p>
       <dl>
@@ -97,6 +113,7 @@
         <dt>Zoom</dt><dd>Mouse wheel or + and −</dd>
         <dt>Close</dt><dd>Esc · cancels a walk too</dd>
       </dl>
+      <button id="back-settings">Back to settings</button>
     </section>
   </dialog>
   <script type="module" src="src/main.js"></script>

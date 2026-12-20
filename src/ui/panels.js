@@ -27,7 +27,7 @@ export function panels(s,map,scene,actions) {
     mode=id;
     hover.hidden=toastBox.hidden=prompt.hidden=true;
     el('panel-title').textContent=title;
-    for(const name of ['speech','tree','chart','inventory','instructions'])el(name).hidden=name!==id;
+    for(const section of panel.querySelectorAll('section'))section.hidden=section.id!==id;
     if (!panel.open)panel.showModal();
     panel.scrollTop=0;
     if(id!=='speech')el('close').focus();
@@ -87,7 +87,17 @@ export function panels(s,map,scene,actions) {
   const bag=pack(s,map,scene,{...actions,show,close,tree,dialog});
   bar.onclick=tree;
   prompt.onclick=actions.use;
+  const settings=()=>show('settings','Settings');
+  el('settings-button').onclick=el('back-settings').onclick=el('cancel-reset').onclick=settings;
   el('help').onclick=help;
+  el('clear-progress').onclick=()=>{
+    el('reset-error').hidden=true;
+    show('confirm-reset','Clear progress?');
+    el('cancel-reset').focus();
+  };
+  el('restart').onclick=()=>{
+    if(!actions.restart())el('reset-error').hidden=false;
+  };
   el('close').onclick=el('later').onclick=close;
   panel.oncancel=e=>{e.preventDefault();close();};
   el('audio').onclick=()=>{

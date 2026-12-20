@@ -36,7 +36,7 @@ img,canvas{image-rendering:pixelated}
 .round{justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;font:24px var(--serif)}
 #place{font:21px var(--serif);letter-spacing:.025em;padding:5px 16px 5px 7px}
 #place svg{width:34px;height:34px}
-#audio svg{width:21px;color:var(--gold)}
+#audio svg,#settings-button svg{width:21px;color:var(--gold)}
 .mute,.silent .waves{display:none}
 .silent .mute{display:block}
 #pack{bottom:var(--bottom);right:var(--edge);width:62px;height:62px}
@@ -185,3 +185,13 @@ dialog button:not(#close):not(#graph button){
 #player-name{font:16px monospace;width:min(100%,210px);background:#141e22;color:var(--text);padding:7px;border:2px solid var(--line)}
 #assignment{font:bold 15px/1.4 var(--serif);border-bottom:2px solid #92734b;padding-bottom:8px;margin-bottom:10px}
 #assignment:empty{display:none}
+
+#settings{display:grid;gap:12px}
+#settings button{text-align:left;padding:13px 16px}
+#help span{color:var(--gold);font-size:18px;margin-right:6px}
+#back-settings{margin-top:18px}
+.reset-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;margin-top:20px}
+#clear-progress,#reset-error{color:#ffbc9e}
+#reset-error{margin-top:12px}
+#restart{background:#803b2e;border-color:#db926d}
+#restart:hover{background:#9b4936}
