@@ -24,7 +24,7 @@ export const bram={
   early:'Looking for work? Haven’t got any. Looking for Georg? He’s over by the fire.',
   lend:`Right. Here you are.
 
-Good timber up northwest. Two trees ought to do it. Get some fibre from the reeds down by the shore. Bind the logs good and tight.
+Good timber up northwest. Two trees ought to do it. Take two bundles of fibre to Nell. She makes the only rope I’d trust at sea.
 
 Mind you, I lent you one axe. I want it back in one piece.`
 };
@@ -43,33 +43,33 @@ Don’t hold much with spells myself. Still, it’s me who’ll have to tell you
   },
   farmer:{
     action:'Mend the fence',
-    ask:'See that gap by the barley? I’ve tied those rails together three times this week. Can’t you put a spell on them or something?',
-    done:'Well, look at that. Go on, then, you little devils. Let’s see you get through there now.'
+    ask:'See that gap by the barley? I’ve tied those rails together three times this week. Keep the chickens out and I’ll spare you a sack for Otto.',
+    done:'Well, look at that. Go on, then, you little devils. Let’s see you get through there now.\n\nHere’s your barley. If Otto asks, I still want my basket back.'
   },
   fisher:{
     action:'Check Edric’s tale',
-    ask:'Last summer I hauled up a cod so big, I had to row her home in two trips. Took the better part of a tide.\n\nNow Georg swears you can’t land the same fish twice. You’ve got his book, lad. Think you can prove him wrong?',
-    done:'“Provided the fish was cut in half.” Aye, well… no call to read that last bit out to Georg.'
+    ask:'Last summer I hauled up a cod so big, I had to row her home in two trips. Took the better part of a tide.\n\nNow Georg swears you can’t land the same fish twice. You’ve got his book, lad. Prove him wrong and I’ll teach you to sail.',
+    done:'“Provided the fish was cut in half.” Aye, well… no call to read that last bit out to Georg.\n\nNow, sailing. Walk into the shallows and your raft will float. Steer the same way you walk. Keep the bow pointed out to sea till the shore falls away.'
   },
   herder:{
     action:'Secure the latch',
-    ask:'Buttercup’s learnt to lift the latch with her tongue. Can you fix it so it only opens if you lift it and turn it at the same time?',
-    done:'Oh, she’s cross. Look at her. She’s going to spend the whole afternoon working that one out.'
+    ask:'Buttercup’s learnt to lift the latch with her tongue. Make it so you have to lift and turn it at the same time. I’ll fill a jug of milk for you while you work.',
+    done:'Oh, she’s cross. Look at her. She’s going to spend the whole afternoon working that one out.\n\nHere’s your milk. Give my regards to Otto.'
   },
   cook:{
     action:'Keep the pot from boiling over',
-    ask:'I need to step away for just a moment. Could you make the pot lift its own lid whenever the broth starts to boil?\n\nI’ve got a loaf to deliver.',
-    done:'Excellent. If anyone asks, it’s an old family recipe. The bit with the lid, too.'
+    ask:'Barley and fresh milk? I can bake you some biscuits. Could you make that pot lift its own lid when the broth boils?\n\nI’ve only got the two hands.',
+    done:'Excellent. If anyone asks, it’s an old family recipe. The bit with the lid, too.\n\nKeep the biscuits dry. And do try to leave a few for the journey.'
   },
   weaver:{
     action:'Bind the loose threads',
-    ask:'The ends keep slipping out of this braid. Would you bind them for me? It’s for a little girl who wants a skipping rope longer than her brother’s.',
-    done:'There. Six inches longer. I’ll be seeing her brother tomorrow, I expect.'
+    ask:'I’ll see to your rope. While I work, would you bind the loose ends of this braid? It’s for a little girl who wants a skipping rope longer than her brother’s.',
+    done:'There. Six inches longer. I’ll be seeing her brother tomorrow, I expect.\n\nThere you are. That rope will hold, even when it’s wet.'
   },
   elder:{
     action:'Check Georg’s notes',
-    ask:'I’ve written “obvious” beside this line. Would you mind filling in the missing step? I should very much like to know what I meant.',
-    done:'Ah! Of course. Pass me the pen, would you? I’m going to cross out “obvious”.'
+    ask:'My sea map? I tucked it in these notes somewhere. Ah, look at this. I’ve written “obvious” beside this line. Would you mind filling in the missing step? I should very much like to know what I meant.',
+    done:'Ah! Of course. Pass me the pen, would you? I’m going to cross out “obvious”.\n\nHere’s the map. I’ve marked the island for you. Ask Edric to teach you to sail before you set off.'
   }
 };
 

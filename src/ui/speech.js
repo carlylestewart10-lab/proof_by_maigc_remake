@@ -46,7 +46,7 @@ export function speech() {
     // The complete line is announced once. The invisible tail reserves the
     // rest of each line, keeping the parchment and buttons still as we speak.
     el('transcript').textContent=text;
-    button.textContent=action?action+' >>':'>>';
+    const label=action?action+' >>':'>>';
     canvas.hidden=!speaker;
     finish=()=>{
       clearTimeout(timer);
@@ -55,11 +55,13 @@ export function speech() {
       tail.textContent='';
       face(false,false);
       paper.dataset.reading='false';
+      button.textContent=label;
       button.setAttribute('aria-label',action || 'Continue');
     };
     if(!speaker || reduced)return finish();
     paper.dataset.reading='true';
-    button.setAttribute('aria-label','Show full dialogue');
+    button.textContent='Show all';
+    button.setAttribute('aria-label','Show all');
     const letters=Array.from(text);
     let offset=0,index=0;
     function tick(){

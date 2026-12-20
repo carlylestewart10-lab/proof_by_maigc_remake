@@ -1,22 +1,6 @@
-import {proficiency,islandLimit} from '../content/proficiencies.js';
-import {intro,greeting,proficiencyIntro,directions,bram,chatter,tasks,reactions} from '../content/dialogue.js';
-import {hasMaterials} from './inventory.js';
-import {canHelp,offer} from './tasks.js';
-import {types} from '../content/entities.js';
-
-export function lead(s) {
-  if(!s.inventory.book)return intro.note;
-  if(s.task)return types[s.task].name+' · '+tasks[s.task].action+'. Open the book to resume your proof.';
-  if(!s.proofs.p1)return 'Ask Bram, the woodcutter in red, for his axe on the west side of the clearing.';
-  if(!s.inventory.axe)return 'Return to Bram to borrow his axe.';
-  if(proficiency(s)<20)return 'Help villagers marked with a gold diamond. You need 20% to build a raft.';
-  if(!s.inventory.raft) {
-    if(!hasMaterials(s))return 'Chop two trees in the northwest forest and gather two bundles of fibre from brambles or reeds.';
-    return 'Open your inventory and build a raft.';
-  }
-  if(proficiency(s)<islandLimit)return 'Help one more villager to learn to steer the raft.';
-  return s.departed?'The search for a master continues in the next chapter.':'Sail away from shore to begin your search for a master.';
-}
+import {greeting,proficiencyIntro,directions,bram,chatter,reactions} from '../content/dialogue.js';
+import {canHelp,helped,lead,objective} from './journey.js';
+import {offer,taskResult} from './tasks.js';
 
 function smallTalk(s,id) {
   const animal=id==='farmer'?'hen':id==='herder'?'cow':null;
@@ -48,9 +32,11 @@ export function conversation(s,id,title) {
     }
     if(!s.inventory.axe){
       s.inventory.axe=1;
-      return {...voice,text:bram.lend,note:'Help villagers marked with a gold diamond to learn more spells.'};
+      return {...voice,text:bram.lend,note:lead(s)};
     }
   }
+  // Older saves may have solved a favour before it offered a reward.
+  if(helped(s,id) && objective(s).targets?.includes(id))return taskResult(s,id,0);
   const line={...voice,text:smallTalk(s,id)};
   if(canHelp(s,id)){
     line.action=s.task===id?'Resume task':'Offer help';
@@ -59,7 +45,7 @@ export function conversation(s,id,title) {
   return line;
 }
 
-export const launchLesson={title:'Into the current',text:'The raft holds together, but you can’t steer it yet. Help one more villager to reach 25% in Propositional Logic.'};
+export const launchLesson=s=>({title:'Before you sail',text:lead(s)});
 export const departure={title:'Beyond Greyhaven',text:'The voices by the fire fade. Somewhere beyond this mist is a master who can teach you to cross the Falla-sea.',note:'End of this chapter. You can keep exploring Greyhaven.'};
 export const observations={
   fire:'The pine logs settle into the coals.',

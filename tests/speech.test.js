@@ -2,11 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {speech} from '../src/ui/speech.js';
 import {conversation} from '../src/game/story.js';
-import {taskResult} from '../src/game/tasks.js';
 import {types} from '../src/content/entities.js';
 import {tasks} from '../src/content/dialogue.js';
 
-test('each villager keeps the correct portrait through introductions, tasks and replies',()=>{
+test('the primer introduces the bar between Georg’s speeches and villagers keep their portraits',()=>{
   const state={inventory:{},proofs:{},name:'Ada',visits:{},reacted:[],fed:new Set()};
   const talk=id=>conversation(state,id,types[id].name);
   const greeting=talk('elder');
@@ -30,11 +29,6 @@ test('each villager keeps the correct portrait through introductions, tasks and 
   for(const id of Object.keys(tasks)){
     const line=talk(id);
     assert.equal(line.speaker,id);
-    if(id==='woodcutter')continue;
-    assert.equal(line.next().speaker,id);
-    const reply=taskResult(state,id,5);
-    assert.equal(reply.speaker,id);
-    assert.ok(reply.pleased);
   }
 });
 
@@ -55,17 +49,21 @@ test('speech pauses, finishes, skips, stops and supports reduced motion',t=>{
   for(const speaker of Object.keys(tasks)){
     voice.play({speaker,text:'A, B.'});
     assert.equal(elements.words.textContent,'A');
+    assert.equal(elements.continue.textContent,'Show all');
     assert.equal(elements.remaining.textContent,', B.');
     const pace=queued.ms;
     queued.fn();
     assert.ok(queued.ms>pace);
     for(let i=0;i<3;i++)queued.fn();
     assert.equal(elements.words.textContent,'A, B.');
+    assert.equal(elements.continue.textContent,'>>');
     assert.equal(voice.reveal(),false);
     assert.ok(!queued);
   }
   voice.play({speaker:'elder',text:'Wait…',action:'Offer help'});
+  assert.equal(elements.continue.textContent,'Show all');
   assert.equal(voice.reveal(),true);
+  assert.equal(elements.continue.textContent,'Offer help >>');
   assert.equal(elements.words.textContent,'Wait…');
   assert.ok(!queued);
   assert.equal(voice.reveal(),false);

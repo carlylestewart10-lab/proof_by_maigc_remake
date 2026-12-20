@@ -38,15 +38,20 @@ export const groups = {
   },
   tools: {
     axe: {name: 'Hand axe', portable: true, info: 'Select a tree to chop it for timber.'},
+    seaChart: {name:'Sea map', portable:true, info:'Georg marked the way to the neighbouring island. The Falla-sea lies far beyond it.'},
     book: {name: 'Georg’s primer', portable: true, info: 'An introduction to Propositional Logic.'}
   },
   supplies: {
     wood: {name: 'Timber', portable: true, info: 'Chop a tree with Bram’s axe.'},
     fibre: {name: 'Fibre', portable: true, info: 'Gather reeds along the shore or pull tough stems from brambles.'},
-    grain: {name: 'Grain', portable: true, info: 'A handful of barley. Approach a hen or a cow to feed it.'}
+    rope: {name:'Rope', portable:true, info:'Nell twisted the fibres into a rope strong enough to bind four lengths of timber.'},
+    barleySack: {name:'Mara’s barley', portable:true, info:'A sack of clean barley for Otto’s biscuits.'},
+    milk: {name:'Milk', portable:true, info:'Fresh from Buttercup. Take it to Otto with Mara’s barley.'},
+    biscuits: {name:'Biscuits', portable:true, info:'A tin of Otto’s barley biscuits. It should last the whole crossing.'},
+    grain: {name:'Feed grain', portable:true, info:'Loose grain for hens and cows. Ask Mara for baking barley.'}
   },
   vehicles: {
-    raft: {name: 'Raft', portable: true, buoyant: true, info: 'Walk into water to launch at 25% in Propositional Logic.'}
+    raft: {name: 'Raft', portable: true, buoyant: true, info: 'Pack biscuits and a sea map, then learn to sail from Edric.'}
   }
 };
 

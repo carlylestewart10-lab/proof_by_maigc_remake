@@ -1,7 +1,7 @@
 import {speech} from './speech.js';
 import {types} from '../content/entities.js';
 import {proficiency} from '../content/proficiencies.js';
-import {lead} from '../game/story.js';
+import {lead} from '../game/journey.js';
 import {verb,stop} from '../game/play.js';
 import {proofTree} from './tree.js';
 import {pack} from './pack.js';
@@ -55,6 +55,7 @@ export function panels(s,map,scene,actions) {
         return dialog(page);
       }
       if(accept && accept()){
+        sync();
         actions.save();
         return tree();
       }
@@ -63,6 +64,8 @@ export function panels(s,map,scene,actions) {
     button.focus({preventScroll:true});
   }
   function sync() {
+    const strip=el('objective'),text=lead(s);
+    if(strip.textContent!==text)strip.textContent=text;
     bar.hidden=!s.inventory.book;
     const level=proficiency(s)+'%';
     el('percent').textContent=level;
@@ -95,7 +98,7 @@ export function panels(s,map,scene,actions) {
   }
 
   const tree=proofTree(s,{...actions,show,sync,dialog});
-  const bag=pack(s,map,scene,{...actions,show,close,tree,dialog});
+  const bag=pack(s,map,scene,{...actions,show,close,tree,dialog,sync});
   bar.onclick=tree;
   prompt.onclick=actions.use;
   const settings=()=>show('settings','Settings');

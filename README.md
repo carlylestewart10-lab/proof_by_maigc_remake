@@ -9,10 +9,12 @@ Your father, Greyhaven’s finest sorcerer, left for the Zermelo Islands more th
 Open the standalone **Proof-by-Magic.html** in a current browser. It includes the game, artwork and audio. The first chapter takes place in a single island village. You begin in ordinary clothes with an empty bag.
 
 1. Follow the gold diamond to **Georg** by the fire. He gives you the primer and introduces the empty Propositional Logic bar. The diamond then moves to **Bram** in red west of the fire. Steady his axe with the first proof, then talk to him again to borrow it.
-2. Pick a villager with a gold diamond and choose **Offer help**. Read the request and accept it to open the next page. You can close the book and resume later or switch favours without losing the draft.
-3. Each task can be completed once. The first five, including Bram’s, each earn 5%. Every route through the village gives you the same sequence of proofs.
-4. At **20%**, chop two trees in the northwest forest, gather two bundles of fibre from brambles or reeds, then build the raft in your inventory. You can collect materials earlier.
-5. At **25%**, you can sail away. Hollow diamonds mark optional tasks. The remaining villagers still respond to your help and their proofs stay in the book. They grant no extra proficiency on this island.
+2. Chop two trees in the northwest forest. Gather two bundles of fibre from reeds or brambles. Take the fibre to **Nell** near the well and help her bind a braid. Use her rope and four timber to build a raft in your inventory.
+3. Mend **Mara’s** fence for a sack of barley and fix **Tess’s** latch for milk. You can do these in either order. Loose grain from the field is for the animals.
+4. Bring both ingredients to **Otto** by the fire. Help with his pot and he’ll bake biscuits for the voyage.
+5. Check **Georg’s** notes for a sea map, then verify **Edric’s** tale on the east shore for a sailing lesson. Walk into the sea to launch the raft and steer away from shore.
+
+The strip at the top shows your current objective. Gold diamonds mark villagers to visit. A blue diamond marks the active proof. Choose **Offer help** to read a request. You can close the book and resume later. Each of the seven favours earns 5% in Propositional Logic, taking you to **35%**.
 
 **Practice mode** accepts any entry, including an empty page. The twenty vertices are unnamed. Seven can be completed in a fresh Greyhaven playthrough. Revising a proof never completes a second task.
 
@@ -53,12 +55,16 @@ flowchart TD
     State <--> Save["Browser save"]
     State --> UI["Inventory, dialogue and tree"]
     UI -->|Craft| Play
-    Play -->|Conversation| Tasks["Villager tasks"]
+    State --> Journey["Current objective"]
+    Journey -->|Diamonds| Scene
+    Journey -->|Next step| UI
+    Journey -->|Eligible villagers| Tasks["Villager tasks"]
+    Play -->|Conversation| Tasks
     Tasks -->|Active task| Submit
     Nodes["Vertices and weights"] --> UI
     Nodes --> Submit["Submission rules"]
     UI -->|Scroll| Submit
-    Submit -->|Accepted page| State
+    Submit -->|Accepted page and reward| State
   end
   subgraph B["Part B · Proof verifier"]
     Check["verifyProof"]
@@ -78,7 +84,8 @@ flowchart TD
 | Actions, conversations and story conditions | [Interaction rules](src/game/play.js) · [Story](src/game/story.js) |
 | Villager voices, favours and completion | [Dialogue](src/content/dialogue.js) · [Task rules](src/game/tasks.js) |
 | Dialogue pacing, expressions and colours | [Speech](src/ui/speech.js) · [Portraits](src/art/portraits.js) · [Clothing](src/art/actors.js) |
-| Recipe, resource collection and sailing | [Inventory](src/game/inventory.js) |
+| Objectives, diamonds, task availability and sailing | [Journey](src/game/journey.js) |
+| Recipes, resource collection and rewards | [Inventory](src/game/inventory.js) · [Item icons](src/art/icons.js) |
 | Vertices, weights, prerequisites and recording | [Proficiency](src/content/proficiencies.js) · [Submissions](src/game/spells.js) |
 | What qualifies as a valid proof | [Verifier](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |

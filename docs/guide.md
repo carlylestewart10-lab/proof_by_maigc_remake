@@ -37,13 +37,15 @@ A dialogue’s `next()` returns the following page when the player advances. Geo
 
 [The tree definition](../src/content/proficiencies.js) gives each vertex a stable internal ID, a position in percentages, a positive weight and a list of prerequisite IDs. A join requires every incoming page. The same list drives the connecting lines and the submission rules. Keep the graph acyclic and preserve IDs for existing pages.
 
-[Georg](../src/game/story.js) grants the book. Bram opens the first page. After that, accepting a favour through [the dialogue panel](../src/ui/panels.js) assigns the next unproved page to one villager. Changing your mind before submission keeps the draft, since the page is the same for every villager. Crafting and launching the raft only check existing progress.
+[Georg](../src/game/story.js) grants the primer. [Journey](../src/game/journey.js) derives the current objective from the bag, accepted proofs and sailing lesson. Its targets determine who gets a diamond and who can offer a new page. The same instructions feed the top strip, inventory and help. Mara and Tess are available together. Switching between them keeps the draft for the same page.
 
-[Dialogue](../src/content/dialogue.js) defines each villager’s request, action and reply. The key is the villager’s entity ID. [Task rules](../src/game/tasks.js) derive completion from the villager stored on each accepted proof. To add a favour for a new resident, add their chatter and task together. Keep mathematical statements in page order, independent of dialogue.
+[Dialogue](../src/content/dialogue.js) defines each request and reply. [Task rules](../src/game/tasks.js) handle acceptance and completion. For a new errand, add the dialogue, set its place in the journey and define any ingredient costs and reward in [inventory](../src/game/inventory.js). Give new items a catalogue entry and a [pixel icon](../src/art/icons.js). Keep mathematical statements in page order, independent of dialogue.
 
-[The scroll](../src/ui/tree.js) keeps drafts separate from accepted proofs. [Submission](../src/game/spells.js) checks access and passes only `{id, statement, proof}` to [Part B](../src/verifier/check.js). A successful check links the page to its villager and clears the active task. Revising a proof preserves the original link. Failed checks leave the task open. Earlier v3 saves retain accepted pages, inventory and drafts. Old raft pages have no assigned villager.
+[The scroll](../src/ui/tree.js) keeps drafts separate from accepted proofs. [Submission](../src/game/spells.js) checks access and passes only `{id, statement, proof}` to Part B. On acceptance, it checks that the task is still current, links the new proof to the villager and grants the reward. A revision preserves the original link and gives no additional reward. Each of the seven new pages adds its weight, bringing a fresh player to 35%.
 
-Greyhaven caps the sum of page weights at 25%. Additional tasks can still change the village. For example, the [destination](../src/content/places/greyhaven.js) tags broken rails with Mara’s entity ID. The [sprite cache](../src/art/sprites.js) uses her completion state to draw the mended fence in both views.
+Earlier v3 saves retain their gear, proofs and drafts. If a proof was already linked to a villager, speaking to them at the appropriate step claims the reward without a second proof. Nell can secure a raft built with the old recipe. Very early proofs with no villager attached still count towards proficiency. They do not complete favours.
+
+The [destination](../src/content/places/greyhaven.js) tags broken rails with Mara’s entity ID. The [sprite cache](../src/art/sprites.js) uses her completion state to draw the mended fence in both views.
 
 ## Before a change ships
 

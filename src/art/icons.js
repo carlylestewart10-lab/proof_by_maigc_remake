@@ -12,6 +12,11 @@ const icons = {
   fibre:['      a  g     ','   g  ga gh   g','   hg ga hg gg ','  g ghgg ghgh  ',' hgh ggh gh    ',' gghhgghhg     ','   gghghhg     ','    oyyyo      ','    gtkgh      ','   hg ghgg     '],
   raft:['      k       ','      ksk     ','      kyssk   ','      kysssk  ','      kyssssk ','      kyyyk   ','   kkkokkkkk  ',' kkoyyoyyyokk ','ktoottoooootk ',' ktooyooyotk  ','  kkkkkkkkk   '],
   book:['  kkkkkkkk   ',' kyyyyyyykk  ','kroooooookkk ','krkrrrrrkrkk ','krkrryrrkrkk ','krkrysyrookk ','krkrryrrkrkk ','krkrrrrrkrkk ','kroooooookkk ','kttttttttkk  ','kssssssssk   ',' kkkkkkkkk   '],
+  rope:['    kkkkkk    ','  kkyosyoykk  ',' kyokkkkkoyok ',' kokkyyookkyk ','kyokookkyokok ','kokkykkkkykyk ','kykook  kykok ','kokkykkkyokyk ',' kyokoyyokyok ','  koykkkkook  ','   koyooykyok ','    kkkkk kykk','           ko '],
+  barleySack:['    kk  kk   ','    kyyyyk   ','     kttk    ','    kroork   ','   kysssyok  ','  kyssyyyook ',' kyssyoyyyotk',' kyssyooyyotk',' kyyyyooyyotk',' koyyooyyootk',' ktoooyoottkk','  kkkkkkkkk  '],
+  milk:['    kkkk    ','    kyok    ','   kttttk   ','    kiik    ','   kwiwik   ','  kwwwwvik  ',' kwwwwwivik ',' kiwwwiiivk ',' kwwwwwwivk ',' kwwwwwwivk ',' kwwwwwiivk ','  kiiiiivk  ','   kkkkkk   '],
+  biscuits:['       kkkk   ','     kkyssyk  ','    kysoyyook ','   kykyooysok ',' kkkkkyyoyoook','kysssykkoyook ','kysyoyyokkkk  ','kysyytyok     ','koyoyyyok     ',' ktooyotk     ','  kkkkkk      '],
+  seaChart:[' kkkk    kkkkk ','kossykkkkyssyk ','kyswsyysssssyk ','kyshhsysrshsyk ','kyshggysrsghyk ','kyssgsysrsssyk ','kysrssyrssgsyk ','kysrrrysshgsyk ','kyssysysggssyk ','kysskkysssyyok ','kkkk  kyykkkktk','       kktkkkk '],
   grain:['       s  s  ','   s   y yy  ','  sy  sy yy  ','  oy yyyyot  ','  oyooyoyo   ','  oyooyto    ','   totyt     ','  gggggg     ','    otot     ','    otoo     ']
 };
 

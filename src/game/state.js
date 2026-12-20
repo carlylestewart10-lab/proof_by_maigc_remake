@@ -1,4 +1,4 @@
-import {canHelp} from './tasks.js';
+import {canHelp} from './journey.js';
 import {canStand} from './navigation.js';
 
 // Keep each chapter's save separate from incompatible worlds and prototypes.
@@ -8,15 +8,15 @@ export function newGame(map) {
   return {
     player:{...map.spawn, face:'down', moving:false},
     inventory:{}, removed:new Set(), fed:new Set(),
-    started:false, name:'', task:null, visits:{}, reacted:[], departed:false, drafts:{}, proofs:{}, route:[], target:null
+    started:false, name:'', task:null, visits:{}, reacted:[], sailing:false, departed:false, drafts:{}, proofs:{}, route:[], target:null
   };
 }
 
 export function packSave(state) {
-  const {player,inventory,removed,fed,started,name,task,visits,reacted,departed,drafts,proofs} = state;
+  const {player,inventory,removed,fed,started,name,task,visits,reacted,sailing,departed,drafts,proofs} = state;
   const {x,y,face} = player;
   return JSON.stringify({version:3, player:{x,y,face}, inventory,
-    removed:[...removed], fed:[...fed], started,name,task,visits,reacted,departed, drafts, proofs});
+    removed:[...removed], fed:[...fed], started,name,task,visits,reacted,sailing,departed, drafts, proofs});
 }
 
 export function loadGame(text,map) {
@@ -24,11 +24,11 @@ export function loadGame(text,map) {
   if (!text) return state;
   const saved = JSON.parse(text);
   if (saved.version !== 3 || !saved.inventory) throw Error('Incompatible save');
-  const {player,inventory,removed,fed,started,name,task,visits,reacted,departed,drafts,proofs} = saved;
+  const {player,inventory,removed,fed,started,name,task,visits,reacted,sailing,departed,drafts,proofs} = saved;
   state.inventory = inventory;
   state.removed = new Set(removed);
   state.fed = new Set(fed);
-  Object.assign(state,{started,departed,name:name || '',visits:visits || {},reacted:reacted || []});
+  Object.assign(state,{started,sailing:!!sailing,departed,name:name || '',visits:visits || {},reacted:reacted || []});
   if (inventory.book) {
     state.drafts = drafts;
     state.proofs = proofs;

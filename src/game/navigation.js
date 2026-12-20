@@ -1,5 +1,5 @@
 import {types} from '../content/entities.js';
-import {canSail} from './inventory.js';
+import {canSail} from './journey.js';
 
 function footprint(o) {
   const [w,h] = types[o.id].size || [.83,.46];

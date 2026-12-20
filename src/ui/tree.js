@@ -1,8 +1,9 @@
 import {tasks} from '../content/dialogue.js';
 import {types} from '../content/entities.js';
-import {nodes,available,proficiency,nextPage,islandLimit} from '../content/proficiencies.js';
+import {nodes,available,proficiency,nextPage} from '../content/proficiencies.js';
 import {submitDraft} from '../game/spells.js';
-import {lead} from '../game/story.js';
+import {lead} from '../game/journey.js';
+import {canCraftRaft} from '../game/inventory.js';
 
 const el=id=>document.getElementById(id);
 
@@ -45,11 +46,9 @@ export function proofTree(s,{show,sync,save,sound,dialog}) {
     submit.textContent=recorded?'Update proof':'Record proof';
     let hint=lead(s);
     if(!selected)hint='Look for the woodcutter in red, west of the fire.';
-    else if(!recorded)hint=proficiency(s)>=islandLimit?
-      'This favour is just for fun. Your proficiency will stay at 25%.':
-      'Record this proof to complete the task and earn 5%.';
+    else if(!recorded)hint='Record this proof to complete the task and earn '+selected.weight+'%.';
     result.textContent=message || hint;
-    el('to-pack').hidden=proficiency(s)<20 || !!s.inventory.raft;
+    el('to-pack').hidden=!canCraftRaft(s);
   }
 
   function select(node) {

@@ -8,8 +8,8 @@ import {newGame,loadGame,packSave,saveKey} from '../src/game/state.js';
 import {canStand,closest,withinReach} from '../src/game/navigation.js';
 import {walkTo,advance,interact,verb} from '../src/game/play.js';
 import {routines} from '../src/game/routines.js';
-import {canSail,craftRaft} from '../src/game/inventory.js';
-import {canHelp,hasMarker,helped} from '../src/game/tasks.js';
+import {craftRaft} from '../src/game/inventory.js';
+import {canHelp,canSail,helped,objective,lead} from '../src/game/journey.js';
 import {submitDraft} from '../src/game/spells.js';
 import {sprites} from '../src/art/sprites.js';
 import {reflection} from '../src/art/water.js';
@@ -102,7 +102,7 @@ test('solid scenery never competes with a nearby villager',()=>{
 
 test('the opening diamond moves from Georg to Bram when the primer is received',()=>{
   const s=newGame(map);
-  const marked=state=>map.residents.filter(o=>hasMarker(state,o.id)).map(o=>o.id);
+  const marked=state=>objective(state).targets;
   assert.deepEqual(marked(s),['elder']);
   assert.ok(!canHelp(s,'elder'));
   const greeting=use(s,first('elder'));
@@ -177,119 +177,178 @@ async function apprentice(){
   use(s,first('woodcutter'));
   return s;
 }
-function accept(s,id){
-  const offer=use(s,first(id)).next();
-  assert.ok(offer?.accept(),id);
+function accept(s,id) {
+  const line=use(s,first(id));
+  assert.equal(line.speaker,id);
+  const offer=line.next();
+  assert.equal(offer.speaker,id);
+  assert.ok(offer.accept(),id);
   return offer;
 }
 
-test('any villager order prompts exactly the same next page and stops credit at 25%',async()=>{
-  const order=['farmer','fisher','elder','weaver','cook','herder'];
-  for(const route of [order,[...order].reverse()]){
-    let s=await apprentice();
-    for(const [i,id] of route.entries()){
-      const page='p'+(2+i);
-      assert.equal((await submitDraft(s,page,'','')).accepted,false);
-      assert.ok(canHelp(s,id));
-      const offer=accept(s,id);
-      assert.deepEqual(nodes.filter(n=>available(s,n)&&!s.proofs[n.id]).map(n=>n.id),[page]);
-      assert.equal((await submitDraft(s,'p'+(3+i),'','')).accepted,false);
-      const result=await submitDraft(s,page,'A','B',async input=>{
-        assert.deepEqual(input,{id:page,statement:'A',proof:'B'});
-        return {accepted:true};
-      });
-      assert.equal(result.dialog.title,types[id].name);
-      assert.equal(proficiency(s),Math.min(25,10+5*i));
-      assert.ok(helped(s,id));
-      assert.equal(offer.accept(),false);
-      assert.equal(s.task,null);
+async function finish(s,id) {
+  const index=Object.keys(s.proofs).length,page=nodes[index].id;
+  assert.ok(canHelp(s,id),id);
+  assert.equal((await submitDraft(s,page,'','')).accepted,false);
+  const offer=accept(s,id);
+  assert.deepEqual(nodes.filter(n=>available(s,n)&&!s.proofs[n.id]).map(n=>n.id),[page]);
+  assert.equal((await submitDraft(s,nodes[index+1].id,'','')).accepted,false);
+  const result=await submitDraft(s,page,'A','B',async input=>{
+    assert.deepEqual(input,{id:page,statement:'A',proof:'B'});
+    return {accepted:true};
+  });
+  assert.ok(result.accepted);
+  assert.equal(result.dialog.speaker,id);
+  assert.ok(result.dialog.pleased);
+  assert.match(result.dialog.note,/\+5%/);
+  assert.equal(proficiency(s),(index+1)*5);
+  assert.equal(s.proofs[page].villager,id);
+  assert.ok(helped(s,id));
+  assert.equal(offer.accept(),false);
+  assert.equal(s.task,null);
+  assert.ok(!canHelp(s,id));
+  const bag={...s.inventory};
+  await submitDraft(s,page,'revision','');
+  assert.deepEqual(s.inventory,bag);
+  assert.equal(proficiency(s),(index+1)*5);
+  return result.dialog;
+}
+
+async function raftReady() {
+  const s=await apprentice();
+  for(const o of [...objects('pine').slice(0,2),...objects('bush').slice(0,2)])use(s,o);
+  await finish(s,'weaver');
+  assert.ok(craftRaft(s));
+  return s;
+}
+
+test('Nell trades only after wood, fibre and a successful proof, then the rope binds one raft',async()=>{
+  const s=await apprentice();
+  assert.match(lead(s),/Timber 0\/4/);
+  assert.ok(!use(s,first('weaver')).next);
+  use(s,first('pine'));
+  assert.match(lead(s),/Timber 2\/4/);
+  use(s,first('oak'));
+  assert.match(lead(s),/Fibre 0\/2/);
+  use(s,first('reeds'));
+  assert.ok(!canHelp(s,'weaver'));
+  use(s,first('bush'));
+  assert.match(lead(s),/Nell/);
+  assert.ok(!craftRaft(s));
+  accept(s,'weaver');
+  assert.match(lead(s),/Open the book/);
+  const fail=await submitDraft(s,'p2','','',async()=>({accepted:false}));
+  assert.ok(!fail.accepted);
+  assert.equal(s.inventory.fibre,2);
+  assert.ok(!s.inventory.rope);
+  await submitDraft(s,'p2','','');
+  assert.equal(s.inventory.fibre,0);
+  assert.equal(s.inventory.rope,1);
+  assert.match(lead(s),/Build/);
+  assert.ok(!canHelp(s,'farmer'));
+  assert.ok(craftRaft(s));
+  assert.ok(!craftRaft(s));
+  assert.equal(s.inventory.rope+s.inventory.wood,0);
+  assert.equal(s.inventory.raft,1);
+  assert.ok(!canSail(s));
+});
+
+test('both ingredient orders require all seven villagers and award 35% before departure',async()=>{
+  const ocean={x:58,y:24};
+  for(const order of [['farmer','herder'],['herder','farmer']]){
+    let s=await raftReady();
+    assert.deepEqual(objective(s).targets,['farmer','herder']);
+    use(s,first('barley'));
+    assert.ok(!use(s,first('cook')).next);
+    for(const id of [...order,'cook','elder','fisher']){
+      assert.ok(!canSail(s));
+      assert.ok(!canStand(map,s,ocean.x,ocean.y));
+      assert.equal(walkTo(map,s,ocean).text,lead(s));
+      if(id!==order[0])assert.deepEqual(objective(s).targets,[id]);
+      const answer=await finish(s,id);
+      if(id==='farmer'){
+        assert.equal(s.inventory.barleySack,1);
+        use(s,first('hen'));
+        assert.equal(s.inventory.grain,0);
+        assert.equal(s.inventory.barleySack,1);
+      }
+      if(id==='herder')assert.equal(s.inventory.milk,1);
+      if(id==='cook'){
+        assert.equal(s.inventory.barleySack+s.inventory.milk,0);
+        assert.equal(s.inventory.biscuits,1);
+      }
+      if(id==='elder')assert.equal(s.inventory.seaChart,1);
+      if(id==='fisher')assert.match(answer.text,/Steer/);
       s=loadGame(packSave(s),map);
-      assert.ok(!canHelp(s,id));
       assert.ok(!use(s,first(id)).next);
-      assert.equal(s.proofs[page].villager,id);
     }
-    assert.equal(proficiency(s),25);
+    assert.equal(proficiency(s),35);
     assert.equal(Object.keys(s.proofs).length,7);
     assert.ok(!nodes.some(n=>available(s,n)&&!s.proofs[n.id]));
+    assert.ok(canSail(s));
+    for(const id of ['seaChart','biscuits','raft']){
+      s.inventory[id]=0;
+      assert.ok(!canSail(s));
+      s.inventory[id]=1;
+    }
+    walkTo(map,s,ocean);
+    for(let i=0;i<500 && s.route.length;i++)advance(map,s,0,0,.05);
+    assert.ok(s.departed && map.water(s.player.x,s.player.y));
+    s=loadGame(packSave(s),map);
+    assert.match(lead(s),/Chapter complete/);
+    walk(s,map.spawn);
   }
 });
 
-test('declining and switching keep the same page, draft and completed tasks',async()=>{
-  let s=await apprentice();
+test('switching ingredient tasks preserves the draft and cancels an outstanding check',async()=>{
+  let s=await raftReady();
   use(s,first('farmer'));
   assert.equal(s.task,null);
   accept(s,'farmer');
-  s.drafts.p2={statement:'A',proof:'pending'};
-  const fail=await submitDraft(s,'p2','','',async()=>({accepted:false}));
-  assert.equal(fail.accepted,false);
-  assert.ok(!helped(s,'farmer'));
+  s.drafts.p3={statement:'A',proof:'pending'};
   s=loadGame(packSave(s),map);
   assert.equal(s.task,'farmer');
-  accept(s,'fisher');
+  const pending=submitDraft(s,'p3','','',async()=>({accepted:true}));
+  accept(s,'herder');
+  assert.equal((await pending).accepted,false);
   await submitDraft(s,'p1','revision','');
-  assert.equal(s.task,'fisher');
+  assert.equal(s.task,'herder');
   assert.equal(s.proofs.p1.villager,'woodcutter');
-  assert.equal(s.drafts.p2.proof,'pending');
-  await submitDraft(s,'p2','A','pending');
-  assert.ok(!s.drafts.p2);
-  assert.ok(helped(s,'fisher'));
-  assert.ok(canHelp(s,'farmer'));
+  assert.equal(s.drafts.p3.proof,'pending');
+  await submitDraft(s,'p3','A','pending');
+  assert.ok(!s.drafts.p3);
+  assert.equal(s.inventory.milk,1);
+  assert.ok(!s.inventory.barleySack);
   const gap=objects('fence').find(o=>o.repair==='farmer');
   assert.match(use(s,gap),/gap/);
-  accept(s,'farmer');
-  await submitDraft(s,'p3','','');
+  await finish(s,'farmer');
   assert.match(use(s,gap),/hold firm/);
 });
 
-test('an outstanding check cannot award the wrong task after switching',async()=>{
-  const s=await apprentice();
-  accept(s,'cook');
-  const pending=submitDraft(s,'p2','','',async()=>({accepted:true}));
-  accept(s,'weaver');
-  assert.equal((await pending).accepted,false);
-  assert.equal(s.task,'weaver');
-  assert.equal(proficiency(s),5);
-});
-
-test('earlier v3 saves retain proofs, gear and unclaimed villagers',async()=>{
-  const old={version:3,player:map.spawn,inventory:{axe:1,book:1},removed:[],fed:[],
-    started:true,building:true,proofs:{p1:{id:'p1'},p2:{id:'p2'}},drafts:{p3:{proof:'unfinished'}}};
+test('old saves keep their gear, unassigned proofs and drafts, and can claim past favours once',async()=>{
+  const old={version:3,player:map.spawn,inventory:{axe:1,book:1,raft:1},removed:[],fed:[],
+    started:true,proofs:{p1:{id:'p1'},p2:{id:'p2'},p3:{id:'p3',villager:'fisher'},
+    p4:{id:'p4',villager:'cook'},p5:{id:'p5',villager:'farmer'}},drafts:{p6:{proof:'unfinished'}}};
   const s=loadGame(JSON.stringify(old),map);
-  assert.equal(proficiency(s),10);
-  assert.equal(s.inventory.axe,1);
-  assert.equal(s.task,null);
+  assert.equal(proficiency(s),25);
   assert.ok(helped(s,'woodcutter'));
-  accept(s,'elder');
-  assert.ok(available(s,nodes[2]));
-  assert.equal(s.drafts.p3.proof,'unfinished');
-});
-
-test('craft at 20%, depart at 25%, neither action opens a new theorem',async()=>{
-  let s=await apprentice();
-  const ocean={x:58,y:24};
-  for(const o of [...objects('pine').slice(0,2),...objects('bush').slice(0,2)])use(s,o);
-  for(const [i,id] of ['cook','herder','elder'].entries()){
-    assert.equal(craftRaft(s),false);
-    accept(s,id);
-    await submitDraft(s,'p'+(i+2),'','');
-  }
-  assert.equal(proficiency(s),20);
-  assert.ok(craftRaft(s));
-  assert.equal(craftRaft(s),false);
-  assert.equal(s.inventory.wood+s.inventory.fibre,0);
-  assert.match(walkTo(map,s,ocean).text,/villager/);
   assert.ok(!canSail(s));
-  assert.equal((await submitDraft(s,'p5','','')).accepted,false);
-  accept(s,'weaver');
-  await submitDraft(s,'p5','','');
+  assert.deepEqual(objective(s).targets,['weaver']);
+  assert.equal(s.drafts.p6.proof,'unfinished');
+  await finish(s,'weaver');
+  assert.equal(s.inventory.raft,1);
+  use(s,first('farmer'));
+  assert.equal(s.inventory.barleySack,1);
+  await finish(s,'herder');
+  use(s,first('cook'));
+  assert.equal(s.inventory.biscuits,1);
+  use(s,first('farmer'));
+  assert.ok(!s.inventory.barleySack);
+  await finish(s,'elder');
+  assert.ok(!canSail(s));
+  assert.match(use(s,first('fisher')).text,/Steer/);
   assert.ok(canSail(s));
-  walkTo(map,s,ocean);
-  for(let i=0;i<500 && s.route.length;i++)advance(map,s,0,0,.05);
-  assert.ok(s.departed);
-  assert.ok(map.water(s.player.x,s.player.y));
-  s=loadGame(packSave(s),map);
-  assert.ok(s.departed);
-  walk(s,map.spawn);
+  assert.equal(Object.keys(s.proofs).length,8);
 });
 
 test('movement is faster, running still helps and manual input interrupts a path',()=>{

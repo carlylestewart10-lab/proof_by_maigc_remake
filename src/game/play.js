@@ -1,8 +1,8 @@
-import {helped} from './tasks.js';
+import {helped,canSail} from './journey.js';
 import {types} from '../content/entities.js';
 import {conversation,observations,launchLesson,departure} from './story.js';
 import {withinReach,routeTo,move} from './navigation.js';
-import {collect,canSail} from './inventory.js';
+import {collect} from './inventory.js';
 
 export function verb(o,s) {
   const t = types[o.id];
@@ -44,7 +44,7 @@ export function walkTo(map,s,point,o=null) {
   stop(s);
   if (o && withinReach(s.player,o)) return interact(s,o);
   if (!o && map.water(point.x,point.y)) {
-    if (!canSail(s)) return s.inventory.raft ? launchLesson : 'You need a raft to leave the shore.';
+    if (!canSail(s)) return s.inventory.raft ? launchLesson(s) : 'You need a raft to leave the shore.';
   }
   const route = routeTo(map,s,o || point,Boolean(o));
   if (!route) return 'No clear path. Try another approach.';
@@ -54,7 +54,7 @@ export function walkTo(map,s,point,o=null) {
 
 export function advance(map,s,dx,dy,dt,run=false) {
   if((dx||dy) && s.inventory.raft && !canSail(s) &&
-      map.water(s.player.x+dx*.33,s.player.y+dy*.33))return launchLesson;
+      map.water(s.player.x+dx*.33,s.player.y+dy*.33))return launchLesson(s);
   const message = move(map,s,dx,dy,dt,run);
   if(!s.departed && map.depth(s.player.x,s.player.y)<-4){
     s.departed=true;

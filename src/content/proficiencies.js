@@ -5,11 +5,9 @@ export const nodes=Array.from({length:20},(_,i)=>{
     at:[12.5+25*(row%2?3-col:col),10+20*row]};
 });
 
-export const islandLimit=25;
-
 export function proficiency(s) {
   const total=nodes.reduce((n,page)=>n+(s.proofs[page.id]?page.weight:0),0);
-  return s.inventory.book ? Math.min(islandLimit,total) : 0;
+  return s.inventory.book ? total : 0;
 }
 
 export const nextPage=s=>nodes.find(n=>!s.proofs[n.id]);

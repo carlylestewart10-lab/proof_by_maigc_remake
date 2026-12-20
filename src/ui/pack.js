@@ -1,12 +1,11 @@
 import {types} from '../content/entities.js';
 import {itemImage} from '../art/icons.js';
-import {lead} from '../game/story.js';
+import {lead} from '../game/journey.js';
 import {craftRaft,canCraftRaft,raftCost} from '../game/inventory.js';
-import {proficiency} from '../content/proficiencies.js';
 
 const el=id=>document.getElementById(id);
 
-export function pack(s,map,scene,{show,close,save,travel,tree,dialog}) {
+export function pack(s,map,scene,{show,close,save,travel,tree,dialog,sync}) {
   const items=el('items'), info=el('item-info'), chart=el('map');
   const images={};
   function icon(id) {
@@ -33,9 +32,8 @@ export function pack(s,map,scene,{show,close,save,travel,tree,dialog}) {
     }
     info.textContent=items.children.length?'Select an item to inspect it.':'Your bag is empty.';
     el('recipe').hidden=!s.inventory.book || !!s.inventory.raft;
-    el('cost').textContent=[proficiency(s)+'% / 20% logic',
-      ...Object.entries(raftCost).map(([id,n])=>(s.inventory[id] || 0)+'/'+n+' '+types[id].name.toLowerCase())
-    ].join(' · ');
+    el('cost').textContent=Object.entries(raftCost).map(([id,n])=>
+      (s.inventory[id] || 0)+'/'+n+' '+types[id].name.toLowerCase()).join(' · ');
     el('craft').disabled=!canCraftRaft(s);
   }
   function openMap() {
@@ -49,8 +47,9 @@ export function pack(s,map,scene,{show,close,save,travel,tree,dialog}) {
   };
   el('craft').onclick=()=>{
     if(!craftRaft(s))return;
+    sync();
     save();
-    dialog({title:'Your raft is ready.',text:lead(s)});
+    dialog({title:'Your raft is ready.',text:'You’ll need food for the crossing. Otto can bake biscuits if you bring him barley and fresh milk.',note:lead(s)});
   };
   el('pack').onclick=el('show-items').onclick=el('to-pack').onclick=inventory;
   el('place').onclick=el('show-map').onclick=openMap;

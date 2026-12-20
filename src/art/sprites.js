@@ -1,4 +1,4 @@
-import {helped} from '../game/tasks.js';
+import {helped} from '../game/journey.js';
 import {person, cow, hen} from './actors.js';
 import {tree, bush, stone, reeds, barley} from './nature.js';
 import {tent, lodge} from './tents.js';

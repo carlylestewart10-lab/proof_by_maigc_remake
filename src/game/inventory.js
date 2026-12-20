@@ -1,25 +1,39 @@
 import {types} from '../content/entities.js';
-import {proficiency,islandLimit} from '../content/proficiencies.js';
 
-export const raftCost = {wood:4, fibre:2};
+export const raftCost={wood:4,rope:1};
+export const trades={
+  weaver:{cost:{fibre:2},item:'rope'},
+  farmer:{item:'barleySack'},
+  herder:{item:'milk'},
+  cook:{cost:{barleySack:1,milk:1},item:'biscuits'},
+  elder:{item:'seaChart'}
+};
 
-export function canSail(state) {
-  return !!state.inventory.raft && types.raft.buoyant && proficiency(state)>=islandLimit;
+export function hasItems(s,cost) {
+  return Object.entries(cost).every(([id,n])=>s.inventory[id]>=n);
 }
 
-export function hasMaterials(state) {
-  return Object.entries(raftCost).every(([id,n])=>state.inventory[id]>=n);
-}
-
-export function canCraftRaft(state) {
-  return !!state.inventory.axe && !state.inventory.raft && proficiency(state)>=20 && hasMaterials(state);
-}
-
-export function craftRaft(state) {
-  if (!canCraftRaft(state)) return false;
-  for (const [id,n] of Object.entries(raftCost)) state.inventory[id] -= n;
-  state.inventory.raft = 1;
+function exchange(s,cost,item) {
+  if(s.inventory[item] || !hasItems(s,cost))return false;
+  for(const [id,n] of Object.entries(cost))s.inventory[id]-=n;
+  s.inventory[item]=1;
   return true;
+}
+
+export function canCraftRaft(s) {
+  return !!s.inventory.axe && !s.inventory.raft && hasItems(s,raftCost);
+}
+
+export function craftRaft(s) {
+  return canCraftRaft(s) && exchange(s,raftCost,'raft');
+}
+
+// A legacy raft already contains the two bundles of fibre. Nell can
+// tighten its lashings in place without charging the player twice.
+export function giveReward(s,id) {
+  if(!trades[id] || (id==='weaver' && s.inventory.raft))return;
+  const {cost={},item}=trades[id];
+  if(exchange(s,cost,item))return types[item].name;
 }
 
 export function collect(state,object,id,count=1) {

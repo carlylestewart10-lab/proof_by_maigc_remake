@@ -21,6 +21,7 @@
       </svg>
       <span id="location">Greyhaven</span>
     </button>
+    <p id="objective" role="status" aria-label="Current objective"></p>
     <div id="top-actions">
       <button id="audio" class="round" aria-label="Mute effects" title="Sound effects">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 8h4l6-5v18l-6-5H2z"/>
@@ -73,7 +74,7 @@
     </section>
     <section id="chart" hidden>
       <canvas id="map" aria-label="Island map. Your position is marked in gold."></canvas>
-      <p class="note">You are the gold diamond. Choose a spot to walk there.</p>
+      <p class="note">The large diamond marks your position. Small diamonds mark villagers to visit. Choose a spot to walk there.</p>
       <button id="show-items">Inventory</button>
     </section>
     <section id="tree" hidden>

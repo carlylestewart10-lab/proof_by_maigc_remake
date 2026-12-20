@@ -1,0 +1,52 @@
+import {types} from '../content/entities.js';
+import {tasks,intro} from '../content/dialogue.js';
+import {nextPage} from '../content/proficiencies.js';
+import {raftCost,trades,hasItems} from './inventory.js';
+
+export function helped(s,id) {
+  return Object.values(s.proofs).some(page=>page.villager===id);
+}
+
+export function canSail(s) {
+  return !!s.sailing && types.raft.buoyant && hasItems(s,{raft:1,biscuits:1,seaChart:1});
+}
+
+// Derive the next stops from the actual bag and proof book. The strip,
+// diamonds and task offers all use this same route, including after a reload.
+export function objective(s) {
+  const bag=s.inventory;
+  if(!bag.book)return {text:intro.note,targets:['elder']};
+  if(!s.proofs.p1)return {text:'Ask Bram for his axe west of the fire.',targets:['woodcutter']};
+  if(!bag.axe)return {text:'Return to Bram for the axe.',targets:['woodcutter']};
+  if(!bag.raft){
+    if((bag.wood||0)<raftCost.wood)
+      return {text:`Chop trees in the northwest · Timber ${bag.wood||0}/${raftCost.wood}`};
+    if(!bag.rope){
+      const cost=trades.weaver.cost;
+      if(!hasItems(s,cost))
+        return {text:`Gather reeds or brambles · Fibre ${bag.fibre||0}/${cost.fibre}`};
+      return {text:'Take the fibre to Nell for rope.',targets:['weaver']};
+    }
+    return {text:'Build the raft in your inventory.'};
+  }
+  if(!helped(s,'weaver'))return {text:'Ask Nell to secure the raft.',targets:['weaver']};
+  if(!bag.biscuits){
+    if(!bag.barleySack && !bag.milk)
+      return {text:'Get barley from Mara and milk from Tess.',targets:['farmer','herder']};
+    if(!bag.barleySack)return {text:'Get barley from Mara by the field.',targets:['farmer']};
+    if(!bag.milk)return {text:'Get milk from Tess by the cows.',targets:['herder']};
+    return {text:'Take the barley and milk to Otto.',targets:['cook']};
+  }
+  if(!bag.seaChart)return {text:'Ask Georg for a sea map.',targets:['elder']};
+  if(!s.sailing)return {text:'Learn to sail from Edric on the east shore.',targets:['fisher']};
+  return {text:s.departed?'Chapter complete · Beyond Greyhaven':'Sail out to sea to find a master.'};
+}
+
+export function lead(s) {
+  return s.task ? 'Open the book · '+tasks[s.task].action : objective(s).text;
+}
+
+export function canHelp(s,id) {
+  return !!(s.inventory.book && tasks[id] && nextPage(s) && !helped(s,id) &&
+    objective(s).targets?.includes(id));
+}
