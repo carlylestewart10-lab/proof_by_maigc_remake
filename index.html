@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1a2024">
+  <title>Proof by Magic · Bramblewick</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="world" tabindex="0" aria-label="Proof by Magic. Walk with WASD or click the ground. Click an object to interact."></canvas>
+  <header id="hud">
+    <button id="place" class="brass" title="Island map · M">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="20" fill="#183337" stroke="#efd086" stroke-width="2"/>
+        <circle cx="22" cy="22" r="15" fill="none" stroke="#af8a50"/>
+        <path fill="#e6ba69" d="M22 2l2 16 13-10-10 12 14 2-14 2 10 12-13-9-2 15-2-15-12 9 9-12-14-2 14-2L8 8l12 10z"/>
+        <path d="M22 6l5 17-5 15-5-15z" fill="#fff0bd"/>
+        <path d="M22 5l5 18-5-2-5 2z" fill="#f25b3c"/>
+        <circle cx="22" cy="22" r="2" fill="#56362c"/>
+      </svg>
+      <span id="location">Bramblewick</span>
+    </button>
+    <div id="top-actions">
+      <button id="audio" class="round" aria-label="Mute effects" title="Sound effects">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 8h4l6-5v18l-6-5H2z"/>
+          <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path class="waves" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="mute" d="M16 9l6 6m0-6-6 6"/>
+          </g>
+        </svg>
+      </button>
+      <button id="help" class="round" aria-label="Controls and help" title="Controls and help · H">?</button>
+    </div>
+  </header>
+  <nav id="proficiencies" aria-label="Proficiency trees"></nav>
+  <div id="belt" class="brass" role="group" aria-label="Quick items"></div>
+  <button id="pack" class="round" aria-label="Inventory" title="Inventory · Tab"></button>
+  <div id="hint" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="hover" hidden></div>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <header><h1 id="panel-title"></h1><button id="close" title="Close · Esc" aria-label="Close">×</button></header>
+    <div id="content"></div>
+  </dialog>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

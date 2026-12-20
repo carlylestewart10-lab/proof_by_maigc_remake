@@ -1,0 +1,1 @@
+{"name":"proof-by-magic","private":true,"type":"module","scripts":{"test":"node --test","build":"node tools/pack.mjs"}}
