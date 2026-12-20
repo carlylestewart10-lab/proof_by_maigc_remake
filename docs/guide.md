@@ -18,7 +18,7 @@ Keep actions in the game layer so walking, clicking and tapping apply the same r
 
 [Platforms](../src/game/platforms.js) owns movement-controlled climbing and connected deck surfaces. A deck network is a list of landing rectangles and bridge spans; each connected treehouse shares the same network. Residents patrol on their assigned level, and bridge geometry is shared by navigation and [jungle art](../src/art/jungle.js). The player enters a ladder by moving vertically at its entrance. Only held vertical movement changes the rung; the player switches collision planes at either end. Saves record the landing ID or the ladder ID and exact position, not the network. Rebuilt Crescent Bay saves retain inventory and proofs but start at the new shoreline if the original layout is obsolete.
 
-Crescent Bay gives each resident a stable appearance number. [Islanders](../src/art/islanders.js) combines silhouettes, clothing, hair and accessories using that number. The map selects banyans for small animated monkeys, which have no separate collision area. Seeded canopy placement mixes banyans, kapoks and palms; a separate understory pass fills gaps with ferns and solid broadleaf thickets while protecting paths, ladders and ground patrols. Three resident snakes use the shared patrol routine and [wildlife art](../src/art/wildlife.js). Static map objects are spatially indexed, while residents are queried live. Solid characters block player movement only on the same ground or deck level; ladder entrances and exits also check occupancy. [Occlusion](../src/art/occlusion.js) collects foreground scenery that intersects the hero window into one composited layer with a 40% opacity cap. Characters and animals never receive the fade, and ordinary foreground sprites preserve draw order. Boatsmen and named islanders use the shared conversation interface; the gate uses a locked observation until a future chapter adds its unlock requirement. Ordinary islanders draw from the [chatter catalogue](../src/content/bay-chatter.js) without replacement. Keep its line IDs stable when editing: the bay save records which IDs have been heard, so new lines can be appended without replaying the old ones. An exhausted pool produces only a status message; special characters keep their own scripted conversations.
+Crescent Bay gives each resident a stable appearance number. The [cast](../src/content/characters.js) uses it to select the same clothes and face in every view. The map selects banyans for small animated monkeys, which have no separate collision area. Seeded canopy placement mixes banyans, kapoks and palms; a separate understory pass fills gaps with ferns and solid broadleaf thickets while protecting paths, ladders and ground patrols. Three resident snakes use the shared patrol routine and [wildlife art](../src/art/wildlife.js). Static map objects are spatially indexed, while residents are queried live. Solid characters block player movement only on the same ground or deck level; ladder entrances and exits also check occupancy. [Occlusion](../src/art/occlusion.js) collects foreground scenery that intersects the hero window into one composited layer with a 40% opacity cap. Characters and animals never receive the fade, and ordinary foreground sprites preserve draw order. Boatsmen and named islanders use the shared conversation interface; the gate uses a locked observation until a future chapter adds its unlock requirement. Ordinary islanders draw from the [chatter catalogue](../src/content/bay-chatter.js) without replacement. Keep its line IDs stable when editing: the bay save records which IDs have been heard, so new lines can be appended without replaying the old ones. An exhausted pool produces only a status message; special characters keep their own scripted conversations.
 
 [Encounter](../src/game/encounter.js) is the Crescent Bay story event: the camera bounds choose a snake spawn above the visible screen, targeting moves it toward the player on land at a slow slither, and the first bite applies the poison effect. A nearby resident temporarily uses the shared pathfinder and movement controller at a walking pace to approach, then walks back to the exact point where their patrol paused. The bay save records the encounter phase, shore conversations, temporary snake and poison status. Adaria has two separate task IDs with the same speaker; the existing proof verifier and sequential page assignment are unchanged. The second successful proof prevents further bites.
 
@@ -31,13 +31,32 @@ Residents have a second activity point as the fifth argument to `put`. [Routines
 3. Place the tree with `put('willow', x, y)` at a clear point on land. Its type and coordinates determine the ID used in saves. Moving an object can give it a new identity.
 4. Check the new object with keyboard and pointer controls. The tests cover catalogue consistency, placement and reachability.
 
+## Build a character
+
+The [cast](../src/content/characters.js) is the single source for world sprites and dialogue portraits. For a named NPC, register the ID in the characters group in the entity catalogue, then add an entry under that same ID in `cast`. For example, a new courier could use
+
+```js
+courier:character({
+  shape:'long', skin:skins[1], hair:hair[4], style:'braids',
+  hat:'wrap', hatColor:dyes[2], outfit:'satchel', coat:dyes[0], height:1
+}),
+```
+
+Place the character with `put('courier', x, y)` and pass `speaker:'courier'` in their dialogue. Give a new speaking role its own conversation rule. For an ordinary resident, reuse `put('islander', x, y, variant)` and pass the same ID and variant to speech. The variant selects a stable combination without changing when the character moves.
+
+- [Faces](../src/art/heads.js) define the eye spacing, jaw and mouth offset for round, broad, long and oval heads. Hair, beards, earrings and hats are separate layers. The oval template retains Adaria’s original fine expression strokes.
+- [Composition](../src/art/islanders.js) combines the outfit, head and equipment. Clothing and skin palettes use shadow, base and highlight colours. Hat colour defaults to the coat palette. Hair uses a base and highlight.
+- [Portraits](../src/art/portraits.js) frame the same front-facing sprite around the eye row. Expressions are drawn relative to that row. The feather crown gets extra space above the eyes.
+
+Run `node --test tests/characters.test.js` to check distinct portraits, mouth placement and the original Adaria frames. When adding a new shape or hat, also inspect its silhouette and the edges of the crop.
+
 ## Give a villager a voice
 
 Write each character’s phrasing in [dialogue](../src/content/dialogue.js), including their requests, reactions and replies. Keep directions and other gameplay messages easy to scan. Use the villager’s entity ID in the `speaker` field on every spoken page. Leave it out for narration.
 
 A dialogue’s `next()` returns the following page when the player advances. Georg grants the primer in this step so closing his greeting early keeps his diamond and introductory lesson available. The lesson uses `spotlight: 'proficiency'` to highlight the bar until the player continues or closes the panel.
 
-[Speech](../src/ui/speech.js) handles pacing, punctuation, skipping and reduced motion. [Portraits](../src/art/portraits.js) use flat backgrounds and coarse native pixels, matching the Crescent Bay dialogue style. Greyhaven’s seven busts share coat colours with [walking sprites](../src/art/actors.js); the Bay portraits crop the corresponding [resident sprites](../src/art/islanders.js). All are enlarged without smoothing into the shared 40-pixel dialogue canvas. The `pleased` flag changes the expression after a favour. Check the resting, speaking and blinking frames when adding a character.
+[Speech](../src/ui/speech.js) handles pacing, punctuation, skipping and reduced motion. [Portraits](../src/art/portraits.js) use flat backgrounds and coarse native pixels, matching the Crescent Bay dialogue style. All are enlarged without smoothing into the shared 40-pixel dialogue canvas. The `pleased` flag changes the expression after a favour. Check the resting, speaking and blinking frames when adding a character.
 
 ## Change the proof journey
 

@@ -54,6 +54,10 @@ flowchart TD
     Place["Destination and catalogue"] --> Map["Terrain and objects"]
     Map --> Routines["Resident routines"]
     Routines --> Scene
+    Cast["Character attributes"] --> Art["Body, face and clothing"]
+    Art --> Scene
+    Art --> Portrait["Dialogue portrait"]
+    Portrait --> UI
     Map --> Play["Movement and interactions"]
     Play --> Deck["Ladders and connected deck networks"]
     Deck --> State
@@ -89,7 +93,8 @@ flowchart TD
 | Island shape, paths, farm, tents and population | [Greyhaven](src/content/places/greyhaven.js) |
 | Object categories, flags, footprints and yields | [Catalogue](src/content/entities.js) |
 | Crescent Bay, dense tropical flora and walkable decks | [Map](src/content/places/crescent.js) · [Art](src/art/canopy.js) · [Bridges and gate art](src/art/jungle.js) · [Platforms](src/game/platforms.js) |
-| Crescent Bay residents and wildlife | [Islanders](src/art/islanders.js) · [Canopy](src/art/canopy.js) · [Snakes](src/art/wildlife.js) |
+| Character appearance on both islands | [Cast and presets](src/content/characters.js) · [Layers](src/art/islanders.js) · [Faces and hats](src/art/heads.js) · [How to add a character](docs/guide.md#build-a-character) |
+| Crescent Bay wildlife | [Canopy](src/art/canopy.js) · [Snakes](src/art/wildlife.js) |
 | Villager and animal movement | [Routines](src/game/routines.js) |
 | Shoreline and walking rules, NPC collisions | [Terrain](src/game/terrain.js) · [Navigation](src/game/navigation.js) |
 | Scene rendering and overlapping scenery | [Scene](src/art/scene.js) · [Occlusion](src/art/occlusion.js) |
