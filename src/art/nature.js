@@ -127,29 +127,6 @@ export function reeds(seed) {
   });
 }
 
-export function snag(seed) {
-  const r=rng(540+seed);
-  return sprite(62,72,p=>{
-    const {poly,line,box}=p;
-    const ink='#242128';
-    poly([-12,0,-5,-6,-2,-22,-7,-37,-4,-51,0,-45,-1,-32,4,-16,4,-6,12,0,0,-3],ink);
-    line(-4,-46,1,-15,'#68432d',2);
-    line(-1,-17,-5,-4,'#9a6741');line(1,-17,2,-2,'#604233');
-    for(const d of [-1,1]) for(let j=0;j<3;j++){
-      const y=-25-j*10+r()*4;
-      const x=-j*2+d*(14+r()*8);
-      line(-j*2,y,x,y-6,ink,3);
-      line(-j*2,y,x,y-6,'#684333');
-      line(x,y-6,x-3,y-16,ink,2);line(x-3,y-16,x+3*d,y-23,ink);
-      line(x-4*d,y-5,x+5*d,y-10,ink);
-    }
-    if(!seed) {
-      box(-6,-26,9,4,'#9a3027');box(-6,-26,8,1,'#c65837');
-      line(-5,-25,-12,-19,'#a9352a',3);line(-12,-19,-16,-20,'#9a362c',2);
-    }
-  });
-}
-
 export function barley(seed) {
   const r=rng(700+seed*7);
   return sprite(22,22,({box,line})=>{
@@ -161,13 +138,5 @@ export function barley(seed) {
       box(x-1,y,1,3,'#e0c284');
       box(x,y-2,1,2,'#af8545');
     }
-  });
-}
-
-export function driftwood() {
-  return sprite(28,17,({line,oval})=>{
-    line(-11,-7,8,-13,'#392f2a',6);line(-11,-7,8,-13,'#956441',4);
-    line(-11,-7,8,-13,'#cf9b6c');line(0,-6,4,-14,'#70442b',2);
-    oval(-9,-5,2,2,'#b8966e');oval(-9,-5,1,1,'#614432');
   });
 }

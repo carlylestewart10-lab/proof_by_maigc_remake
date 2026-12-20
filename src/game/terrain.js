@@ -37,14 +37,26 @@ export function makeMap(place) {
   }
   const index = (x,y) => Math.round(y*scale)*cols + Math.round(x*scale);
   const depth = (x,y) => depthField[index(x,y)] ?? -100;
-  const path = (x,y) => pathField[index(x,y)] ?? 100;
+  const c=place.clearing;
+  function path(x,y) {
+    const road=pathField[index(x,y)] ?? 100;
+    if(!c)return road;
+    return Math.min(road,Math.max(0,Math.hypot(x-c.x,y-c.y)-c.radius+1));
+  }
   const objects = [];
-  function put(id,x,y,variant=0) {
+  function put(id,x,y,variant=0,end) {
     if (!types[id]) throw Error('Unregistered entity ' + id);
     const uid = id+'@'+Math.round(x*100)+','+Math.round(y*100);
-    objects.push({id,x,y,variant,uid});
+    const o={id,x,y,variant,uid};
+    if(end){
+      const dx=end[0]-x,dy=end[1]-y;
+      const duration=Math.hypot(dx,dy)/(types[id].talkative?1.35:.85);
+      o.routine={x,y,dx,dy,duration,period:duration+2+x%3};
+      o.routine.time=o.routine.period+duration+(y%2);
+    }
+    objects.push(o);
   }
   place.populate({put,objects,depth,path});
   const near = (x,y,r) => objects.filter(o => Math.abs(x-o.x)<=r && Math.abs(y-o.y)<=r);
-  return {...place, objects, near, depth, path, water:(x,y)=>depth(x,y)<0};
+  return {...place, objects, residents:objects.filter(o=>o.routine), near, depth, path, water:(x,y)=>depth(x,y)<0};
 }

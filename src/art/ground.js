@@ -39,7 +39,7 @@ function undergrowth(g,map,w,h,r) {
     const d=map.depth(x/tile,y/tile),a=map.path(x/tile,y/tile);
     if(d<-.26) continue;
     if(d<1.2 || a<.74) {
-      if(r()<.35) {
+      if(r()<(d<1.2 ? .35 : .09)) {
         const n=d<1.1?2+Math.floor(5*r()):1+Math.floor(3*r());
         b(x,y,n+1,2,'#1a242762');
         b(x,y-1,n,2,d<1.1?'#737067':'#70563f88');

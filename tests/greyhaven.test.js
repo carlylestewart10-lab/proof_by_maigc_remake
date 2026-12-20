@@ -7,7 +7,8 @@ import {makeMap} from '../src/game/terrain.js';
 import {newGame,loadGame,packSave,saveKey} from '../src/game/state.js';
 import {closest,canStand,withinReach} from '../src/game/navigation.js';
 import {walkTo,advance,interact,verb} from '../src/game/play.js';
-import {canCraftRaft,craftRaft} from '../src/game/inventory.js';
+import {routines} from '../src/game/routines.js';
+import {beginRaft,canSail,craftRaft} from '../src/game/inventory.js';
 import {submitDraft} from '../src/game/spells.js';
 import {sprites} from '../src/art/sprites.js';
 import {reflection} from '../src/art/water.js';
@@ -27,7 +28,7 @@ function walk(s,point,object=null) {
 const use=(s,o)=>walk(s,o,o);
 function start() {
   const s=newGame(map);
-  use(s,first('chest'));
+
   use(s,first('elder'));
   return s;
 }
@@ -44,77 +45,81 @@ test('every entity has consistent flags and every world object has art',()=>{
   assert.ok(types.raft.buoyant);
 });
 
-test('one chest, four tents, livestock and a repeatable, dry starting world',()=>{
-  assert.equal(objects('chest').length,1);
-  assert.equal(objects('tent').length+objects('lodge').length,4);
-  for(const id of ['well','barley','cow','hen','grave'])assert.ok(first(id));
+test('village, clearing and forest have stable land placements',()=>{
+  assert.equal(objects('tent').length+objects('lodge').length,8);
+  assert.equal(map.residents.length,13);
   assert.deepEqual(map.objects,makeMap(greyhaven).objects);
   assert.equal(new Set(map.objects.map(o=>o.uid)).size,map.objects.length);
-  for(const o of map.objects)assert.ok(!map.water(o.x,o.y),o.uid);
-  const s=newGame(map);
-  assert.ok(canStand(map,s,s.player.x,s.player.y));
-  assert.equal(closest(map,s),first('chest'));
-  assert.deepEqual(s.inventory,{axe:1});
+  for(const o of map.objects){
+    assert.ok(!map.water(o.x,o.y),o.uid);
+    if(types[o.id].choppable)assert.ok(o.x<32 && o.y<19);
+  }
+  assert.equal(first('fire').x,map.clearing.x);
+  assert.equal(first('fire').y,map.clearing.y);
+});
+
+test('residents follow clear routes and wait when selected',()=>{
+  const m=makeMap(greyhaven),s=newGame(m),seen=new Set();
+  for(let i=0;i<300;i++){
+    routines(m,s,.05);
+    for(const o of m.residents){
+      assert.ok(canStand(m,s,o.x,o.y),o.uid);
+      if(o.moving)seen.add(o.uid);
+    }
+  }
+  assert.equal(seen.size,m.residents.length);
+  s.target=m.residents[1];
+  const x=s.target.x;
+  routines(m,s,1);
+  assert.equal(s.target.x,x);
 });
 
 test('each interaction target can be reached on foot from the starting point',()=>{
   for(const o of map.objects) {
-    if(['fence','snag','rock'].includes(o.id))continue;
+    if(['fence','rock'].includes(o.id))continue;
     const s=newGame(map);
     assert.ok(use(s,o),o.uid);
     assert.ok(canStand(map,s,s.player.x,s.player.y));
   }
 });
 
-test('the player needs the book and a subsequent conversation with Orin',async()=>{
+test('only Georg gives the book and only Bram lends the axe after proof one',async()=>{
   const s=newGame(map);
-  assert.equal(interact(s,first('elder')),undefined);
-  assert.match(use(s,first('elder')).text,/chest/);
-  assert.equal(s.initiated,false);
-  use(s,first('chest'));use(s,first('chest'));
-  assert.equal(s.inventory.book,1);
-  assert.equal((await submitDraft(s,'a','','')).accepted,false);
-  use(s,first('farmer'));
-  assert.equal(s.initiated,false);
-  assert.ok(nodes.every(n=>!available(s,n)));
+  assert.deepEqual(s.inventory,{});
+  use(s,first('woodcutter'));
+  assert.ok(!s.inventory.axe);
+  assert.equal((await submitDraft(s,'p1','','')).accepted,false);
+  const tree=first('oak');
+  assert.match(use(s,tree),/axe/);
+  assert.ok(!s.removed.has(tree.uid));
   use(s,first('elder'));
-  assert.equal(s.initiated,true);
   assert.equal(proficiency(s),0);
+  assert.equal(nodes.length,20);
+  assert.ok(use(s,first('woodcutter')).lesson);
   assert.deepEqual(nodes.filter(n=>available(s,n)),[nodes[0]]);
-});
-
-test('unnamed vertices form a fork and join, with no repeat credit or bypass',async()=>{
-  const s=start();
-  assert.ok(nodes.every(n=>!n.name));
-  assert.equal((await submitDraft(s,'d','','')).accepted,false);
-  assert.equal((await submitDraft(s,'invalid','','')).accepted,false);
-  assert.ok((await submitDraft(s,'a','','')).accepted);
-  await submitDraft(s,'a','revised','example');
-  assert.equal(s.proofs.a.statement,'revised');
-  assert.equal(proficiency(s),25);
-  await submitDraft(s,'c','','');
-  assert.equal(proficiency(s),50);
-  assert.equal((await submitDraft(s,'d','','')).accepted,false);
-  await submitDraft(s,'b','','');
-  assert.equal(proficiency(s),75);
-  await submitDraft(s,'d','','');
-  assert.equal(proficiency(s),100);
-  use(s,first('elder'));
-  assert.equal(proficiency(s),100);
+  await submitDraft(s,'p1','','');
+  await submitDraft(s,'p1','updated','');
+  assert.equal(proficiency(s),5);
+  assert.ok(!s.inventory.axe);
+  use(s,first('woodcutter'));
+  assert.equal(s.inventory.axe,1);
+  use(s,tree);
+  assert.equal(s.inventory.wood,2);
+  assert.equal(interact(s,tree),undefined);
 });
 
 test('an unsuccessful check leaves the draft and previously accepted page intact',async()=>{
   const s=start();
-  await submitDraft(s,'a','first','kept');
-  const draft=s.drafts.a={statement:'edit',proof:'again'};
-  const result=await submitDraft(s,'a','edit','again',async input=>{
-    assert.deepEqual(input,{id:'a',...draft});
+  await submitDraft(s,'p1','first','kept');
+  const draft=s.drafts.p1={statement:'edit',proof:'again'};
+  const result=await submitDraft(s,'p1','edit','again',async input=>{
+    assert.deepEqual(input,{id:'p1',...draft});
     return {accepted:false,message:'Try again.'};
   });
   assert.equal(result.accepted,false);
-  assert.equal(s.drafts.a,draft);
-  assert.equal(s.proofs.a.proof,'kept');
-  assert.equal(proficiency(s),25);
+  assert.equal(s.drafts.p1,draft);
+  assert.equal(s.proofs.p1.proof,'kept');
+  assert.equal(proficiency(s),5);
 });
 
 test('barley feeds each animal once and collected resources cannot be duplicated',()=>{
@@ -131,54 +136,41 @@ test('barley feeds each animal once and collected resources cannot be duplicated
   assert.equal(s.fed.size,2);
 });
 
-test('a complete voyage earns and spends the recipe, then sails only in the shallows',async()=>{
-  const s=newGame(map);
-  const shallows={x:39,y:29.5},ocean={x:44,y:29.5};
-  assert.match(walkTo(map,s,shallows),/raft/);
-  for(const o of [first('oak'),first('birch'),first('bush'),first('reeds')])use(s,o);
-  assert.equal(s.inventory.wood,4);
-  assert.equal(s.inventory.fibre,2);
+test('build, reload in progress, launch, depart and sail back',async()=>{
+  let s=start();
+  const ocean={x:58,y:24};
+  await submitDraft(s,'p1','','');
+  use(s,first('woodcutter'));
+  assert.equal(beginRaft(s),false);
+  assert.equal((await submitDraft(s,'p2','','')).accepted,false);
+  for(const o of [...objects('pine').slice(0,2),...objects('bush').slice(0,2)])use(s,o);
+  assert.ok(beginRaft(s));
   assert.equal(craftRaft(s),false);
-  use(s,first('chest'));use(s,first('elder'));
-  for(const node of nodes){
-    assert.equal(craftRaft(s),false);
-    await submitDraft(s,node.id,'','');
-  }
-  assert.ok(canCraftRaft(s));
-  assert.ok(craftRaft(s));
+  assert.equal((await submitDraft(s,'p4','','')).accepted,false);
+  await submitDraft(s,'p2','','');
+  s.drafts.p3={statement:'A',proof:'draft'};
+  s=loadGame(packSave(s),map);
+  assert.ok(s.building);
+  assert.equal(s.drafts.p3.proof,'draft');
+  await submitDraft(s,'p3','A','draft');
+  assert.ok(!s.inventory.raft);
+  await submitDraft(s,'p4','','');
+  assert.equal(s.inventory.raft,1);
   assert.equal(s.inventory.wood+s.inventory.fibre,0);
-  assert.equal(craftRaft(s),false);
-  walk(s,shallows);
+  assert.equal(proficiency(s),20);
+  assert.ok(walkTo(map,s,ocean).lesson);
+  assert.ok(!canSail(s));
+  await submitDraft(s,'p5','','');
+  assert.equal(proficiency(s),25);
+  assert.ok(canSail(s));
+  assert.equal((await submitDraft(s,'p6','','')).accepted,false);
+  walkTo(map,s,ocean);
+  for(let i=0;i<500 && s.route.length;i++)advance(map,s,0,0,.05);
+  assert.ok(s.departed);
   assert.ok(map.water(s.player.x,s.player.y));
-  assert.match(walkTo(map,s,ocean),/fog/);
-  assert.equal(canStand(map,s,ocean.x,ocean.y),false);
-  const restored=loadGame(packSave(s),map);
-  assert.equal(restored.player.x,s.player.x);
-  walk(restored,map.spawn);
-});
-
-test('proficiency alone does not provide building materials',async()=>{
-  const s=start();
-  for(const n of nodes)await submitDraft(s,n.id,'','');
-  assert.equal(craftRaft(s),false);
-});
-
-test('saving keeps book, position, fed animals, proofs and drafts, excluding queued actions',async()=>{
-  const s=start();
-  use(s,first('barley'));use(s,first('hen'));
-  await submitDraft(s,'a','one','two');
-  s.drafts.b={statement:'draft',proof:'<em>plain text</em>'};
-  walkTo(map,s,first('grave'),first('grave'));
-  assert.ok(s.route.length);
-  const saved=packSave(s),copy=loadGame(saved,map);
-  assert.equal(packSave(copy),saved);
-  assert.equal(copy.target,null);
-  assert.deepEqual(copy.route,[]);
-  assert.equal(proficiency(copy),25);
-  assert.equal(copy.drafts.b.proof,'<em>plain text</em>');
-  assert.ok(copy.removed.has(first('barley').uid) && copy.fed.has(first('hen').uid));
-  assert.match(saveKey(map),/greyhaven/);
-  assert.throws(()=>loadGame('{"version":1}',map));
+  s=loadGame(packSave(s),map);
+  assert.ok(s.departed);
+  walk(s,map.spawn);
 });
 
 test('movement is faster, running still helps and manual input interrupts a path',()=>{

@@ -1,13 +1,12 @@
 import {types} from '../content/entities.js';
-import {conversation,observations,openChest} from './story.js';
-import {withinReach,routeTo,move,deepWater} from './navigation.js';
+import {conversation,observations,launchLesson,departure} from './story.js';
+import {withinReach,routeTo,move} from './navigation.js';
 import {collect,canSail} from './inventory.js';
 
 export function verb(o,s) {
   const t = types[o.id];
   if (t.talkative) return 'Speak to';
-  if (t.openable) return s.inventory.book ? 'Examine' : 'Search';
-  if (t.choppable) return 'Chop';
+  if (t.choppable) return s.inventory.axe?'Chop':'Examine';
   if (t.gatherable) return 'Gather';
   if (t.group==='animals' && s.inventory.grain && !s.fed.has(o.uid)) return 'Feed';
   return 'Examine';
@@ -16,8 +15,8 @@ export function verb(o,s) {
 export function interact(s,o) {
   if (!o || s.removed.has(o.uid) || !withinReach(s.player,o)) return;
   const t = types[o.id];
-  if (t.openable) return openChest(s);
-  if (t.talkative) return conversation(s,o.id);
+  if (t.talkative) return conversation(s,o.id,t.name);
+  if (t.choppable && !s.inventory.axe)return 'You need an axe. Ask Bram on the west side of the clearing.';
   if (t.choppable) return collect(s,o,'wood',2);
   if (t.gatherable) return collect(s,o,t.yields);
   if (t.group==='animals') {
@@ -41,8 +40,7 @@ export function walkTo(map,s,point,o=null) {
   stop(s);
   if (o && withinReach(s.player,o)) return interact(s,o);
   if (!o && map.water(point.x,point.y)) {
-    if (!canSail(s)) return 'You need a raft to leave the shore.';
-    if (deepWater(map,point.x,point.y)) return 'The fog is too thick to leave the shallows.';
+    if (!canSail(s)) return s.inventory.raft ? launchLesson : 'You need a raft to leave the shore.';
   }
   const route = routeTo(map,s,o || point,Boolean(o));
   if (!route) return 'No clear path. Try another approach.';
@@ -51,7 +49,14 @@ export function walkTo(map,s,point,o=null) {
 }
 
 export function advance(map,s,dx,dy,dt,run=false) {
+  if((dx||dy) && s.inventory.raft && !canSail(s) &&
+      map.water(s.player.x+dx*.33,s.player.y+dy*.33))return launchLesson;
   const message = move(map,s,dx,dy,dt,run);
+  if(!s.departed && map.depth(s.player.x,s.player.y)<-4){
+    s.departed=true;
+    stop(s);
+    return departure;
+  }
   if (s.target && !s.route.length) {
     const obj = s.target;
     s.target = null;

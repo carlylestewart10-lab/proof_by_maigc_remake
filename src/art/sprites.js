@@ -1,40 +1,37 @@
 import {person, cow, hen} from './actors.js';
-import {tree, bush, stone, reeds, snag, barley, driftwood} from './nature.js';
+import {tree, bush, stone, reeds, barley} from './nature.js';
 import {tent, lodge} from './tents.js';
-import {well, fence, grave, chest, hearth} from './buildings.js';
+import {well, fence, hearth} from './buildings.js';
 import {sprite,surface} from './pixels.js';
 
 export const sprites = {
   player:(o,n,s)=>person('player',o.face,n,s.inventory.book),
-  farmer:o=>person(o.id,'down',0),
-  elder:o=>person(o.id,'down',0),
-  fisher:o=>person(o.id,'down',0),
+  ...Object.fromEntries(['woodcutter','herder','cook','weaver','farmer','elder','fisher'].map(id=>
+    [id,(o,n,s)=>person(id,o.face,n,false,s.inventory.axe)])),
   hen:(_,n)=>hen(n),
   cow:(o,n)=>cow(n,o.variant),
   oak:o=>tree(o.id,o.variant),
   pine:o=>tree(o.id,o.variant),
   birch:o=>tree(o.id,o.variant),
-  snag:o=>snag(o.variant),
   rock:o=>stone(o.variant),
   bush:o=>bush(o.variant),
   reeds:o=>reeds(o.variant),
   barley:o=>barley(o.variant),
-  driftwood,
   tent:o=>tent(o.variant),
   lodge:o=>lodge(o.variant),
-  well, grave,
-  chest:(_,n)=>chest(n),
+  well,
   fence:o=>fence(o.variant),
   fire:(_,n)=>hearth(n)
 };
 
-function frame(o,s,t) {
+function frame(o,t) {
+  if(o.routine && o.moving)return Math.floor(t*7)%4;
+  if(o.routine && !['hen','cow','elder'].includes(o.id))return Math.floor(t*1.6+o.x)%2;
   switch (o.id) {
     case 'player':return o.moving ? Math.floor(t*13)%4 : 0;
     case 'hen':return Math.floor(t*1.8+o.x)%4;
     case 'cow':return Math.floor(t*.69+o.x)%4;
     case 'fire':return Math.floor(t*8)%6;
-    case 'chest':return Number(Boolean(s.inventory.book));
     default:return 0;
   }
 }
@@ -42,12 +39,12 @@ function frame(o,s,t) {
 export function spriteLibrary() {
   const cache=new Map();
   return (o,s,t) => {
-    const n=frame(o,s,t);
-    const key=[o.id,o.variant,n,o.face,o.id==='player' && s.inventory.book].join('/');
+    const n=frame(o,t);
+    const key=[o.id,o.variant,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book].join('/');
     if (!cache.has(key)) {
       let image=sprites[o.id](o,n,s);
       // Mirror once so hit tests, the map and shadows share the same pixels.
-      if ((o.id==='player' && o.face==='left') || (o.id==='cow' && o.variant===1)) {
+      if ((o.face==='left') || (o.id==='cow' && !o.moving && o.variant===1)) {
         const g=surface(image.width,image.height);
         g.translate(image.width,0);
         g.scale(-1,1);

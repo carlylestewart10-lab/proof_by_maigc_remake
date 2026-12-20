@@ -6,10 +6,6 @@ function footprint(o) {
   return {x:o.x, y:o.y-h/2, w:w/2+.15, h:h/2+.2};
 }
 
-export function deepWater(map,x,y) {
-  return map.depth(x,y) < -3.4;
-}
-
 function distance(p,o) {
   if(!types[o.id].solid)return Math.hypot(p.x-o.x,p.y-o.y);
   const f=footprint(o);
@@ -18,7 +14,7 @@ function distance(p,o) {
 
 export function canStand(map,s,x,y) {
   if (x<1 || x>map.width-1 || y<1 || y>map.height-1) return false;
-  if (map.water(x,y) && (!canSail(s) || deepWater(map,x,y))) return false;
+  if (map.water(x,y) && !canSail(s)) return false;
   for(const o of map.near(x,y,4)){
     if(!types[o.id].solid||s.removed.has(o.uid))continue;
     const f=footprint(o);
@@ -31,7 +27,7 @@ export const withinReach=(p,o)=>distance(p,o)<=1.52;
 export function closest(map,s) {
   let best,dist=1.52;
   for(const o of map.near(s.player.x,s.player.y,6)){
-    if (s.removed.has(o.uid) || ['fence','rock','snag'].includes(o.id)) continue;
+    if (s.removed.has(o.uid) || ['fence','rock'].includes(o.id)) continue;
     const d=distance(s.player,o);
     if(d<=dist) {best=o;dist=d;}
   }

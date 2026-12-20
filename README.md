@@ -1,19 +1,20 @@
 # Proof by Magic
 
-Your father has died. In the chest by his tent, beneath his coat, you find a book of sorcery. A line in his handwriting sends you to the village elder. What happened on the far side of the strait?
+Your father, Greyhaven’s finest sorcerer, left for the Zermelo Islands more than three years ago. To follow him across the Great Sea you must first find a master.
 
 [Architecture diagram](#architecture) · [Where to edit](#where-to-edit) · [Content guide](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 ## Play Greyhaven
 
-Open the standalone **Proof-by-Magic.html** in a current browser. It includes the game, artwork and audio. The first chapter takes place in a single island village. You begin in ordinary clothes with a hand axe.
+Open the standalone **Proof-by-Magic.html** in a current browser. It includes the game, artwork and audio. The first chapter takes place in a single island village. You begin in ordinary clothes with an empty bag.
 
-1. Press **E** beside the chest, then talk to **Elder Orin** by the well. If you talk to him first, return with the book.
-2. Click the empty proficiency bar in the lower left. Start at the top circle. Each recorded proof opens the next available circles. Complete both branches to reach the final one.
-3. Cut two trees or gather four pieces of driftwood. Gather two bundles of fibre from reeds or brambles. Once the bar is full, open **Inventory** and build the raft.
-4. Walk into the shallows to launch. The fog keeps you near the island. The northern path leads to your father’s grave.
+1. Speak to **Elder Georg** beside the central fire. He gives you a primer on Propositional Logic.
+2. Ask **Bram**, the woodcutter in red west of the fire, for his axe. Choose **»** to open the first proof. At 5%, speak to him again to borrow it.
+3. Chop two trees in the northwest forest. Gather two bundles of fibre from reeds or brambles.
+4. Choose **Build raft** in your inventory. Complete three more proofs to bind the raft at 20%.
+5. Try to launch it at the shore. Complete one last proof to reach 25%, then sail out to sea. The chapter ends as you leave Greyhaven.
 
-**Practice mode** accepts any entry, including an empty page. The four unnamed vertices each contribute 25%. Revisions earn no extra credit. A future verifier will check the mathematics.
+**Practice mode** accepts any entry, including an empty page. Each unnamed vertex contributes 5% once. Five of the twenty pages are playable in this chapter.
 
 | Control | Action |
 | --- | --- |
@@ -23,7 +24,7 @@ Open the standalone **Proof-by-Magic.html** in a current browser. It includes th
 | E, Space or the action prompt | Interact nearby |
 | I, Tab or the bag | Inspect items, check the next clue or craft |
 | M or the compass | View the island and choose a walking destination |
-| P or the bar | Open the tree and scroll after speaking to Orin with the book |
+| P or the bar | Open the tree and scroll after receiving Georg’s primer |
 | Mouse wheel or + / − | Zoom |
 | H or ? | Show controls and the next clue |
 | Escape | Close a panel or stop walking |
@@ -38,6 +39,8 @@ Progress and unfinished drafts are saved in local browser storage when available
 flowchart TD
   subgraph A["Part A · Game"]
     Place["Destination and catalogue"] --> Map["Terrain and objects"]
+    Map --> Routines["Resident routines"]
+    Routines --> Scene
     Map --> Play["Movement and interactions"]
     Controls["Game loop and controls"] --> Play
     Play --> State["Player and world state"]
@@ -64,6 +67,7 @@ flowchart TD
 | --- | --- |
 | Island shape, paths, farm, tents and population | [Greyhaven](src/content/places/greyhaven.js) |
 | Object categories, flags, footprints and yields | [Catalogue](src/content/entities.js) |
+| Villager and animal movement | [Routines](src/game/routines.js) |
 | Shoreline and walking rules | [Terrain](src/game/terrain.js) · [Navigation](src/game/navigation.js) |
 | Actions, conversations and story conditions | [Interaction rules](src/game/play.js) · [Story](src/game/story.js) |
 | Recipe, resource collection and sailing | [Inventory](src/game/inventory.js) |

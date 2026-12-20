@@ -6,6 +6,6 @@ Simplicity of interface and mechanics, but complexity in possibilities.
 - Part A owns gameplay, progression, persistence and presentation. Part B only checks proof submissions. Keep the verifier free of browser, storage and gameplay dependencies.
 - Keep the world, inventory with map, proficiency tree with scroll and dialogue as the main surfaces.
 - Define kinds and flags in src/content/entities.js. Give each playable destination its own file under src/content/places. Keep placement separate from player state and use the shared map builder.
-- Mathematical skills unlock abilities across geography. Greyhaven currently has one empty bar unlocked by bringing the book to Orin. Its anonymous vertices use the permissive verifier until the mathematics milestone.
+- Mathematical skills unlock abilities across geography. Greyhaven currently has one empty bar unlocked by receiving Georg’s primer. Its anonymous vertices use the permissive verifier until the mathematics milestone.
 - Keep the offline build small and self-contained. Edit source files, then run node --test and node tools/pack.mjs. Check affected interactions in a browser when available.
 - Keep README.md and docs/guide.md consistent with the module boundaries. Update docs/roadmap.md when the milestone changes.

@@ -14,12 +14,16 @@ export function hen(frame) {
   });
 }
 
-export function person(id,face,step,book) {
+export function person(id,face,step,book,axeLent) {
   const up=face==='up', side=face==='right'||face==='left';
   const elder=id==='elder', hero=id==='player';
   const coat={
     player:['#263543','#345367','#547783'],
     elder:['#403139','#66424a','#935542'],
+    woodcutter:['#5c2527','#9e3629','#e86538'],
+    cook:['#504536','#a58f6c','#e3cd99'],
+    herder:['#414632','#677338','#a5a451'],
+    weaver:['#42364e','#6c577c','#a589ab'],
     farmer:['#464037','#6e5640','#ab7642'],
     fisher:['#243335','#315048','#51736a']
   }[id];
@@ -54,6 +58,27 @@ export function person(id,face,step,book) {
       line(-5,dy-14,-9-stride,dy-10,'#b13721',2);box(-10-stride,-10+dy,3,2,'#db5731');
       box(-3,dy-13,4,2,'#b53926');dot(1,dy-13,'#ffb341');
       if(book){box(4,-10+dy,5,6,ink);box(5,-9+dy,3,4,'#a75031');dot(6,-8+dy,'#ffca66');}
+    }
+    // Work tools at rest, carried supplies on the return walk.
+    if(id==='woodcutter' && !axeLent){
+      const low=face==='down' && step;
+      const a=low?15:11,b=low?-10:-19;
+      line(7,-5,a,b,'#402820',2);line(7,-5,a,b,'#c88b4c');
+      box(a-2,b-1,7,5,ink);box(a-1,b,5,3,'#999594');box(a+3,b-1,2,5,'#d3d4c2');
+    }
+    if(id==='weaver'||id==='farmer'){
+      const y=dy-9;
+      box(3,y,9,7,ink);box(4,y+1,7,5,'#895438');
+      box(4,y+1,7,2,id==='weaver'?'#759eaa':'#d5983f');
+      if(id==='farmer')for(let k=0;k<3;k++)line(5+k*2,y+1,6+k*2,y-3,'#e2b962');
+    }
+    if(id==='fisher'||id==='herder'){
+      line(7,-3,12,-26,'#47271e',2);line(7,-4,12,-26,'#c79458');
+      if(id==='fisher')line(12,-26,15,-11,'#afa589');
+    }
+    if(id==='cook'){
+      line(5,-7,10+dy*4,-16,'#b78249',2);
+      oval(6,dy-7,6,4,ink);oval(6,dy-9,5,2,'#d1833b');
     }
     const x=side?2:0,y=-20+dy;
     oval(0,y,7,7,ink);

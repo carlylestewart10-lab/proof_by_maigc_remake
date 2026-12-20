@@ -13,6 +13,7 @@ export function panels(s,map,scene,actions) {
   let mode=null,timer;
 
   function close() {
+    if(!s.started){s.started=true;actions.save();}
     panel.close();
     mode=null;
     el('world').focus();
@@ -27,13 +28,15 @@ export function panels(s,map,scene,actions) {
     panel.scrollTop=0;
     el(id==='speech'?'continue':'close').focus();
   }
-  function dialog({title,text,note}) {
+  function dialog({title,text,note,lesson}) {
     show('speech',title);
+    el('continue').onclick=lesson?tree:close;
+    el('continue').setAttribute('aria-label',lesson?'Open the next proof':'Continue');
     el('words').textContent=text;
     el('note').textContent=note || '';
   }
   function sync() {
-    bar.hidden=!s.initiated;
+    bar.hidden=!s.inventory.book;
     const level=proficiency(s)+'%';
     el('percent').textContent=level;
     el('fill').style.width=level;
@@ -65,11 +68,11 @@ export function panels(s,map,scene,actions) {
   }
 
   const tree=proofTree(s,{...actions,show,sync});
-  const bag=pack(s,map,scene,{...actions,show,close,tree});
+  const bag=pack(s,map,scene,{...actions,show,close,tree,dialog});
   bar.onclick=tree;
   prompt.onclick=actions.use;
   el('help').onclick=help;
-  el('close').onclick=el('continue').onclick=close;
+  el('close').onclick=close;
   panel.oncancel=e=>{e.preventDefault();close();};
   el('audio').onclick=()=>{
     const enabled=actions.toggleSound();

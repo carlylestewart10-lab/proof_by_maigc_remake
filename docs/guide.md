@@ -16,6 +16,8 @@ Keep actions in the game layer so walking, clicking and tapping apply the same r
 
 For a later crossing, give the destination its own file in [places](../src/content/places) and use the same map builder. Keep the book, inventory and proofs with the traveller. Local changes such as harvested plants belong to each island. Only Greyhaven is loaded today. Introduce cross-island persistence and departure rules with the second playable landing.
 
+Residents have a second activity point as the fifth argument to `put`. [Routines](../src/game/routines.js) moves them along that segment and pauses selected residents. The ID always uses the original position. Check the whole segment for obstacles.
+
 ## Add an entity
 
 1. Choose a group in the [catalogue](../src/content/entities.js). A new tree could use `willow: {name:'Willow', solid:true, choppable:true}`. Missing flags default to false. Add a flag only when there is a behaviour for it.
@@ -27,9 +29,9 @@ For a later crossing, give the destination its own file in [places](../src/conte
 
 [The tree definition](../src/content/proficiencies.js) gives each vertex a stable internal ID, a position in percentages, a positive weight and a list of prerequisite IDs. A join requires every incoming page. The same list drives the connecting lines and the submission rules. Keep the graph acyclic and preserve IDs for existing pages.
 
-Only the chest grants the book. [Orin’s dialogue](../src/game/story.js) opens the tree once the player has it. [The scroll](../src/ui/tree.js) keeps drafts separate from accepted proofs. [Submission](../src/game/spells.js) checks access and passes `{id, statement, proof}` to [Part B](../src/verifier/check.js). Its response is `{accepted, message}`. The temporary checker accepts everything.
+[Georg’s dialogue](../src/game/story.js) grants the primer. Bram lends his axe at 5%. Starting construction opens the next three pages. Building the raft opens page five. [The scroll](../src/ui/tree.js) keeps drafts separate from accepted proofs. [Submission](../src/game/spells.js) checks access and passes `{id, statement, proof}` to [Part B](../src/verifier/check.js). Its response is `{accepted, message}`. The temporary checker accepts everything.
 
-The percentage is the earned share of the total weight, rounded down. A proof is stored once under its ID. Revising it changes the saved page. The [raft recipe](../src/game/inventory.js) reads the percentage and inventory directly. Changing a weight, count or cost may also call for updated dialogue and tests.
+The twenty weights add up to 100. Each completed page contributes its weight in percentage points. A proof is stored once under its ID. Revising it changes the saved page. The [raft recipe](../src/game/inventory.js) reads the percentage and inventory directly. Changing a weight, count or cost may also call for updated dialogue and tests.
 
 ## Before a change ships
 

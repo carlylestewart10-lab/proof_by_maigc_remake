@@ -67,25 +67,6 @@ export function hearth(frame) {
   });
 }
 
-export function chest(open) {
-  return sprite(28,25,({box,line})=>{
-    box(-11,-13,23,13,dark);box(-10,-12,21,10,wood);
-    for(let y=-11;y<-1;y+=3)line(-9,y,9,y,'#543329');
-    const y=open?-22:-17;
-    box(-11,y,23,8,dark);box(-10,y+1,21,6,open?'#593327':'#b4733b');
-    box(-10,y+1,21,1,pale);
-    for(let x of [-8,6]){
-      box(x,y,3,8,dark);box(x,-12,3,11,dark);
-      box(x+1,y+1,1,6,'#81654a');box(x+1,-9,1,1,'#dbb163');
-    }
-    if(open) {
-      box(-10,-14,21,4,dark);box(-7,-13,9,2,'#716659');
-    } else {
-      box(-3,-12,7,6,dark);box(-2,-12,5,5,'#c89146');box(0,-11,1,3,dark);
-    }
-  });
-}
-
 export function fence(seed) {
   return sprite(22,18,p=>{
     for(let i=0;i<4;i++){
@@ -94,17 +75,5 @@ export function fence(seed) {
     }
     pole(p,seed%2,-1,11+seed%4);
     p.box(-3,-10,7,2,dark);p.box(-2,-10,5,1,pale);
-  });
-}
-
-export function grave() {
-  return sprite(38,32,({oval,poly,line,box})=>{
-    oval(0,-5,16,5,'#4a4338');oval(0,-6,14,4,'#63513d');
-    poly([-9,-7,-7,-25,-3,-29,3,-28,7,-26,9,-7],dark);
-    poly([-7,-8,-6,-24,-3,-27,3,-26,5,-25,7,-8],'#676363');
-    poly([-7,-8,-6,-24,-3,-27,3,-26,2,-11],'#908675');
-    line(-6,-24,-3,-27,'#cbbda0');
-    box(-4,-20,8,2,'#3a3840');box(-3,-16,6,1,'#494142');
-    for(let k=0;k<4;k++){line(0,-3,7+k,-10,'#648048');box(7+k,-10-k%2,2,2,'#e1c591');}
   });
 }

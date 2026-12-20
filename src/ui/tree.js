@@ -25,7 +25,7 @@ export function proofTree(s,{show,sync,save,sound}) {
   });
 
   function refresh(message='') {
-    el('panel-title').textContent='Proficiency · '+proficiency(s)+'%';
+    el('panel-title').textContent='Propositional Logic · '+proficiency(s)+'%';
     nodes.forEach((node,i)=>{
       const button=buttons[i], done=Boolean(s.proofs[node.id]), open=available(s,node);
       button.disabled=busy || !open;
@@ -36,8 +36,8 @@ export function proofTree(s,{show,sync,save,sound}) {
     });
     submit.disabled=busy;
     submit.textContent=s.proofs[selected.id]?'Update proof':'Record proof';
-    result.textContent=message || (proficiency(s)===100?lead(s):'Select an open circle. A tick marks a recorded proof.');
-    el('to-pack').hidden=proficiency(s)<100 || !!s.inventory.raft;
+    result.textContent=message || (s.building?'Complete the next proofs to bind the raft.':lead(s));
+    el('to-pack').hidden=!s.inventory.axe || s.building || !!s.inventory.raft;
   }
 
   function select(node) {
@@ -62,7 +62,14 @@ export function proofTree(s,{show,sync,save,sound}) {
       const answer=await submitDraft(s,selected.id,statement.value,proof.value);
       if(answer.accepted) {save();sound('page');}
       message=answer.message;
-      if(answer.accepted && proficiency(s)===100)message+=' '+lead(s);
+      if(answer.accepted){
+        const next=nodes.find(n=>available(s,n)&&!s.proofs[n.id]);
+        if(s.building && next){
+          busy=false;
+          select(next);
+          message+=' The next page is open.';
+        }else message+=' '+lead(s);
+      }
     } catch {
       message='Unable to check this proof. Your draft is still here.';
     } finally {
@@ -72,8 +79,8 @@ export function proofTree(s,{show,sync,save,sound}) {
     }
   };
   return ()=>{
-    if(!s.initiated)return;
+    if(!s.inventory.book)return;
     show('tree','Proficiency');
-    select(nodes.find(n=>available(s,n)&&!s.proofs[n.id]) || nodes[0]);
+    select(nodes.find(n=>available(s,n)&&!s.proofs[n.id]) || nodes.filter(n=>s.proofs[n.id]).at(-1) || nodes[0]);
   };
 }

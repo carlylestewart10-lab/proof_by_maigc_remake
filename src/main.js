@@ -1,3 +1,5 @@
+import {intro} from './game/story.js';
+import {routines} from './game/routines.js';
 import {greyhaven} from './content/places/greyhaven.js';
 import {renderer} from './art/scene.js';
 import {makeMap} from './game/terrain.js';
@@ -37,6 +39,8 @@ const ui=panels(s,map,scene,{
   save,sound,toggleSound,use,travel:point=>handle(walkTo(map,s,point))
 });
 const input=controls(canvas,map,scene,s,ui,{handle,save,use});
+scene.draw(s,0);
+if(!s.started)ui.dialog(intro);
 if(!storage)ui.toast('Could not open local storage. This session is temporary.');
 
 let last=performance.now(),checkpoint=last;
@@ -46,6 +50,7 @@ function frame(now) {
   const keys=input.read();
   if(keys) {
     const [x,y,run]=keys;
+    routines(map,s,dt);
     handle(advance(map,s,x,y,dt,run));
     if(now-checkpoint>3500){save();checkpoint=now;}
     scene.draw(s,now/1000,input.hover());

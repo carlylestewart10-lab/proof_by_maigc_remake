@@ -1,3 +1,4 @@
+import {craftRaft} from './inventory.js';
 import {verifyProof} from '../verifier/check.js';
 import {available,nodes} from '../content/proficiencies.js';
 
@@ -13,6 +14,7 @@ export async function submitDraft(state,id,statement,proof,check=verifyProof) {
     state.proofs[id] = submission;
     const draft = state.drafts[id];
     if (draft?.statement === statement && draft.proof === proof) delete state.drafts[id];
+    if(state.building && craftRaft(state))return {...result,message:'Your raft is ready.'};
   }
   return result;
 }

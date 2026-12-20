@@ -4,15 +4,15 @@
 
 ## Playable now
 
-A young villager inherits a book, seeks out Orin and learns enough to bind a raft. Greyhaven has one chest, four hide shelters, a well, a barley plot, livestock, a shore and a grave. The player can gather resources, feed animals, record proofs and launch the raft. The current chapter ends in the shallows.
+Greyhaven has a fire circle, eight tents, seven villagers, animals, a barley plot, plains and a northwest forest. Georg gives the player a logic primer. Bram lends an axe after one proof. Three more proofs bind the raft. One final proof allows the player to sail away.
 
-The four unnamed vertices are placeholders. The proof checker accepts any text. The game already enforces the prerequisites, progress and crafting rules.
+Five of the twenty unnamed vertices are available here. The temporary checker accepts any entry. Finding a master and crossing the Great Sea are future chapters.
 
 ## Questions for playtesting
 
-- Can a new player find the chest, recognise Orin and understand the empty bar without a tutorial?
+- Can a new player find Georg and Bram and understand the empty bar without a tutorial?
 - Do the roads, lighting and walking speed make a small village worth exploring?
-- Is the last proof a satisfying point to earn the raft? Can the player find the materials?
+- Is the last proof a satisfying point to launch the raft? Can the player find the materials?
 - Which detail about the father should lead the player across the strait?
 
 ## Later possibilities

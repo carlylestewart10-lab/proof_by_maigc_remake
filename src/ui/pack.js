@@ -1,12 +1,12 @@
 import {types} from '../content/entities.js';
 import {itemImage} from '../art/icons.js';
 import {lead} from '../game/story.js';
-import {craftRaft,canCraftRaft,raftCost} from '../game/inventory.js';
+import {beginRaft,hasMaterials,raftCost} from '../game/inventory.js';
 import {proficiency} from '../content/proficiencies.js';
 
 const el=id=>document.getElementById(id);
 
-export function pack(s,map,scene,{show,close,save,sound,travel,tree}) {
+export function pack(s,map,scene,{show,close,save,travel,tree,dialog}) {
   const items=el('items'), info=el('item-info'), chart=el('map');
   const images={};
   function icon(id) {
@@ -26,17 +26,18 @@ export function pack(s,map,scene,{show,close,save,sound,travel,tree}) {
       img.alt='';
       button.append(img,types[id].name+(n>1?' × '+n:''));
       button.onclick=()=>{
-        if(id==='book' && s.initiated)return tree();
+        if(id==='book' && s.inventory.book)return tree();
         info.textContent=types[id].info;
       };
       items.append(button);
     }
-    info.textContent='Select an item to inspect it.';
-    el('recipe').hidden=!s.initiated || !!s.inventory.raft;
-    el('cost').textContent=[proficiency(s)+'% / 100% proficiency',
+    info.textContent=items.children.length?'Select an item to inspect it.':'Your bag is empty.';
+    el('recipe').hidden=!s.inventory.book || !!s.inventory.raft;
+    el('cost').textContent=[proficiency(s)+'% / 20% logic',
       ...Object.entries(raftCost).map(([id,n])=>(s.inventory[id] || 0)+'/'+n+' '+types[id].name.toLowerCase())
     ].join(' · ');
-    el('craft').disabled=!canCraftRaft(s);
+    el('craft').textContent=s.building?'Resume':'Build raft';
+    el('craft').disabled=!s.inventory.axe || !hasMaterials(s);
   }
   function openMap() {
     show('chart',map.name);
@@ -48,10 +49,10 @@ export function pack(s,map,scene,{show,close,save,sound,travel,tree}) {
     travel({x:map.width*(e.clientX-rect.left)/rect.width,y:map.height*(e.clientY-rect.top)/rect.height});
   };
   el('craft').onclick=()=>{
-    if(!craftRaft(s))return;
-    save(); sound('page');
-    inventory();
-    info.textContent=types.raft.info;
+    if(s.building)return tree();
+    if(!beginRaft(s))return;
+    save();
+    dialog({title:'Binding the raft',text:'The knots keep slipping. You need 20% in Propositional Logic to bind the timbers. Complete three more proofs to finish the raft.',lesson:true});
   };
   el('pack').onclick=el('show-items').onclick=el('to-pack').onclick=inventory;
   el('place').onclick=el('show-map').onclick=openMap;
