@@ -34,7 +34,8 @@ function chase(map,s,dt){
     }
     return;
   }
-  const a=Math.atan2(dy,dx),step=Math.min(d,10.2*dt);
+  // Slightly faster than walking (6.4), but slower than running (9).
+  const a=Math.atan2(dy,dx),step=Math.min(d,7.2*dt);
   // A snake can slide through undergrowth, but not through the sea or cliffs.
   snake.moving=false;
   for(const offset of [0,.55,-.55,1.1,-1.1,1.57,-1.57]){

@@ -7,7 +7,7 @@ import {renderer} from './art/scene.js';
 import {makeMap} from './game/terrain.js';
 import {closest} from './game/navigation.js';
 import {nearLadder} from './game/platforms.js';
-import {newGame,loadGame,packSave,saveKey} from './game/state.js';
+import {newGame,loadDestination,clearDestination,packSave,saveKey} from './game/state.js';
 import {advance,walkTo,interact,stop} from './game/play.js';
 import {panels} from './ui/panels.js';
 import {controls} from './ui/controls.js';
@@ -26,12 +26,7 @@ function visit(id){
 const key=saveKey(map);
 let s,storage=true;
 try {
-  const saved=localStorage.getItem(key);
-  s=loadGame(saved,map);
-  if(map.exploring && !s.inventory.book){
-    const origin=JSON.parse(localStorage.getItem(saveKey(greyhaven)) || 'null');
-    if(origin?.departed)Object.assign(s,{name:origin.name,inventory:origin.inventory,proofs:origin.proofs,drafts:origin.drafts});
-  }
+  s=loadDestination(localStorage,map,greyhaven);
 }
 catch {s=newGame(map);storage=false;}
 
@@ -41,7 +36,7 @@ function save() {
   catch {storage=false;ui.toast('Could not save. This session is temporary.');}
 }
 function restart() {
-  try {localStorage.removeItem(key);}
+  try {clearDestination(localStorage,map);}
   catch {if(storage)return false;}
   // Reload fires blur, visibilitychange and pagehide. None may restore the old save.
   storage=false;

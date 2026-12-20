@@ -39,7 +39,7 @@ Progress and unfinished drafts are saved in local browser storage when available
 
 ## Explore Crescent Bay
 
-Sail away from Greyhaven to load the new island. For testing, use **Settings → Explore Crescent Bay** or build the direct preview with `node tools/pack.mjs --crescent`. Both builds include both maps. Settings lets you switch back. Each island remembers its own position.
+Sail away from Greyhaven to load the new island. For testing, use **Settings → Explore Crescent Bay** or build the direct preview with `node tools/pack.mjs --crescent`. Both builds include both maps. Settings lets you switch back. Each island remembers its own position. **Settings → Restart Crescent Bay → Clear and restart** resets this chapter to the landing, including the snake encounter and Adaria’s proofs. Greyhaven’s saved equipment, proficiency and progress are unaffected and restored on arrival if you have sailed from there. A standalone preview with no completed Greyhaven save starts fresh.
 
 Arrive at the boat landing without a prescribed objective. Speak to any two boatsmen for a hint to explore the jungle, or venture inland independently. The jungle encounter leads to Adaria and two new Propositional Logic proofs: extracting venom and learning a protective spell. At a ladder, hold **W** (or ↑) to climb and **S** (or ↓) to descend; releasing the key stops you. Cross the rope bridges using normal movement. Adaria reveals where the master lives. The rootbound passage in the northern cliff stays locked until a later chapter.
 

@@ -5,6 +5,19 @@ import {canStand} from './navigation.js';
 // Keep each chapter's save separate from incompatible worlds and prototypes.
 export const saveKey = map => 'proof-by-magic.' + map.id + '.v3';
 
+// A fresh destination imports the departure equipment and spellbook, not
+// local story flags or position. Clearing a destination uses this same path.
+export function loadDestination(storage,map,originMap) {
+  const state=loadGame(storage.getItem(saveKey(map)),map);
+  if(map.exploring && !state.inventory.book && originMap){
+    const origin=JSON.parse(storage.getItem(saveKey(originMap)) || 'null');
+    if(origin?.departed)Object.assign(state,{name:origin.name,inventory:origin.inventory,proofs:origin.proofs,drafts:origin.drafts});
+  }
+  return state;
+}
+
+export const clearDestination = (storage,map) => storage.removeItem(saveKey(map));
+
 export function newGame(map) {
   return {
     player:{...map.spawn, face:'down', moving:false},
@@ -37,7 +50,7 @@ export function loadGame(text,map) {
     state.drafts = drafts;
     state.proofs = proofs;
     // Earlier v3 saves earned page one from Bram and later pages at the raft.
-    if(proofs.p1)proofs.p1.villager='woodcutter';
+    if(proofs.p1 && (!state.bay || !proofs.p1.villager))proofs.p1.villager='woodcutter';
     if(task && canHelp(state,task))state.task=task;
   }
   // A rebuilt exploration map relocates old saves to the new shore, preserving items.

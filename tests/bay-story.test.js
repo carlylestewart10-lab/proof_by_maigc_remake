@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {crescent} from '../src/content/places/crescent.js';
+import {greyhaven} from '../src/content/places/greyhaven.js';
 import {makeMap} from '../src/game/terrain.js';
-import {newGame,packSave,loadGame} from '../src/game/state.js';
+import {newGame,packSave,loadGame,loadDestination,clearDestination,saveKey} from '../src/game/state.js';
 import {conversation} from '../src/game/story.js';
 import {objective,canHelp,helped} from '../src/game/journey.js';
 import {walkTo,advance,interact} from '../src/game/play.js';
@@ -102,4 +103,62 @@ test('standalone exploration can still get the two lessons without fabricating G
   assert.equal(proficiency(s),0);
   assert.ok(offer.accept());
   assert.equal(nextPage(s).id,'p1');
+});
+
+
+test('restarting Crescent Bay retains Greyhaven’s departure save and resets the entire local story',async()=>{
+  const home=newGame(greyhaven);
+  Object.assign(home,{name:'Ada',departed:true,started:true,sailing:true,inventory:{book:1,axe:1,raft:1,biscuits:1,seaChart:1}});
+  ['woodcutter','farmer','herder','weaver','cook','elder','fisher'].forEach((villager,i)=>home.proofs['p'+(i+1)]={villager,proof:'old'});
+  home.drafts.p3={statement:'original',proof:'draft'};
+  home.removed.add('tree');
+  const homeKey=saveKey(greyhaven),bayKey=saveKey(map),homeSave=packSave(home);
+  const data=new Map([[homeKey,homeSave],['unrelated','keep']]);
+  const storage={getItem:key=>data.get(key)??null,removeItem:key=>data.delete(key)};
+  let s=loadDestination(storage,map,greyhaven);
+  assert.equal(proficiency(s),35);
+  s.bay.phase='referred';s.bay.poisoned=true;s.bay.shore=['Soren','Ilya'];
+  s.task='extractVenom';
+  await submitDraft(s,'p8','venom','test');
+  s.task='venomWard';
+  await submitDraft(s,'p9','ward','test');
+  s.player={x:87,y:78,face:'up'};
+  s.inventory.wood=5;s.drafts.p9={proof:'local edit'};
+  s.visits.healer=2;s.removed.add('local tree');
+  data.set(bayKey,packSave(s));
+  assert.equal(proficiency(loadDestination(storage,map,greyhaven)),45);
+  clearDestination(storage,map);
+  assert.equal(data.get(homeKey),homeSave);
+  assert.equal(data.get('unrelated'),'keep');
+  assert.ok(!data.has(bayKey));
+  s=loadDestination(storage,map,greyhaven);
+  assert.deepEqual(s,{...newGame(map),name:home.name,inventory:home.inventory,proofs:home.proofs,drafts:home.drafts});
+  assert.equal(proficiency(s),35);
+  assert.equal(nextPage(s).id,'p8');
+  assert.equal(objective(s).text,'');
+  assert.equal(snakeBite(s),true);
+});
+
+test('standalone Crescent Bay reset also restores a fresh arrival, not a Greyhaven introduction',async()=>{
+  const data=new Map(),storage={getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)};
+  const s=loadDestination(storage,map,greyhaven);
+  s.bay.phase='referred';s.bay.poisoned=true;s.inventory.book=1;s.task='extractVenom';
+  await submitDraft(s,'p1','venom','test');
+  s.task='venomWard';
+  await submitDraft(s,'p2','ward','test');
+  data.set(saveKey(map),packSave(s));
+  const loaded=loadDestination(storage,map,greyhaven);
+  assert.ok(helped(loaded,'extractVenom')&&helped(loaded,'venomWard'));
+  clearDestination(storage,map);
+  assert.deepEqual(loadDestination(storage,map,greyhaven),newGame(map));
+});
+
+test('the pursuing snake is slower than a running player',()=>{
+  const s=newGame(map);
+  s.bay.phase='pursuit';
+  s.player={x:93,y:86};
+  s.bay.hunter={x:93,y:82,id:'snake'};
+  updateEncounter(map,s,.1);
+  const distance=Math.hypot(s.bay.hunter.x-93,s.bay.hunter.y-82);
+  assert.ok(distance>.64 && distance<.9, 'Snake covers '+distance+' tiles in 0.1 seconds');
 });
