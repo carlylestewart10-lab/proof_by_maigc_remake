@@ -1,12 +1,13 @@
-import {width,height} from '../content/island.js';
 import {types} from '../content/entities.js';
+import {canSail} from './inventory.js';
 
-const sizes = {cottage:[2.9,3.5],mill:[1.8,3.2],tower:[1.8,3.2],fence:[.62,.34],
-  beacon:[.93,.72],pillar:[.87,.58],lamp:[.34,.32],sign:[.4,.35],keeper:[.49,.44]};
+function footprint(o) {
+  const [w,h] = types[o.id].size || [.83,.46];
+  return {x:o.x, y:o.y-h/2, w:w/2+.15, h:h/2+.2};
+}
 
-export function footprint(o) {
-  const [w,h]=sizes[o.id]||[.64,.58];
-  return {x:o.x,y:o.y+.16-h/2,w,h:h/2+.17};
+export function deepWater(map,x,y) {
+  return map.depth(x,y) < -3.4;
 }
 
 function distance(p,o) {
@@ -16,7 +17,8 @@ function distance(p,o) {
 }
 
 export function canStand(map,s,x,y) {
-  if(x<1||x>width-1||y<1||y>height-1||(!s.inventory.raft&&map.water(x,y)))return false;
+  if (x<1 || x>map.width-1 || y<1 || y>map.height-1) return false;
+  if (map.water(x,y) && (!canSail(s) || deepWater(map,x,y))) return false;
   for(const o of map.near(x,y,4)){
     if(!types[o.id].solid||s.removed.has(o.uid))continue;
     const f=footprint(o);
@@ -27,12 +29,11 @@ export function canStand(map,s,x,y) {
 
 export const withinReach=(p,o)=>distance(p,o)<=1.52;
 export function closest(map,s) {
-  let best,dist=1.53;
+  let best,dist=1.52;
   for(const o of map.near(s.player.x,s.player.y,6)){
-    if(s.removed.has(o.uid)||o.id==='fence'||o.id==='pillar'||
-       (types[o.id].openable&&s.changed.has(o.uid))) continue;
+    if (s.removed.has(o.uid) || ['fence','rock','snag'].includes(o.id)) continue;
     const d=distance(s.player,o);
-    if(d<dist) {best=o;dist=d;}
+    if(d<=dist) {best=o;dist=d;}
   }
   return best;
 }
@@ -41,11 +42,10 @@ export function closest(map,s) {
 // rechecks each step because a destination may have changed while walking.
 export function routeTo(map,s,goal,interact=false) {
   const u=Math.round(s.player.x*2), v=Math.round(s.player.y*2);
-  const cols=width*2, size=cols*height*2, start=v*cols+u;
+  const cols=map.width*2, size=cols*map.height*2, start=v*cols+u;
   const queue=new Int32Array(size), parent=new Int32Array(size).fill(-1);
   let read=0,write=0;
   queue[write++]=start;parent[start]=start;
-  const limit=Math.hypot(goal.x-s.player.x,goal.y-s.player.y)+16;
   const blocked=new Int8Array(size);
   function clear(i) {
     if(!blocked[i])blocked[i]=canStand(map,s,i%cols/2,Math.floor(i/cols)/2)?1:-1;
@@ -58,7 +58,6 @@ export function routeTo(map,s,goal,interact=false) {
       for(let k=id;k!==start;k=parent[k])path.push({x:k%cols/2,y:Math.floor(k/cols)/2});
       return path.reverse();
     }
-    if(Math.abs(x-s.player.x)>limit||Math.abs(y-s.player.y)>limit)continue;
     for(const delta of [1,-1,cols,-cols,cols+1,cols-1,-cols+1,-cols-1]){
       const next=id+delta;
       if(parent[next]!==-1||!clear(next))continue;
@@ -81,7 +80,7 @@ export function move(map,s,dx,dy,dt,run) {
   const len=Math.hypot(dx,dy);
   p.moving=false;
   if(len===0){if(next)s.route.shift();return;}
-  const speed=(s.boost>0?7.8:run?6.5:4.4)*(map.water(p.x,p.y)?1.24:1);
+  const speed = map.water(p.x,p.y) ? 7.5 : run ? 9 : 6.4;
   const dist=Math.min(len,dt*speed);
   const ax=dist*dx/len,ay=dist*dy/len;
   const x=p.x,y=p.y;

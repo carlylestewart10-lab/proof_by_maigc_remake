@@ -2,20 +2,21 @@
 
 **Simplicity of interface and mechanics, but complexity in possibilities.**
 
-## First playable world
+## Playable now
 
-Explore a 184 × 144 tile island and its outlying shores. Ten map destinations, eleven treasure chests, three waystones and the raft give the player reasons to explore. The four surfaces are the world, the inventory with its map, a proficiency tree with a scroll, and dialogue.
+A young villager inherits a book, seeks out Orin and learns enough to bind a raft. Greyhaven has one chest, four hide shelters, a well, a barley plot, livestock, a shore and a grave. The player can gather resources, feed animals, record proofs and launch the raft. The current chapter ends in the shallows.
 
-The trees use placeholder spell names. The verifier accepts every submission. The three waystones can be lit with the starting wand. They do not require a proof. Buildings can be examined from outside. Interiors, combat, elaborate construction and multiplayer are outside this milestone.
+The four unnamed vertices are placeholders. The proof checker accepts any text. The game already enforces the prerequisites, progress and crafting rules.
 
-## Decisions after playtesting
+## Questions for playtesting
 
-- Which camera distance makes the paths, items and character easiest to read?
-- Does automatic tool selection make gathering intuitive?
-- Where does the island feel crowded or empty?
-- Which existing properties could produce a second solution to an obstacle?
-- Which abilities should eventually depend on a proficiency percentage?
+- Can a new player find the chest, recognise Orin and understand the empty bar without a tutorial?
+- Do the roads, lighting and walking speed make a small village worth exploring?
+- Is the last proof a satisfying point to earn the raft? Can the player find the materials?
+- Which detail about the father should lead the player across the strait?
 
-## Later work
+## Later possibilities
 
-Keep mathematics independent of geography. Decide which theorem trees to introduce, then connect proficiency requirements to tools and abilities. Replace the temporary verifier when the proof language and trusted axioms are specified.
+Add a second destination when there is a reason to cross the water. Choose the first actual mathematical statements, proof language and axioms. Keep mathematical proficiencies tied to tools and abilities across destinations. Replace the temporary verifier through the existing submission interface.
+
+[Architecture](../README.md#architecture) · [Editing guide](guide.md)

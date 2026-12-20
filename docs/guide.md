@@ -1,46 +1,38 @@
-# A short guide to changing the game
+# Editing Proof by Magic
 
-[Architecture diagram](../README.md#architecture) · [Roadmap](roadmap.md)
+[Architecture diagram and file index](../README.md#architecture) · [Roadmap](roadmap.md)
 
-## Follow one click
+## Follow an action
 
-A click on a tree passes through four places.
+Click a tree. [Scene](../src/art/scene.js) checks the visible pixels and identifies the object. [Controls](../src/ui/controls.js) passes it to [play](../src/game/play.js). When the player gets close enough, the tree’s `choppable` flag leads to [collection](../src/game/inventory.js). That adds timber and records the tree’s ID in the removed set. The next frame, the map and the next save all read that same set.
 
-1. [The renderer](../src/art/scene.js) checks the pixels under the cursor and returns the tree on the island.
-2. [The input handler](../src/main.js) asks the game to walk to the tree. [Navigation](../src/game/navigation.js) uses the same collision check for walking keys and automatic movement.
-3. [The game](../src/game/play.js) reads the tree’s `choppable` flag. It selects the axe, records the tree as removed, and adds timber to the inventory.
-4. The renderer skips the removed tree on the next frame. The inventory and save use the same state.
+Keep actions in the game layer so walking, clicking and tapping apply the same rules. A story interaction can return a short message or a dialogue with a title, text and optional note.
 
-## Add a world object
+## Change the destination
 
-Start in the [catalogue](../src/content/entities.js). Each row contains a name, flags and, for a gatherable plant or loose resource, the item it yields. All omitted flags default to false. The catalogue checks flag names and types when the game loads.
+[Greyhaven](../src/content/places/greyhaven.js) owns the island outline, paths, spawn point, garden and population. Coordinates increase right and down. A tile spans 16 source pixels. An object stands on its bottom centre. Put important objects in the hand-placed group before the seeded vegetation.
 
-For example, add a willow under `nature`.
+[Terrain](../src/game/terrain.js) builds one shared model. Depth is positive on land and negative at sea. The painter and navigation read the same coastline. Movement and automatic routes share collision tests. The camera and the inventory map use the same artwork.
 
-```js
-willow: ['Willow', {solid:true, choppable:true}],
-```
+For a later crossing, give the destination its own file in [places](../src/content/places) and use the same map builder. Keep the book, inventory and proofs with the traveller. Local changes such as harvested plants belong to each island. Only Greyhaven is loaded today. Introduce cross-island persistence and departure rules with the second playable landing.
 
-Add a leaf colour ramp for `willow` in [nature.js](../src/art/nature.js), initially matching the oak. Add a `put('willow', x, y)` in [island.js](../src/content/island.js) before the scattered vegetation. Choose an unused plot on dry land. It will inherit chopping and collision behaviour. Run the tests to verify its placement.
+## Add an entity
 
-A new category such as clothing is another key in `groups`. Add a new flag only when there is a rule for it. The current `portable` and `buoyant` flags describe the items. The raft is the sole implemented vehicle. Timber alone cannot transport the player.
+1. Choose a group in the [catalogue](../src/content/entities.js). A new tree could use `willow: {name:'Willow', solid:true, choppable:true}`. Missing flags default to false. Add a flag only when there is a behaviour for it.
+2. Register its image in [sprites](../src/art/sprites.js), for instance by reusing the oak art with a different variant. Portable items use [inventory icons](../src/art/icons.js).
+3. Place the tree with `put('willow', x, y)` at a clear point on land. Its type and coordinates determine the ID used in saves. Moving an object can give it a new identity.
+4. Check the new object with keyboard and pointer controls. The tests cover catalogue consistency, placement and reachability.
 
-## Edit the island
+## Change the proof journey
 
-Coordinates are measured in tiles, increasing to the right and down. A tile is 16 pixels before camera zoom. The position of a tree or person is at its feet. The 184 × 144 map combines hand-placed routes, landmarks, gardens and bridges with repeatable woodland placement. The seed comes from [random.js](../src/random.js).
+[The tree definition](../src/content/proficiencies.js) gives each vertex a stable internal ID, a position in percentages, a positive weight and a list of prerequisite IDs. A join requires every incoming page. The same list drives the connecting lines and the submission rules. Keep the graph acyclic and preserve IDs for existing pages.
 
-A site may have a separate landing point for walking, for instance on the shore beside a lake. Put the player in a clear spot when choosing a destination. Waystones use a spot 1.5 tiles south of their base. The stamp used to save a placed object includes its type and coordinates. Moving it changes its identity, so review the save format before making sweeping map changes.
+Only the chest grants the book. [Orin’s dialogue](../src/game/story.js) opens the tree once the player has it. [The scroll](../src/ui/tree.js) keeps drafts separate from accepted proofs. [Submission](../src/game/spells.js) checks access and passes `{id, statement, proof}` to [Part B](../src/verifier/check.js). Its response is `{accepted, message}`. The temporary checker accepts everything.
 
-## Add a proficiency
+The percentage is the earned share of the total weight, rounded down. A proof is stored once under its ID. Revising it changes the saved page. The [raft recipe](../src/game/inventory.js) reads the percentage and inventory directly. Changing a weight, count or cost may also call for updated dialogue and tests.
 
-Add an entry to `fields` in [proficiencies.js](../src/content/proficiencies.js). Its ID selects an icon in [actors.js](../src/art/actors.js) and a colour class in [style.css](../style.css). Give each node a unique ID across all trees, a title, positive weight, statement and list of prerequisite IDs. List parents before their children. Multiple parents are allowed.
+## Before a change ships
 
-Clicking a node opens a scroll in the tree. Drafts persist separately from accepted proofs. The prototype allows all nodes to be edited. The default `fullBars` setting displays 100%. Set it to false to see the percentage of total weight already proved. No equipment is locked by these values yet.
-
-## Replace the verifier
-
-Part A calls [submitDraft](../src/game/spells.js). That function passes `{id, statement, proof}` to [verifyProof](../src/verifier/check.js), which resolves to `{accepted, message}`. The result controls whether a proof is learned. The verifier does not access the document, map, inventory or save file. The test suite exercises a rejected revision as well as the current accept-all stub.
-
-## Check a change
-
-Run `node --test` and `node tools/pack.mjs`. Play the source and standalone versions in a browser. Test walking along a bank, entering the bridge, harvesting once, crafting the raft, crossing water, saving a draft and refreshing. Check the map and the quick items at narrow and wide window sizes. Check that all panels close and that typing on a scroll does not move the player.
+- Trace the action through its input, game rule, persistent state and visible result. Remove obsolete paths and catalogue rows in the same change.
+- Use static relative imports. Run `node --test` and `node tools/pack.mjs`. The packer reports unreachable JavaScript modules and circular dependencies. These checks cannot spot every unused line within a module.
+- Open the standalone game and try the changed interaction. Check saving, resuming and the smaller screen layout. Keep the README diagram and file index current.

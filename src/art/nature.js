@@ -3,14 +3,10 @@ import {rng} from '../random.js';
 
 // Leaf ramps run from the cool underside through the sun-facing leaf tips.
 const ramps = {
-  oak: ['#233f36','#1d5744','#30744a','#569343','#7ab337','#a6cd48','#d3e969'],
-  lime: ['#344636','#3d6537','#5e8940','#87ab39','#aec940','#cddd56','#e7e978'],
-  amber: ['#69373a','#914639','#be5930','#de752d','#ef9937','#ffc645','#ffe679'],
-  red: ['#573041','#813643','#ad3842','#d44339','#e75a32','#ff913e','#ffc958'],
-  pine: ['#1d3638','#1c4943','#20614d','#307956','#409356','#72b35d','#add869'],
-  birch: ['#3b493b','#427046','#609348','#8fb73f','#add552','#d8e868','#fff8ac'],
-  dusk: ['#312e4c','#4b3767','#645190','#9765aa','#c37cc6','#e892c7','#ffc7d8'],
-  bush: ['#264534','#2b6038','#3a7a3d','#5a9a38','#85b53b','#b4cf46','#e2e869']
+  oak: ['#172726','#20352f','#2b4635','#40583a','#606b40','#847e47','#b7a058'],
+  pine: ['#14272a','#192e2e','#1e3b35','#274a3e','#365a45','#527157','#859665'],
+  birch: ['#292c2a','#49372b','#60442d','#86502d','#ac6932','#c88443','#e3a857'],
+  bush: ['#212d29','#2a372a','#394c32','#4a5b38','#606e41','#7b8849','#a9a95d']
 };
 
 function crown(p, random, ramp, x, y, w, h, level) {
@@ -41,7 +37,7 @@ export function tree(type, seed) {
   const r = rng(3751+seed*974), ramp=ramps[type];
   const fir = type==='pine';
   const pale = type==='birch';
-  return sprite(62,82,p=>{
+  return sprite(76,82,p=>{
     const {box, dot, oval, line, poly} = p;
     const bark=pale?['#383841','#797069','#c5bfa4','#fff1c5']:['#382c2b','#644032','#915334','#c37a41'];
     poly([-9,-1,-5,-6,-4,-24,3,-28,5,-6,10,-1,4,-2,2,0,-4,0,-4,-2],bark[0]);
@@ -81,7 +77,7 @@ export function tree(type, seed) {
       [left,-35,8,7,3], [2,-38-tall*.6,9,7,3],
       [-4+shift,-48-tall,8,6,3]
     ];
-    for(const [x,y,a,b,l] of clumps) crown(p,r,ramp,Math.round(x+3*r()-1),Math.round(y+3*r()-1),a,b,l);
+    for(const [x,y,a,b,l] of clumps) crown(p,r,ramp,Math.round(x+5*r()-2+(seed%5-2)*y/16),Math.round(y+5*r()-2),a,b,l);
     if(seed%3===0 && !pale) {
       for(let i=0;i<10;i++) {
         const x=-15+r()*30, y=-24-r()*19;
@@ -91,20 +87,17 @@ export function tree(type, seed) {
   });
 }
 
-export function bush(seed, berries=false) {
+export function bush(seed) {
   const r=rng(188+seed*711);
   return sprite(30,21,p=>{
     for(const [x,y,n] of [[0,-6,0],[6,-6,1],[-6,-6,1],[0,-10,2],[-5,-8,2]]) crown(p,r,ramps.bush,x,y,5,4,n);
-    if(berries) for(const [x,y] of [[-8,-9],[-5,-7],[-2,-12],[1,-6],[5,-11],[8,-8]]){
-      p.oval(x,y,1,1,'#812638');p.box(x-1,y-1,2,2,'#f23f39');p.dot(x-1,y-1,'#ffad76');
-    }
   });
 }
 
-export function stone(seed, small=false) {
+export function stone(seed) {
   const r=rng(134+seed*42);
   return sprite(38,32,({poly,line,dot,box})=>{
-    const colors=['#393641','#585363','#767682','#94979a','#b7bcb2','#e2d9b7'];
+    const colors=['#27282a','#3e393b','#515052','#67605c','#7e7668','#a39982'];
     function chunk(x,y,w,h) {
       const t=y-h, u=x-w, v=x+w, z=x-w*.55;
       poly([u,y-2,u+1,t+h*.4,z,t,x+w*.4,t-1,v-1,t+h*.36,v,y-3,x+w*.6,y,u+2,y],colors[0]);
@@ -116,7 +109,7 @@ export function stone(seed, small=false) {
       for(let i=0;i<w;i++) box(x-w*.65+r()*w,y-h*.51+r()*h*.32,1+2*r(),1,colors[2+Math.floor(3*r())]);
       dot(x,y-2,colors[2]);
     }
-    if(!small) chunk(2,-3,9+r()*5,12+Math.floor(r()*10));
+    chunk(2,-3,9+r()*5,12+Math.floor(r()*10));
     chunk(-6,-1,5+r()*3,6+r()*5);
     chunk(8,-1,4,4);
   });
@@ -127,9 +120,54 @@ export function reeds(seed) {
   return sprite(24,20,({line,box})=>{
     for(let i=0;i<19;i++) {
       const x=r()*16-8,y=-8-r()*10+Math.abs(x)*.5;
-      line(x*.6,-1,x,y,'#365733',2);
-      line(x*.6,-3,x,y,['#87a739','#bad34b','#e4d867','#65962e'][i%4]);
-      if (i%6===0) box(x,y,2,4,'#9d552b');
+      line(x*.6,-1,x,y,'#383c29',2);
+      line(x*.6,-3,x,y,['#957238','#989458','#b6a260','#776438'][i%4]);
+      if (i%6===0) box(x,y,2,4,'#774328');
     }
+  });
+}
+
+export function snag(seed) {
+  const r=rng(540+seed);
+  return sprite(62,72,p=>{
+    const {poly,line,box}=p;
+    const ink='#242128';
+    poly([-12,0,-5,-6,-2,-22,-7,-37,-4,-51,0,-45,-1,-32,4,-16,4,-6,12,0,0,-3],ink);
+    line(-4,-46,1,-15,'#68432d',2);
+    line(-1,-17,-5,-4,'#9a6741');line(1,-17,2,-2,'#604233');
+    for(const d of [-1,1]) for(let j=0;j<3;j++){
+      const y=-25-j*10+r()*4;
+      const x=-j*2+d*(14+r()*8);
+      line(-j*2,y,x,y-6,ink,3);
+      line(-j*2,y,x,y-6,'#684333');
+      line(x,y-6,x-3,y-16,ink,2);line(x-3,y-16,x+3*d,y-23,ink);
+      line(x-4*d,y-5,x+5*d,y-10,ink);
+    }
+    if(!seed) {
+      box(-6,-26,9,4,'#9a3027');box(-6,-26,8,1,'#c65837');
+      line(-5,-25,-12,-19,'#a9352a',3);line(-12,-19,-16,-20,'#9a362c',2);
+    }
+  });
+}
+
+export function barley(seed) {
+  const r=rng(700+seed*7);
+  return sprite(22,22,({box,line})=>{
+    for(let i=0;i<12;i++){
+      const x=r()*16-8, y=-8-r()*10;
+      line(x*.7,-2,x,y,'#59442a');
+      line(x*.7,-4,x+2,y*.77,'#b28c45');
+      box(x-1,y,2,5,i%2?'#bc833b':'#d3a358');
+      box(x-1,y,1,3,'#e0c284');
+      box(x,y-2,1,2,'#af8545');
+    }
+  });
+}
+
+export function driftwood() {
+  return sprite(28,17,({line,oval})=>{
+    line(-11,-7,8,-13,'#392f2a',6);line(-11,-7,8,-13,'#956441',4);
+    line(-11,-7,8,-13,'#cf9b6c');line(0,-6,4,-14,'#70442b',2);
+    oval(-9,-5,2,2,'#b8966e');oval(-9,-5,1,1,'#614432');
   });
 }

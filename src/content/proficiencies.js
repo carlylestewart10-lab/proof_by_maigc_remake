@@ -1,22 +1,18 @@
-// Placeholder trees. Each parent is a local node ID. The value used by the
-// HUD can stay full while the learned set records genuine submissions.
-export const fullBars = true;
-function placeholder(id,name,names) {
-  const nodes=names.map((title,i)=>({
-    id:id+i, title, weight:[10,25,25,40][i],
-    requires:[[],[id+0],[id+0],[id+1,id+2]][i],
-    statement:''
-  }));
-  return {id,name,nodes};
-}
-export const fields=[
-  placeholder('sun','Sunlight',['Kindle','Radiance','Ember','Daybreak']),
-  placeholder('tide','Tide',['Ripple','Mist','Current','Cascade']),
-  placeholder('moon','Moonlight',['Glimmer','Veil','Echo','Nightfall'])
+// Keys are stable save IDs and never appear as theorem names. Positions are
+// percentages within the tree. Each join needs all incoming proofs.
+export const nodes = [
+  {id:'a', at:[50,13], weight:25, requires:[]},
+  {id:'b', at:[24,49], weight:25, requires:['a']},
+  {id:'c', at:[76,49], weight:25, requires:['a']},
+  {id:'d', at:[50,86], weight:25, requires:['b','c']}
 ];
 
-export function proficiency(field,proofs,override=fullBars) {
-  const weight=nodes=>nodes.reduce((n,a)=>n+a.weight,0);
-  const total=weight(field.nodes);
-  return override?100:total ? Math.round(weight(field.nodes.filter(n=>proofs[n.id]))*100/total):0;
+export function proficiency(state) {
+  const total = nodes.reduce((sum,n) => sum+n.weight, 0);
+  const earned = nodes.reduce((sum,n) => sum+(state.proofs[n.id] ? n.weight : 0), 0);
+  return state.initiated ? Math.floor(100*earned/total) : 0;
+}
+
+export function available(state, node) {
+  return state.initiated && node.requires.every(key => state.proofs[key]);
 }

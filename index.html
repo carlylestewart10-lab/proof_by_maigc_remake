@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#1a2024">
-  <title>Proof by Magic · Bramblewick</title>
+  <meta name="theme-color" content="#131c22">
+  <title>Proof by Magic · Greyhaven</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,14 +12,14 @@
   <header id="hud">
     <button id="place" class="brass" title="Island map · M">
       <svg viewBox="0 0 44 44" aria-hidden="true">
-        <circle cx="22" cy="22" r="20" fill="#183337" stroke="#efd086" stroke-width="2"/>
+        <circle cx="22" cy="22" r="20" fill="#182327" stroke="#c7ac71" stroke-width="2"/>
         <circle cx="22" cy="22" r="15" fill="none" stroke="#af8a50"/>
         <path fill="#e6ba69" d="M22 2l2 16 13-10-10 12 14 2-14 2 10 12-13-9-2 15-2-15-12 9 9-12-14-2 14-2L8 8l12 10z"/>
         <path d="M22 6l5 17-5 15-5-15z" fill="#fff0bd"/>
-        <path d="M22 5l5 18-5-2-5 2z" fill="#f25b3c"/>
+        <path d="M22 5l5 18-5-2-5 2z" fill="#b95838"/>
         <circle cx="22" cy="22" r="2" fill="#56362c"/>
       </svg>
-      <span id="location">Bramblewick</span>
+      <span id="location">Greyhaven</span>
     </button>
     <div id="top-actions">
       <button id="audio" class="round" aria-label="Mute effects" title="Sound effects">
@@ -32,15 +32,65 @@
       <button id="help" class="round" aria-label="Controls and help" title="Controls and help · H">?</button>
     </div>
   </header>
-  <nav id="proficiencies" aria-label="Proficiency trees"></nav>
-  <div id="belt" class="brass" role="group" aria-label="Quick items"></div>
-  <button id="pack" class="round" aria-label="Inventory" title="Inventory · Tab"></button>
-  <div id="hint" hidden></div>
+  <button id="proficiency" class="brass" hidden title="Open the proof tree · P">
+    <img id="book-icon" alt="">
+    <span><span class="rank">Proficiency <strong id="percent">0%</strong></span>
+    <span class="track"><span id="fill"></span></span></span>
+  </button>
+  <button id="pack" class="round" aria-label="Inventory" title="Inventory · I"><img id="bag-icon" alt=""></button>
+  <button id="hint" class="brass" hidden><kbd>E</kbd><span id="action"></span></button>
   <div id="toast" role="status" hidden></div>
   <div id="hover" hidden></div>
+
   <dialog id="panel" aria-labelledby="panel-title">
     <header><h1 id="panel-title"></h1><button id="close" title="Close · Esc" aria-label="Close">×</button></header>
-    <div id="content"></div>
+    <section id="speech" hidden>
+      <p id="words"></p>
+      <p id="note" class="note"></p>
+      <button id="continue" class="primary">Continue</button>
+    </section>
+    <section id="inventory" hidden>
+      <p id="lead" class="note"></p>
+      <div id="items"></div>
+      <p id="item-info"></p>
+      <div id="recipe" hidden>
+        <img id="raft-icon" alt="">
+        <div><h2>Raft</h2><p id="cost"></p></div>
+        <button id="craft" class="primary">Build raft</button>
+      </div>
+      <button id="show-map">Island map</button>
+    </section>
+    <section id="chart" hidden>
+      <canvas id="map" aria-label="Island map. Your position is marked in gold."></canvas>
+      <p class="note">You are the gold diamond. Choose a spot to walk there.</p>
+      <button id="show-items">Inventory</button>
+    </section>
+    <section id="tree" hidden>
+      <div class="spread">
+        <div id="graph" aria-label="Proof tree"></div>
+        <div class="page">
+          <label for="statement">Statement</label>
+          <textarea id="statement" rows="2" placeholder="Write a statement…" spellcheck="false"></textarea>
+          <label for="proof">Proof</label>
+          <textarea id="proof" rows="5" placeholder="Write your reasoning…" spellcheck="false"></textarea>
+          <button class="primary" id="submit">Record proof</button>
+          <p class="practice">Practice mode accepts every entry.</p>
+        </div>
+      </div>
+      <p id="result" class="note" role="status"></p>
+      <button id="to-pack" hidden>Open inventory</button>
+    </section>
+    <section id="instructions" hidden>
+      <p class="note" id="guidance"></p>
+      <dl>
+        <dt>Walk</dt><dd>Click or tap the ground, WASD or arrows. Hold Shift to run.</dd>
+        <dt>Interact</dt><dd>Click or tap an object, or press E nearby. Your axe works automatically.</dd>
+        <dt>Inventory</dt><dd>I or Tab · inspect items and craft</dd>
+        <dt>Map</dt><dd>M · choose a destination</dd>
+        <dt>Zoom</dt><dd>Mouse wheel or + and −</dd>
+        <dt>Close</dt><dd>Esc · cancels a walk too</dd>
+      </dl>
+    </section>
   </dialog>
   <script type="module" src="src/main.js"></script>
 </body>

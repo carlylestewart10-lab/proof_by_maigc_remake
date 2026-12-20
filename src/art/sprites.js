@@ -1,0 +1,77 @@
+import {person, cow, hen} from './actors.js';
+import {tree, bush, stone, reeds, snag, barley, driftwood} from './nature.js';
+import {tent, lodge} from './tents.js';
+import {well, fence, grave, chest, hearth} from './buildings.js';
+import {sprite,surface} from './pixels.js';
+
+export const sprites = {
+  player:(o,n,s)=>person('player',o.face,n,s.inventory.book),
+  farmer:o=>person(o.id,'down',0),
+  elder:o=>person(o.id,'down',0),
+  fisher:o=>person(o.id,'down',0),
+  hen:(_,n)=>hen(n),
+  cow:(o,n)=>cow(n,o.variant),
+  oak:o=>tree(o.id,o.variant),
+  pine:o=>tree(o.id,o.variant),
+  birch:o=>tree(o.id,o.variant),
+  snag:o=>snag(o.variant),
+  rock:o=>stone(o.variant),
+  bush:o=>bush(o.variant),
+  reeds:o=>reeds(o.variant),
+  barley:o=>barley(o.variant),
+  driftwood,
+  tent:o=>tent(o.variant),
+  lodge:o=>lodge(o.variant),
+  well, grave,
+  chest:(_,n)=>chest(n),
+  fence:o=>fence(o.variant),
+  fire:(_,n)=>hearth(n)
+};
+
+function frame(o,s,t) {
+  switch (o.id) {
+    case 'player':return o.moving ? Math.floor(t*13)%4 : 0;
+    case 'hen':return Math.floor(t*1.8+o.x)%4;
+    case 'cow':return Math.floor(t*.69+o.x)%4;
+    case 'fire':return Math.floor(t*8)%6;
+    case 'chest':return Number(Boolean(s.inventory.book));
+    default:return 0;
+  }
+}
+
+export function spriteLibrary() {
+  const cache=new Map();
+  return (o,s,t) => {
+    const n=frame(o,s,t);
+    const key=[o.id,o.variant,n,o.face,o.id==='player' && s.inventory.book].join('/');
+    if (!cache.has(key)) {
+      let image=sprites[o.id](o,n,s);
+      // Mirror once so hit tests, the map and shadows share the same pixels.
+      if ((o.id==='player' && o.face==='left') || (o.id==='cow' && o.variant===1)) {
+        const g=surface(image.width,image.height);
+        g.translate(image.width,0);
+        g.scale(-1,1);
+        g.drawImage(image,0,0);
+        image=g.canvas;
+      }
+      const mask=image.getContext('2d').getImageData(0,0,image.width,image.height).data;
+      cache.set(key,{image,mask});
+    }
+    return cache.get(key);
+  };
+}
+
+export function raft() {
+  return sprite(39,24,({box,line})=>{
+    for(let i=-2;i<=2;i++) {
+      const x=i*7;
+      box(x-3,-21,7,21,'#38292b');
+      box(x-2,-20,5,18,'#966644');
+      box(x-2,-20,2,17,'#cc9259');
+    }
+    for(let j of [-18,-6]){
+      box(-18,j,37,3,'#462e27');
+      line(-18,j,18,j,'#d8b17a');
+    }
+  });
+}

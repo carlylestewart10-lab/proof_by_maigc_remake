@@ -2,10 +2,10 @@
 
 Simplicity of interface and mechanics, but complexity in possibilities.
 
-- Part A handles play, progression, persistence and presentation. Part B only checks proof submissions. Keep the verifier free of browser, storage and gameplay dependencies.
-- Keep the world, inventory, proficiency tree and dialogue as the main surfaces. The scroll belongs inside its tree. Discuss additional panels when an existing one cannot serve the feature.
-- Extend content tables and existing behaviours first. Define object kinds once in src/content/entities.js. Put placement in src/content/island.js. Keep individual object changes in player state.
-- Mathematics unlocks capabilities across the world. Regions are geographical. Keep unrestricted placeholder bars and the permissive checker until the mathematics milestone.
-- Keep the offline build small. Avoid runtime downloads and dependencies that a player must install.
-- Keep the README diagram and docs/guide.md consistent with module boundaries. Update docs/roadmap.md when the milestone changes.
-- Run node --test and node tools/pack.mjs after changes. Check the affected interactions in a browser when available. Edit the source, never the generated dist file.
+- Start with the architecture diagram and file index in README.md. Trace the affected path through the source before editing. Extend the existing behaviour, and delete superseded code, artwork, tests and documentation in the same change.
+- Part A owns gameplay, progression, persistence and presentation. Part B only checks proof submissions. Keep the verifier free of browser, storage and gameplay dependencies.
+- Keep the world, inventory with map, proficiency tree with scroll and dialogue as the main surfaces.
+- Define kinds and flags in src/content/entities.js. Give each playable destination its own file under src/content/places. Keep placement separate from player state and use the shared map builder.
+- Mathematical skills unlock abilities across geography. Greyhaven currently has one empty bar unlocked by bringing the book to Orin. Its anonymous vertices use the permissive verifier until the mathematics milestone.
+- Keep the offline build small and self-contained. Edit source files, then run node --test and node tools/pack.mjs. Check affected interactions in a browser when available.
+- Keep README.md and docs/guide.md consistent with the module boundaries. Update docs/roadmap.md when the milestone changes.

@@ -40,10 +40,7 @@ export function sprite(w, h, paint) {
       for (let i=0; i<xs.length; i+=2) box(Math.round(xs[i]), y, Math.round(xs[i+1])-Math.round(xs[i])+1, 1, c);
     }
   }
-  function stamp(img, x, y) {
-    ctx.drawImage(img, Math.round(x)+(w>>1)-(img.width>>1), Math.round(y)+h-img.height);
-  }
-  paint({box, dot, oval, line, poly, stamp, ctx});
+  paint({box, dot, oval, line, poly});
   return ctx.canvas;
 }
 

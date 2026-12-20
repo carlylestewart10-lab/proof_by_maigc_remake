@@ -1,75 +1,81 @@
 # Proof by Magic
 
-An apprentice magician lives on an island where a proof can become a spell. Start at the cottage in Bramblewick and follow the old paths to the three waystones.
+Your father has died. In the chest by his tent, beneath his coat, you find a book of sorcery. A line in his handwriting sends you to the village elder. What happened on the far side of the strait?
 
-**First playable world** · [Architecture diagram](#architecture) · [Entity catalogue](src/content/entities.js) · [Adding content](docs/guide.md) · [Development plan](docs/roadmap.md)
+[Architecture diagram](#architecture) · [Where to edit](#where-to-edit) · [Content guide](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
-The original aim is a remake of Proof by Magic that can eventually include quantifiers and levels on the first-order theory of arithmetic. This build concentrates on exploration. All three proficiency bars are full and the verifier accepts everything, including an empty scroll.
+## Play Greyhaven
 
-## Architecture
+Open the standalone **Proof-by-Magic.html** in a current browser. It includes the game, artwork and audio. The first chapter takes place in a single island village. You begin in ordinary clothes with a hand axe.
 
-The arrows show how input, content and results move through the game. Part A owns everything except the decision about whether a proof is valid.
+1. Press **E** beside the chest, then talk to **Elder Orin** by the well. If you talk to him first, return with the book.
+2. Click the empty proficiency bar in the lower left. Start at the top circle. Each recorded proof opens the next available circles. Complete both branches to reach the final one.
+3. Cut two trees or gather four pieces of driftwood. Gather two bundles of fibre from reeds or brambles. Once the bar is full, open **Inventory** and build the raft.
+4. Walk into the shallows to launch. The fog keeps you near the island. The northern path leads to your father’s grave.
 
-```mermaid
-flowchart TD
-    subgraph A["Part A · Game"]
-      Input["Controls and game loop"] --> Rules["Actions and movement"]
-      Content["Island and entity catalogue"] --> Rules
-      Rules --> State["Player and world state"]
-      Content --> World["World renderer"]
-      State --> World
-      State --> UI["Inventory, dialogue and trees"]
-      UI -->|Use or craft| Rules
-      Trees["Proficiencies and weights"] --> UI
-      UI -->|Scroll| Spells["Spell submissions"]
-      Spells -->|Accepted spell| State
-      State <-->|Save and restore| Save["Browser storage"]
-    end
-    subgraph B["Part B · Proof verifier"]
-      Check["verifyProof"]
-    end
-    Spells -->|Statement and proof| Check
-    Check -->|Decision and feedback| Spells
-```
-
-| I want to change… | Start here |
-| --- | --- |
-| What exists and which properties it has | [Entity types, flags, recipes](src/content/entities.js) |
-| Places, rivers, paths, inhabitants or dialogue | [Island layout](src/content/island.js) |
-| What happens when the player uses an object | [Interactions and state](src/game/play.js) |
-| Walking, collisions or automatic routes | [Navigation](src/game/navigation.js) |
-| How the game looks | [World rendering](src/art/scene.js), [terrain](src/art/ground.js), [sprites](src/art), [interface styling](style.css) |
-| Buttons, pack, map, trees and scrolls | [Interface](src/game/interface.js) |
-| The starting point for code execution | [Input and game loop](src/main.js) |
-| Proficiency names, dependencies and weights | [Tree content](src/content/proficiencies.js) |
-| How results become spells | [Submissions](src/game/spells.js) |
-| What counts as a proof | [Verifier](src/verifier/check.js) |
-
-## Play
-
-Open the standalone **Proof-by-Magic.html** build in a current browser. It contains the artwork, sound effects and code. You can play offline. Progress is saved locally when the browser permits storage. Keep the same file path and browser. Moving the file, clearing site data or changing devices may separate you from an existing save.
-
-1. Read the sign by the cottage. Try the chest and talk to Orin by the bridge.
-2. Chop two trees and collect two bundles of fibre from brambles or reeds. Craft a raft in your pack. It launches when you walk into water.
-3. Find the three diamonds on the map. Select a destination to walk there, then interact with each waystone. Wisp Isle lies off the southeast coast.
-4. Try feeding a pumpkin to a hen, skipping a stone or following the shore to a hidden chest.
+**Practice mode** accepts any entry, including an empty page. The four unnamed vertices each contribute 25%. Revisions earn no extra credit. A future verifier will check the mathematics.
 
 | Control | Action |
 | --- | --- |
-| WASD, arrows, click or tap | Walk |
-| Shift | Run while moving |
-| Click an object or press E nearby | Interact with an appropriate tool |
-| Right-click | Examine |
-| Tab or I | Open inventory |
-| M or compass | Open map and choose a route |
-| 1–6 and Space | Select and use a quick item |
-| Scroll wheel or + / − | Zoom |
-| Click a proficiency bar | Open its tree and select a scroll |
-| H or ? | Show controls or return to the cottage |
+| Click or tap the ground, WASD or arrows | Walk |
+| Hold Shift while moving | Run |
+| Click or tap an object | Walk within reach and interact |
+| E, Space or the action prompt | Interact nearby |
+| I, Tab or the bag | Inspect items, check the next clue or craft |
+| M or the compass | View the island and choose a walking destination |
+| P or the bar | Open the tree and scroll after speaking to Orin with the book |
+| Mouse wheel or + / − | Zoom |
+| H or ? | Show controls and the next clue |
 | Escape | Close a panel or stop walking |
+
+Progress and unfinished drafts are saved in local browser storage when available. Keep the same browser and file path. Greyhaven uses its own save key and leaves the earlier island save untouched.
+
+## Architecture
+
+**Part A** runs the game and decides what a recorded proof unlocks. **Part B** receives a statement and proof and returns a decision with feedback. The diagram shows the main flow of data.
+
+```mermaid
+flowchart TD
+  subgraph A["Part A · Game"]
+    Place["Destination and catalogue"] --> Map["Terrain and objects"]
+    Map --> Play["Movement and interactions"]
+    Controls["Game loop and controls"] --> Play
+    Play --> State["Player and world state"]
+    Map --> Scene["World renderer"]
+    State --> Scene
+    State <--> Save["Browser save"]
+    State --> UI["Inventory, dialogue and tree"]
+    UI -->|Craft| Play
+    Nodes["Vertices and weights"] --> UI
+    Nodes --> Submit["Submission rules"]
+    UI -->|Scroll| Submit
+    Submit -->|Accepted page| State
+  end
+  subgraph B["Part B · Proof verifier"]
+    Check["verifyProof"]
+  end
+  Submit -->|Statement and proof| Check
+  Check -->|Decision and feedback| Submit
+```
+
+## Where to edit
+
+| Change | Start here |
+| --- | --- |
+| Island shape, paths, farm, tents and population | [Greyhaven](src/content/places/greyhaven.js) |
+| Object categories, flags, footprints and yields | [Catalogue](src/content/entities.js) |
+| Shoreline and walking rules | [Terrain](src/game/terrain.js) · [Navigation](src/game/navigation.js) |
+| Actions, conversations and story conditions | [Interaction rules](src/game/play.js) · [Story](src/game/story.js) |
+| Recipe, resource collection and sailing | [Inventory](src/game/inventory.js) |
+| Vertices, weights, prerequisites and recording | [Proficiency](src/content/proficiencies.js) · [Submissions](src/game/spells.js) |
+| What qualifies as a valid proof | [Verifier](src/verifier/check.js) |
+| Save format or starting inventory | [State](src/game/state.js) |
+| World graphics and animation | [Scene](src/art/scene.js) · [Sprites](src/art/sprites.js) · [Water](src/art/water.js) · [Light](src/art/light.js) |
+| Controls, panels, inventory and scroll | [Controls](src/ui/controls.js) · [Panels](src/ui/panels.js) · [Pack](src/ui/pack.js) · [Tree](src/ui/tree.js) |
+| Startup, markup and styling | [Game loop](src/main.js) · [HTML](index.html) · [CSS](style.css) |
 
 ## Run from source
 
-The game uses browser JavaScript modules, Canvas 2D and CSS. No packages or fonts need downloading. Serve the repository root with any static server. With Python 3, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local game](http://127.0.0.1:8000/).
+Use any static server at the repository root. With Python 3, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local game](http://127.0.0.1:8000/). Browsers may block the source modules if you open the raw index from disk.
 
-With a recent Node.js, run `node --test` for the game tests and `node tools/pack.mjs` to create `dist/Proof-by-Magic.html`. The packer embeds the modules and CSS in a single file. The source remains in this repository. Opening the source index directly from disk can block module loading.
+With a recent Node.js, run `node --test` and then `node tools/pack.mjs`. No package installation is needed. The build follows imports from the game loop, checks for unused modules and cycles, then writes a self-contained file to `dist/Proof-by-Magic.html`. Edit the source files and rebuild to update it.
