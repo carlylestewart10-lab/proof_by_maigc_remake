@@ -1,4 +1,5 @@
-import {boatmen,islandChatter,healerChatter,healerAfterChatter,healerFarewell} from '../content/bay-dialogue.js';
+import {boatmen,healerChatter,healerAfterChatter,healerFarewell} from '../content/bay-dialogue.js';
+import {islandChatter} from '../content/bay-chatter.js';
 import {greeting,proficiencyIntro,directions,bram,chatter,reactions} from '../content/dialogue.js';
 import {canHelp,helped,lead,objective,bayTask} from './journey.js';
 import {offer,taskResult} from './tasks.js';
@@ -23,7 +24,14 @@ export function conversation(s,id,title,voiceName,person) {
     const leadIn=s.bay.shore.length>=2 && s.bay.phase==='unseen';
     return {title,speaker:{id,variant:person?.variant||0},text:(seen?lines.again:lines.first)+(leadIn?'\n\n'+lines.lead:'')};
   }
-  if(id==='islander')return {title,speaker:{id,variant:person?.variant||0},text:islandChatter[(person?.variant||0)%islandChatter.length]};
+  if(id==='islander'){
+    const seen=new Set(s.bay.chatterSeen);
+    const choices=Object.keys(islandChatter).filter(key=>!seen.has(key));
+    if(!choices.length)return 'This villager has nothing new to say.';
+    const key=choices[Math.floor(Math.random()*choices.length)];
+    s.bay.chatterSeen.push(key);
+    return {title,speaker:{id,variant:person?.variant||0},text:islandChatter[key]};
+  }
   if(id==='healer'){
     const task=bayTask(s);
     if(task){

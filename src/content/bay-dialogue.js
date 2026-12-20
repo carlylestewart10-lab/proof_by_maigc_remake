@@ -17,17 +17,6 @@ export const boatmen={
   }
 };
 
-export const islandChatter=[
-  'I promised my sister I’d help fix her roof. If you happen to see her, I’ve been terribly busy.',
-  'My boy has learnt to climb these ladders faster than I can. I’m beginning to think I should have taught him something else first.',
-  'You’re from across the water, are you? My grandmother used to say there was a village over there. I never quite believed her.',
-  'My neighbour hangs his washing on the bridge. Last week I walked into a pair of his trousers.',
-  'If you hear someone singing later, that’s my uncle. He has never learnt the second verse of anything.',
-  'I’ve been looking for my basket all morning. If it’s where I left it, I’d rather not know.',
-  'I used to be afraid of heights. Then my mother put me to work repairing the bridges. It was a very long summer.',
-  'I tried making tea for Adaria once. She thanked the kettle and sent me home.'
-];
-
 export const aidLine='Oh dear! I don’t suppose you’ve got a snake venom protection spell on you? No? You’d best get to Adaria, our village healer. She’s in the clearing farther inland. She’ll know what to do.';
 
 export const bayTasks={

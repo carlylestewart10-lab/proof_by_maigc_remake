@@ -6,6 +6,7 @@ import {makeMap} from '../src/game/terrain.js';
 import {newGame,packSave,loadGame,loadDestination,clearDestination,saveKey} from '../src/game/state.js';
 import {conversation} from '../src/game/story.js';
 import {healerAfterChatter,healerFarewell} from '../src/content/bay-dialogue.js';
+import {islandChatter} from '../src/content/bay-chatter.js';
 import {objective,canHelp,helped} from '../src/game/journey.js';
 import {walkTo,advance,interact} from '../src/game/play.js';
 import {routines} from '../src/game/routines.js';
@@ -217,4 +218,50 @@ test('Adaria has five post-lesson quips, then a permanent farewell even after re
   assert.equal(talk(s,healer).text,healerFarewell);
   assert.equal(talk(s,healer).text,healerFarewell);
   assert.equal(s.visits.healer,healerAfterChatter.length);
+});
+
+
+test('ordinary villagers draw 100 distinct random lines without replacement, including across reloads',t=>{
+  let s=newGame(map);
+  const villagers=map.residents.filter(o=>o.id==='islander');
+  const lines=Object.values(islandChatter);
+  assert.equal(lines.length,100);
+  assert.equal(new Set(lines).size,100);
+  // Select the last available line, demonstrating selection is not based
+  // on a resident's appearance or on their previous conversation.
+  const random=t.mock.method(Math,'random',()=>.999);
+  const first=talk(s,villagers[0]);
+  assert.equal(first.text,lines.at(-1));
+  assert.deepEqual(first.speaker,{id:'islander',variant:villagers[0].variant});
+  const heard=new Set([first.text]);
+  for(let i=1;i<lines.length;i++){
+    if(i===50)s=loadGame(packSave(s),map);
+    const dialogue=talk(s,villagers[i%villagers.length]);
+    assert.equal(dialogue.text,lines.at(-1-i));
+    assert.ok(!heard.has(dialogue.text));
+    heard.add(dialogue.text);
+  }
+  assert.equal(random.mock.callCount(),100);
+  assert.equal(s.bay.chatterSeen.length,100);
+  assert.deepEqual(heard,new Set(lines));
+  s=loadGame(packSave(s),map);
+  assert.equal(talk(s,villagers[0]),'This villager has nothing new to say.');
+  assert.equal(s.bay.chatterSeen.length,100);
+  // Named quest characters still use their own conversations.
+  const boat=map.residents.find(o=>o.id==='boatman');
+  assert.equal(typeof talk(s,boat).text,'string');
+  const healer=map.objects.find(o=>o.id==='healer');
+  s.bay.phase='referred';s.bay.poisoned=true;
+  assert.equal(talk(s,healer).action,'Extract the poison');
+  assert.equal(s.bay.chatterSeen.length,100);
+});
+
+test('older saves and a fresh island reset start with all ordinary conversations available',()=>{
+  const s=newGame(map),old=JSON.parse(packSave(s));
+  delete old.bay.chatterSeen;
+  const loaded=loadGame(JSON.stringify(old),map);
+  assert.deepEqual(loaded.bay.chatterSeen,[]);
+  assert.ok(talk(loaded,map.residents.find(o=>o.id==='islander')).text);
+  assert.equal(loaded.bay.chatterSeen.length,1);
+  assert.deepEqual(newGame(map).bay.chatterSeen,[]);
 });
