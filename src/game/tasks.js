@@ -21,7 +21,7 @@ export function offer(s,id,title) {
     ? 'Just for fun. You’ve reached Greyhaven’s 25% limit.'
     : 'Complete the next proof to earn 5% in Propositional Logic.';
   return {
-    title,text:task.ask,
+    title,speaker:id,text:task.ask,
     note:s.task && !resume ? 'This switches tasks and keeps your draft. '+note : note,
     action:resume?'Resume proof':task.action,
     accept(){
@@ -35,5 +35,5 @@ export function offer(s,id,title) {
 export function taskResult(s,id,gain) {
   const label=gain?'+'+gain+'% Propositional Logic · '+proficiency(s)+'%':'Greyhaven · 25% limit reached';
   return {title:id==='woodcutter'?'A steady hand':types[id].name,
-    text:tasks[id].done,note:label};
+    speaker:id==='woodcutter'?null:id, pleased:true,text:tasks[id].done,note:label};
 }

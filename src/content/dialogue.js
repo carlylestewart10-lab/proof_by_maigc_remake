@@ -16,24 +16,24 @@ export const directions=`Now, if memory serves me right, there lives a rather ac
 You’ll need to build yourself a raft. Speak to Bram, the woodcutter. He should be able to lend you an axe.`;
 
 export const bram={
-  early:'If you’re looking for work, I haven’t got any. If you’re looking for Georg, he’s over by the fire.',
-  lend:`Right then. Here you are.
+  early:'Lookin’ for work? Ain’t got any. Lookin’ for Georg? He’s over by the fire.',
+  lend:`Right. Here y’are.
 
-There’s plenty of good timber in the forest to the northwest. Two trees ought to do it. You’ll want some fibre to bind the logs together as well. The reeds along the shore should do nicely.
+Good timber up northwest. Two trees oughta do ya. Get yerself some fibre off them reeds down by the shore. Bind the logs good an’ tight.
 
-And I expect that axe back in one piece.`
+An’ mind, I lent ya one axe. I want it back in one piece.`
 };
 
 export const tasks={
   woodcutter:{
     action:'Steady the blade',
-    ask:`My axe? And what exactly do you intend to do with my axe?
+    ask:`Me axe? What d’you want with me axe?
 
 …
 
-A raft, eh? I suppose you could borrow it. But you’ll have to learn the first spell in that book of yours before I let you anywhere near it. Keeps the blade from slipping, apparently.
+A raft, eh? Well, let’s see ya do the first spell in that book o’ urs. Keeps the blade from slippin’, so Georg says.
 
-I don’t much care for sorcery myself, but I’d rather not have to explain to your mother how you lost a foot.`,
+Don’t hold much with spells meself. Still, it’s me who’ll have to tell yer ma how ya lost a foot.`,
     done:'The blade holds steady. Speak to Bram to collect the axe.'
   },
   farmer:{
@@ -43,8 +43,8 @@ I don’t much care for sorcery myself, but I’d rather not have to explain to 
   },
   fisher:{
     action:'Check Edric’s tale',
-    ask:'Caught a fish so large last summer that I had to row back to shore twice to bring it all in.\n\nGeorg says that’s impossible. Would you mind proving a man can bring one fish ashore in two trips?',
-    done:'“Provided the fish was cut in half.” Yes, well, I’d leave that bit out when you tell Georg.'
+    ask:'Last summer I hauled up a cod so big, I had to row her home in two trips. Took me the better part of a tide, it did.\n\nNow Georg swears ye can’t land one fish twice. Ye’ve got his book, haven’t ye? Go on, prove him wrong.',
+    done:'“Provided the fish was cut in half.” Aye, well… no call to read that last bit out to Georg.'
   },
   herder:{
     action:'Secure the latch',
@@ -75,9 +75,9 @@ export const chatter={
     'I do hope you haven’t been paying too much attention to my notes in the margins. Some of them are quite wrong.'
   ],
   woodcutter:[
-    'Mind you don’t strike a rock with that thing. Took me all morning to sharpen it.',
-    'A good axe will last you a lifetime. I’ve had that one for forty years. Replaced the handle six times and the head twice.',
-    'You’re still here? I thought you had trees to chop.'
+    'Keep that edge outta the dirt, will ya? Took me all mornin’ to sharpen it.',
+    'Good axe’ll last ya a lifetime. Had that one forty years. Six new handles an’ two new heads.',
+    'Still here, are ya? Trees won’t fell themselves.'
   ],
   farmer:[
     'Don’t let those damned chickens near my barley.',
@@ -87,8 +87,8 @@ export const chatter={
     'I’d be a wealthy woman if I had a copper for every time I’ve had to mend that fence.'
   ],
   fisher:[
-    'Ever seen a sea serpent, lad? Course you haven’t. Most men who see one don’t live to tell the tale.\n\nI’ve seen twelve.',
-    'There’s something peculiar about the water east of here. Some nights, when the moon’s out, you can see lights moving about beneath the surface.\n\nGeorg says it’s the reflection of the stars. Well, I’ve yet to see a star chase a fish.'
+    'Ever clapped eyes on a sea serpent, lad? Nay, I reckoned as much. Few as see one live to tell of it.\n\nI’ve seen twelve.',
+    'East o’ here, on a moonlit night, ye’ll see lights swimmin’ down below the keel.\n\n“Stars,” says Georg. “Reflected in the water.” Well, lad, when’d ye last see a star give chase to a herring?'
   ],
   herder:[
     'That’s Buttercup, and the brown one’s called Duchess. Don’t stand behind Duchess.',
@@ -111,6 +111,6 @@ export const chatter={
 export const reactions={
   farmer:'I saw that.',
   herder:'Oh, you’ve made a friend now. She’ll be expecting that every time she sees you.',
-  fisher:'You’re going out to sea on THAT?\n\n…\n\nWell, I suppose I’ve sailed on worse.',
+  fisher:'Ye mean to put to sea on THAT?\n\n…\n\nAye, she’ll do. I’ve sailed worse.',
   weaver:'So you’re really leaving?\n\n…\n\nIf you ever come across a place where the trees have blue leaves, would you bring me one?\n\nI read about such a place once, when I was little. I’ve always wondered whether it was real.'
 };

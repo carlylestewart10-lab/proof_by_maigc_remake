@@ -22,6 +22,7 @@ Open the standalone **Proof-by-Magic.html** in a current browser. It includes th
 | Hold Shift while moving | Run |
 | Click or tap an object | Walk within reach and interact |
 | E, Space or the action prompt | Interact nearby |
+| Tap a line or portrait, choose Show all, or press E while a villager speaks | Reveal the rest of the line without advancing |
 | I, Tab or the bag | Inspect items, check the next clue or craft |
 | M or the compass | View the island and choose a walking destination |
 | P or the bar | Open the tree and scroll after receiving Georg’s primer |
@@ -76,6 +77,7 @@ flowchart TD
 | Shoreline and walking rules | [Terrain](src/game/terrain.js) · [Navigation](src/game/navigation.js) |
 | Actions, conversations and story conditions | [Interaction rules](src/game/play.js) · [Story](src/game/story.js) |
 | Villager voices, favours and completion | [Dialogue](src/content/dialogue.js) · [Task rules](src/game/tasks.js) |
+| Dialogue pacing, expressions and colours | [Speech](src/ui/speech.js) · [Portraits](src/art/portraits.js) · [Clothing](src/art/actors.js) |
 | Recipe, resource collection and sailing | [Inventory](src/game/inventory.js) |
 | Vertices, weights, prerequisites and recording | [Proficiency](src/content/proficiencies.js) · [Submissions](src/game/spells.js) |
 | What qualifies as a valid proof | [Verifier](src/verifier/check.js) |

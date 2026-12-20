@@ -1,3 +1,4 @@
+import {speech} from './speech.js';
 import {types} from '../content/entities.js';
 import {proficiency} from '../content/proficiencies.js';
 import {lead} from '../game/story.js';
@@ -10,9 +11,11 @@ const el=id=>document.getElementById(id);
 export function panels(s,map,scene,actions) {
   const panel=el('panel'), bar=el('proficiency'), prompt=el('hint');
   const toastBox=el('toast'), hover=el('hover');
+  const voice=speech();
   let mode=null,timer;
 
   function close() {
+    voice.stop();
     if(!s.started){
       s.name=el('player-name').value.trim();
       s.started=true;
@@ -23,6 +26,7 @@ export function panels(s,map,scene,actions) {
     el('world').focus();
   }
   function show(id,title) {
+    voice.stop();
     stop(s);
     mode=id;
     hover.hidden=toastBox.hidden=prompt.hidden=true;
@@ -32,16 +36,16 @@ export function panels(s,map,scene,actions) {
     panel.scrollTop=0;
     if(id!=='speech')el('close').focus();
   }
-  function dialog({title,text,note,action,next,accept}) {
+  function dialog(message) {
+    const {title,note,next,accept}=message;
     show('speech',title);
     el('name-field').hidden=s.started;
-    el('words').textContent=text;
     el('note').textContent=note || '';
     el('later').hidden=!accept || s.task==='woodcutter';
     const button=el('continue');
-    button.textContent=action?action+' >>':'>>';
-    button.setAttribute('aria-label',action || 'Continue');
+    voice.play(message);
     button.onclick=()=>{
+      if(voice.reveal())return;
       if(next)return dialog(next);
       if(accept && accept()){
         actions.save();

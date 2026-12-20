@@ -25,6 +25,12 @@ Residents have a second activity point as the fifth argument to `put`. [Routines
 3. Place the tree with `put('willow', x, y)` at a clear point on land. Its type and coordinates determine the ID used in saves. Moving an object can give it a new identity.
 4. Check the new object with keyboard and pointer controls. The tests cover catalogue consistency, placement and reachability.
 
+## Give a villager a voice
+
+Write each character’s phrasing in [dialogue](../src/content/dialogue.js), including their requests, reactions and replies. Keep directions and other gameplay messages easy to scan. Use the villager’s entity ID in the `speaker` field on every spoken page. Leave it out for narration.
+
+[Speech](../src/ui/speech.js) handles pacing, punctuation, skipping and reduced motion. [Portraits](../src/art/portraits.js) share coat colours with [walking sprites](../src/art/actors.js). The `pleased` flag changes the expression after a favour. Check the resting and speaking frames when adding a character.
+
 ## Change the proof journey
 
 [The tree definition](../src/content/proficiencies.js) gives each vertex a stable internal ID, a position in percentages, a positive weight and a list of prerequisite IDs. A join requires every incoming page. The same list drives the connecting lines and the submission rules. Keep the graph acyclic and preserve IDs for existing pages.

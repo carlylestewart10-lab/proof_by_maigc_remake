@@ -32,22 +32,23 @@ function smallTalk(s,id) {
 }
 
 export function conversation(s,id,title) {
+  const voice={title,speaker:id};
   if(id==='elder' && !s.inventory.book){
     s.inventory.book=1;
-    return {title,text:greeting(s.name),next:{title,text:directions,note:lead(s)}};
+    return {...voice,text:greeting(s.name),next:{...voice,text:directions,note:lead(s)}};
   }
   if(id==='woodcutter'){
-    if(!s.inventory.book)return {title,text:bram.early};
+    if(!s.inventory.book)return {...voice,text:bram.early};
     if(!s.proofs.p1){
       s.task=id;
       return {...offer(s,id,title),action:'Steady the blade',note:'Complete the first proof, then come back to Bram.'};
     }
     if(!s.inventory.axe){
       s.inventory.axe=1;
-      return {title,text:bram.lend,note:'Help villagers marked with a gold diamond to learn more spells.'};
+      return {...voice,text:bram.lend,note:'Help villagers marked with a gold diamond to learn more spells.'};
     }
   }
-  const line={title,text:smallTalk(s,id)};
+  const line={...voice,text:smallTalk(s,id)};
   if(canHelp(s,id)){
     line.action=s.task===id?'Resume task':'Offer help';
     line.next=offer(s,id,title);

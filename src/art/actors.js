@@ -14,19 +14,21 @@ export function hen(frame) {
   });
 }
 
+export const coats={
+  player:['#263543','#345367','#547783'],
+  elder:['#403139','#66424a','#935542'],
+  woodcutter:['#5c2527','#9e3629','#e86538'],
+  cook:['#504536','#a58f6c','#e3cd99'],
+  herder:['#414632','#677338','#a5a451'],
+  weaver:['#42364e','#6c577c','#a589ab'],
+  farmer:['#464037','#6e5640','#ab7642'],
+  fisher:['#243335','#315048','#51736a']
+};
+
 export function person(id,face,step,book,axeLent) {
   const up=face==='up', side=face==='right'||face==='left';
   const elder=id==='elder', hero=id==='player';
-  const coat={
-    player:['#263543','#345367','#547783'],
-    elder:['#403139','#66424a','#935542'],
-    woodcutter:['#5c2527','#9e3629','#e86538'],
-    cook:['#504536','#a58f6c','#e3cd99'],
-    herder:['#414632','#677338','#a5a451'],
-    weaver:['#42364e','#6c577c','#a589ab'],
-    farmer:['#464037','#6e5640','#ab7642'],
-    fisher:['#243335','#315048','#51736a']
-  }[id];
+  const coat=coats[id];
   return sprite(32,35,p=>{
     const {box,oval,poly,line,dot}=p;
     const dy=step%2?-1:0;
