@@ -103,6 +103,8 @@ export function panels(s,map,scene,actions) {
   prompt.onclick=actions.use;
   const settings=()=>show('settings','Settings');
   el('settings-button').onclick=el('back-settings').onclick=el('cancel-reset').onclick=settings;
+  el('visit').textContent=s.exploring?'Return to Greyhaven':'Explore Crescent Bay';
+  el('visit').onclick=()=>actions.visit(s.exploring?'greyhaven':'crescent');
   el('help').onclick=help;
   el('clear-progress').onclick=()=>{
     el('reset-error').hidden=true;

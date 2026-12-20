@@ -3,7 +3,7 @@
 export function routines(map,s,dt) {
   for(const o of map.residents){
     const r=o.routine;
-    if(s.target===o || Math.hypot(s.player.x-o.x,s.player.y-o.y)<1.45){
+    if(s.target===o || ((s.deck??null)===(o.deck??null) && Math.hypot(s.player.x-o.x,s.player.y-o.y)<1.45)){
       o.moving=false;
       continue;
     }

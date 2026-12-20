@@ -39,7 +39,7 @@ export function controls(canvas,map,scene,s,ui,{handle,save,use}) {
     if(ui.mode)return;
     const {object,blocked}=scene.hit(e.clientX,e.clientY);
     clearHover();
-    if(!blocked)handle(walkTo(map,s,scene.screenPoint(e.clientX,e.clientY),object));
+    if(!blocked || s.deck)handle(walkTo(map,s,scene.screenPoint(e.clientX,e.clientY),object));
   };
   canvas.oncontextmenu=e=>{
     e.preventDefault();

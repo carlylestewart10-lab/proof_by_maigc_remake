@@ -14,6 +14,7 @@ export function canSail(s) {
 // Derive the next stops from the actual bag and proof book. The strip,
 // diamonds and task offers all use this same route, including after a reload.
 export function objective(s) {
+  if(s.exploring)return {text:s.deck?'Walk the landing · E to descend':'Explore the bay · Climb a treehouse ladder'};
   const bag=s.inventory;
   if(!bag.book)return {text:intro.note,targets:['elder']};
   if(!s.proofs.p1)return {text:'Ask Bram for his axe west of the fire.',targets:['woodcutter']};
@@ -39,7 +40,7 @@ export function objective(s) {
   }
   if(!bag.seaChart)return {text:'Ask Georg for a sea map.',targets:['elder']};
   if(!s.sailing)return {text:'Learn to sail from Edric on the east shore.',targets:['fisher']};
-  return {text:s.departed?'Chapter complete · Beyond Greyhaven':'Sail out to sea to find a master.'};
+  return {text:s.departed?'Visit Crescent Bay in Settings':'Sail out to sea to find a master.'};
 }
 
 export function lead(s) {

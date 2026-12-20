@@ -8,14 +8,16 @@ export function newGame(map) {
   return {
     player:{...map.spawn, face:'down', moving:false},
     inventory:{}, removed:new Set(), fed:new Set(),
-    started:false, name:'', task:null, visits:{}, reacted:[], sailing:false, departed:false, drafts:{}, proofs:{}, route:[], target:null
+    exploring:!!map.exploring,started:!!map.exploring, name:'', task:null, visits:{}, reacted:[], sailing:false, departed:false, drafts:{}, proofs:{}, route:[], target:null
   };
 }
 
 export function packSave(state) {
   const {player,inventory,removed,fed,started,name,task,visits,reacted,sailing,departed,drafts,proofs} = state;
-  const {x,y,face} = player;
-  return JSON.stringify({version:3, player:{x,y,face}, inventory,
+  // A mid-climb save resumes safely at the destination.
+  const {x,y,face} = state.climb ? state.climb.steps.at(-1) : player;
+  const landing=state.climb ? (state.deck?null:state.climb.home) : state.deck;
+  return JSON.stringify({version:3, player:{x,y,face:face||'down'},deck:landing?.uid, inventory,
     removed:[...removed], fed:[...fed], started,name,task,visits,reacted,sailing,departed, drafts, proofs});
 }
 
@@ -36,8 +38,9 @@ export function loadGame(text,map) {
     if(proofs.p1)proofs.p1.villager='woodcutter';
     if(task && canHelp(state,task))state.task=task;
   }
+  if(saved.deck)state.deck=map.objects.find(o=>o.id==='treehouse' && o.uid===saved.deck);
   if (Number.isFinite(player.x) && Number.isFinite(player.y) && canStand(map,state,player.x,player.y)) {
     Object.assign(state.player,player);
-  }
+  }else state.deck=null;
   return state;
 }

@@ -14,7 +14,9 @@ Keep actions in the game layer so walking, clicking and tapping apply the same r
 
 [Terrain](../src/game/terrain.js) builds one shared model. Depth is positive on land and negative at sea. The painter and navigation read the same coastline. Movement and automatic routes share collision tests. The camera and the inventory map use the same artwork.
 
-For a later crossing, give the destination its own file in [places](../src/content/places) and use the same map builder. Keep the book, inventory and proofs with the traveller. Local changes such as harvested plants belong to each island. Only Greyhaven is loaded today. Introduce cross-island persistence and departure rules with the second playable landing.
+[Crescent Bay](../src/content/places/crescent.js) supplies a second coast, paths, population and a cliff boundary. Only the selected destination loads. The main loop changes the URL fragment and reloads on departure. Each map keeps a separate save. Crescent Bay can import the departing player's name, inventory, proofs and drafts from Greyhaven. The two saves then progress independently.
+
+[Platforms](../src/game/platforms.js) controls climbing and deck bounds. A resident assigned a deck renders above the treehouse. The player switches collision planes at the end of a climb. Deck coordinates correspond to the planks in [canopy art](../src/art/canopy.js). Adjust the bounds if the deck dimensions change.
 
 Residents have a second activity point as the fifth argument to `put`. [Routines](../src/game/routines.js) moves them along that segment and pauses selected residents. The ID always uses the original position. Check the whole segment for obstacles.
 

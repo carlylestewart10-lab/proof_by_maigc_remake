@@ -1,5 +1,6 @@
 import {intro} from './content/dialogue.js';
 import {routines} from './game/routines.js';
+import {crescent} from './content/places/crescent.js';
 import {greyhaven} from './content/places/greyhaven.js';
 import {renderer} from './art/scene.js';
 import {makeMap} from './game/terrain.js';
@@ -11,10 +12,25 @@ import {controls} from './ui/controls.js';
 import {sound,toggleSound} from './ui/sound.js';
 
 const canvas=document.getElementById('world');
-const map=makeMap(greyhaven),scene=renderer(canvas,map);
+const places={greyhaven,crescent};
+const requested=window.location?.hash?.slice(1);
+const selected=Object.hasOwn(places,requested)?places[requested]:places[document.body?.dataset.start]||greyhaven;
+const map=makeMap(selected),scene=renderer(canvas,map);
+function visit(id){
+  save();
+  window.location.hash=id;
+  window.location.reload();
+}
 const key=saveKey(map);
 let s,storage=true;
-try {s=loadGame(localStorage.getItem(key),map);}
+try {
+  const saved=localStorage.getItem(key);
+  s=loadGame(saved,map);
+  if(map.exploring && !s.inventory.book){
+    const origin=JSON.parse(localStorage.getItem(saveKey(greyhaven)) || 'null');
+    if(origin?.departed)Object.assign(s,{name:origin.name,inventory:origin.inventory,proofs:origin.proofs,drafts:origin.drafts});
+  }
+}
 catch {s=newGame(map);storage=false;}
 
 function save() {
@@ -39,6 +55,7 @@ window.addEventListener('storage',event=>{
 
 function handle(message) {
   if(!message)return;
+  if(message.destination)return visit(message.destination);
   if(typeof message==='string')ui.toast(message);
   else ui.dialog(message);
   ui.sync();
@@ -47,11 +64,12 @@ function handle(message) {
 }
 function use() {
   stop(s);
-  handle(interact(s,closest(map,s)) || 'Move closer to an object.');
+  const o=closest(map,s);
+  handle(o?interact(s,o):'Move closer to an object.');
 }
 
 const ui=panels(s,map,scene,{
-  save,restart,sound,toggleSound,use,travel:point=>handle(walkTo(map,s,point))
+  visit,save,restart,sound,toggleSound,use,travel:point=>handle(walkTo(map,s,point))
 });
 const input=controls(canvas,map,scene,s,ui,{handle,save,use});
 scene.draw(s,0);

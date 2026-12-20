@@ -7,6 +7,7 @@ const flags = {
 
 export const groups = {
   characters: {
+    islander:{name:'Islander',scenery:true},
     player: {name: 'Traveller'},
     elder: {name: 'Elder Georg', talkative: true},
     woodcutter: {name:'Bram', talkative:true},
@@ -21,6 +22,8 @@ export const groups = {
     cow: {name: 'Cow'}
   },
   nature: {
+    banyan:{name:'Banyan',solid:true,scenery:true,size:[1.3,.8]},
+    fern:{name:'Fern',scenery:true},
     oak: {name: 'Oak', solid: true, choppable: true},
     pine: {name: 'Pine', solid: true, choppable: true},
     birch: {name: 'Birch', solid: true, choppable: true},
@@ -30,6 +33,8 @@ export const groups = {
     barley: {name: 'Barley', gatherable: true, yields: 'grain'}
   },
   structures: {
+    treehouse:{name:'Treehouse ladder',solid:true,size:[2,1]},
+    mooring:{name:'Moored raft',scenery:true},
     tent: {name: 'Hide tent', solid: true, scenery: true, size: [4.5, 2.15]},
     lodge: {name: 'Pole tent', solid: true, scenery: true, size: [3.65, 1.93]},
     well: {name: 'Village well', solid: true, scenery: true, size: [2.1, 1.1]},

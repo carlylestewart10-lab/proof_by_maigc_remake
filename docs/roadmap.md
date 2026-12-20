@@ -8,6 +8,8 @@ Greyhaven has a fire circle, eight tents, seven villagers, animals, a barley plo
 
 Each of the seven proofs grants 5% in Propositional Logic. Thirteen vertices remain sealed for later chapters. The temporary checker accepts any entry. Finding a master and crossing the Falla-sea are future chapters.
 
+Crescent Bay is an exploration area with a coastal pasture, a cliff rim and nine treehouses. Villagers walk on paths and raised landings. Greyhaven and Crescent Bay load separately.
+
 ## Questions for playtesting
 
 - Can a new player find Georg and Bram and understand the empty bar after Georg hands over the primer?
@@ -17,6 +19,6 @@ Each of the seven proofs grants 5% in Propositional Logic. Thirteen vertices rem
 
 ## Later possibilities
 
-Add a second destination when there is a reason to cross the water. Choose the first actual mathematical statements, proof language and axioms. Keep mathematical proficiencies tied to tools and abilities across destinations. Replace the temporary verifier through the existing submission interface.
+Choose the first actual mathematical statements, proof language and axioms. Keep mathematical proficiencies tied to tools and abilities across destinations. Replace the temporary verifier through the existing submission interface.
 
 [Architecture](../README.md#architecture) · [Editing guide](guide.md)

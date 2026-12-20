@@ -46,7 +46,6 @@ export function conversation(s,id,title) {
 }
 
 export const launchLesson=s=>({title:'Before you sail',text:lead(s)});
-export const departure={title:'Beyond Greyhaven',text:'The voices by the fire fade. Somewhere beyond this mist is a master who can teach you to cross the Falla-sea.',note:'End of this chapter. You can keep exploring Greyhaven.'};
 export const observations={
   fire:'The pine logs settle into the coals.',
   fence:'Strips of bark hold the woven willow in place.',

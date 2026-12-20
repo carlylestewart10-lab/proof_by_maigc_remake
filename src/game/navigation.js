@@ -1,3 +1,4 @@
+import {onDeck} from './platforms.js';
 import {types} from '../content/entities.js';
 import {canSail} from './journey.js';
 
@@ -13,8 +14,10 @@ function distance(p,o) {
 }
 
 export function canStand(map,s,x,y) {
+  if(s.deck)return onDeck(s.deck,x,y);
+  if(map.cliff?.(x,y)<=0)return false;
   if (x<1 || x>map.width-1 || y<1 || y>map.height-1) return false;
-  if (map.water(x,y) && !canSail(s)) return false;
+  if (map.water(x,y) && (s.exploring || !canSail(s))) return false;
   for(const o of map.near(x,y,4)){
     if(!types[o.id].solid||s.removed.has(o.uid))continue;
     const f=footprint(o);
@@ -25,6 +28,8 @@ export function canStand(map,s,x,y) {
 
 export const withinReach=(p,o)=>distance(p,o)<=1.52;
 export function closest(map,s) {
+  if(s.climb)return;
+  if(s.deck)return s.deck;
   let best,dist=1.52;
   for(const o of map.near(s.player.x,s.player.y,6)){
     if (s.removed.has(o.uid) || types[o.id].scenery || ['fence','rock'].includes(o.id)) continue;
@@ -60,6 +65,11 @@ export function routeTo(map,s,goal,interact=false) {
       if(Math.abs(delta)>1&&Math.abs(delta)!==cols) {
         const dy=Math.sign(delta)*cols;
         if(!clear(id+dy)||!clear(next-dy))continue;
+      }
+      // A curved coast can cross between two otherwise walkable grid points.
+      if(map.cliff && !s.deck){
+        const mx=(x+next%cols/2)/2,my=(y+Math.floor(next/cols)/2)/2;
+        if(map.depth(mx,my)<.15 || map.cliff(mx,my)<.15)continue;
       }
       parent[next]=id;
       queue[write++]=next;

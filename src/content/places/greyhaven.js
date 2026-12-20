@@ -2,7 +2,7 @@ import {rng} from '../../random.js';
 
 const garden={x:19,y:29,width:6,height:3.6};
 export const greyhaven={
-  id:'greyhaven',name:'Greyhaven',width:66,height:50,spawn:{x:30,y:24.6},garden,
+  id:'greyhaven',destination:'crescent',name:'Greyhaven',width:66,height:50,spawn:{x:30,y:24.6},garden,
   clearing:{x:30,y:22,radius:5.6},
   coast:[
     [6,22],[9,17],[11,11],[16,8],[21,8.2],[24,6],[30,7],[33,5.7],

@@ -1,3 +1,4 @@
+import {treehouse,banyan,fern} from './canopy.js';
 import {helped} from '../game/journey.js';
 import {person, cow, hen} from './actors.js';
 import {tree, bush, stone, reeds, barley} from './nature.js';
@@ -6,6 +7,8 @@ import {well, fence, hearth} from './buildings.js';
 import {sprite,surface} from './pixels.js';
 
 export const sprites = {
+  treehouse,banyan,fern,mooring:()=>raft(),
+  islander:(o,n)=>person(['herder','weaver','cook','farmer','fisher','woodcutter'][o.variant],o.face,n,false,true),
   player:(o,n,s)=>person('player',o.face,n,s.inventory.book),
   ...Object.fromEntries(['woodcutter','herder','cook','weaver','farmer','elder','fisher'].map(id=>
     [id,(o,n,s)=>person(id,o.face,n,false,s.inventory.axe)])),

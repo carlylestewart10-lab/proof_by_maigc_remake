@@ -31,7 +31,7 @@ export function pack(s,map,scene,{show,close,save,travel,tree,dialog,sync}) {
       items.append(button);
     }
     info.textContent=items.children.length?'Select an item to inspect it.':'Your bag is empty.';
-    el('recipe').hidden=!s.inventory.book || !!s.inventory.raft;
+    el('recipe').hidden=s.exploring || !s.inventory.book || !!s.inventory.raft;
     el('cost').textContent=Object.entries(raftCost).map(([id,n])=>
       (s.inventory[id] || 0)+'/'+n+' '+types[id].name.toLowerCase()).join(' · ');
     el('craft').disabled=!canCraftRaft(s);

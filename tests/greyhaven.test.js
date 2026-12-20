@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {crescent} from '../src/content/places/crescent.js';
 import {greyhaven} from '../src/content/places/greyhaven.js';
 import {types} from '../src/content/entities.js';
 import {nodes,proficiency,available} from '../src/content/proficiencies.js';
@@ -36,7 +37,7 @@ function start() {
 
 test('every entity has consistent flags and every world object has art',()=>{
   const flags=Object.keys(types.player).filter(k=>typeof types.player[k]==='boolean');
-  const active=new Set(['player',...map.objects.map(o=>o.id)]);
+  const active=new Set(['player',...[...map.objects,...makeMap(crescent).objects].map(o=>o.id)]);
   for(const t of Object.values(types)){
     for(const key of flags)assert.equal(typeof t[key],'boolean',t.id+' '+key);
     if(t.gatherable)assert.ok(types[t.yields].portable);
@@ -292,10 +293,12 @@ test('both ingredient orders require all seven villagers and award 35% before de
       s.inventory[id]=1;
     }
     walkTo(map,s,ocean);
-    for(let i=0;i<500 && s.route.length;i++)advance(map,s,0,0,.05);
+    let travel;
+    for(let i=0;i<500 && s.route.length;i++)travel=advance(map,s,0,0,.05);
+    assert.equal(travel.destination,'crescent');
     assert.ok(s.departed && map.water(s.player.x,s.player.y));
     s=loadGame(packSave(s),map);
-    assert.match(lead(s),/Chapter complete/);
+    assert.match(lead(s),/Crescent Bay/);
     walk(s,map.spawn);
   }
 });

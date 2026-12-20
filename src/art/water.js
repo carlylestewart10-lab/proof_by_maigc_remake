@@ -21,7 +21,7 @@ export function waterLight(map,tile) {
   const fog=new Uint8Array(width*height);
   for (let i=0;i<mask.length;i++) {
     const d=map.depth(i%width/tile,Math.floor(i/width)/tile);
-    if (d>=0) continue;
+    if (d>=0 || map.cliff?.(i%width/tile,Math.floor(i/width)/tile)<=0) continue;
     mask[i]=d>-.34 ? 2 : 1;
     // A bank of mist marks the edge of the navigable shallows.
     fog[i]=Math.min(90,Math.max(0,(-d-2.3)*25));

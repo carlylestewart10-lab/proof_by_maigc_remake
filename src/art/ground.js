@@ -14,6 +14,8 @@ function colour(map,x,y,r) {
   const wide=base(x/101,y/87),grain=texture(x/7,y/6);
   const fleck=grain*.44 + texture(x/19,y/16)*.7 + (r()-.5)*.25;
   const d=map.depth(u,v) + grain*.062;
+  const rim=map.cliff?.(u,v);
+  if(rim<=0)return escarpment(x,y,rim,grain);
   if(d<0) {
     const light=texture(x/43,y/25)*.42+wide*.6;
     return band(sea,7.4 - 3*Math.log(1-d*1.7)+light);
@@ -37,7 +39,7 @@ function undergrowth(g,map,w,h,r) {
   for(let i=0;i<w*h/28;i++) {
     const x=Math.floor(r()*w),y=Math.floor(r()*h);
     const d=map.depth(x/tile,y/tile),a=map.path(x/tile,y/tile);
-    if(d<-.26) continue;
+    if(map.cliff?.(x/tile,y/tile)<=0 || d<-.26) continue;
     if(d<1.2 || a<.74) {
       if(r()<(d<1.2 ? .35 : .09)) {
         const n=d<1.1?2+Math.floor(5*r()):1+Math.floor(3*r());
@@ -94,4 +96,15 @@ export function paintGround(map) {
   undergrowth(g,map,w,h,r);
   if(map.garden) furrows(g,map.garden,r);
   return g.canvas;
+}
+
+// Stratified rock, broken ledges, moss and dark fissures at the inland rim.
+function escarpment(x,y,d,grain){
+  const seam=texture(x/22,y/48),crack=texture(x/6,y/32);
+  const ledge=(-d*16+seam*9+grain*2)%35;
+  const tone=ledge<4?6:ledge<8?4:ledge>31?0:3;
+  if(d< -6 && seam>.18 || ledge<5 && grain>.21)
+    return band(['#203937','#315044','#566743','#7e854b'],1.7+grain*2);
+  return band(['#202630','#32343b','#45454a','#59544f','#726857','#918065','#ad996e'],
+    tone+seam*1.7+grain*.8+(crack<-.58?-2:0));
 }

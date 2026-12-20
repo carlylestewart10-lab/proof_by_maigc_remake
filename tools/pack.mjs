@@ -24,11 +24,13 @@ const orphans=files.filter(f=>f.endsWith('.js') && !imports['src/'+f.replaceAll(
 if(orphans.length)throw Error('Unused source modules: '+orphans.join(', '));
 
 const css=await readFile('style.css','utf8');
+const preview=process.argv.includes('--crescent');
 const page=(await readFile('index.html','utf8'))
+  .replace('<body>',preview?'<body data-start="crescent">':'<body>')
   .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
   .replace('<script type="module" src="src/main.js"></script>',()=>
     '<script type="importmap">'+JSON.stringify({imports})+'</script>\n  <script type="module">import "src/main.js"</script>');
 if(!page.includes('type="importmap"') || !page.includes('<style>'))throw Error('Missing HTML entry point');
 await mkdir('dist',{recursive:true});
-await writeFile('dist/Proof-by-Magic.html',page);
+await writeFile(preview?'dist/Proof-by-Magic-Crescent.html':'dist/Proof-by-Magic.html',page);
 console.log('Built '+Object.keys(imports).length+' modules, '+Buffer.byteLength(page)+' bytes');
