@@ -44,7 +44,7 @@ export function controls(canvas,map,scene,s,ui,{handle,save,use}) {
   canvas.oncontextmenu=e=>{
     e.preventDefault();
     const o=scene.hit(e.clientX,e.clientY).object;
-    if(o)ui.toast(types[o.id].name+' · '+verb(o,s)+' with a click or E nearby.');
+    if(o)ui.toast((o.name||types[o.id].name)+' · '+verb(o,s)+' with a click or E nearby.');
   };
 
   window.addEventListener('keydown',e=>{

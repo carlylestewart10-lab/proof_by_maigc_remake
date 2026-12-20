@@ -41,7 +41,7 @@ Progress and unfinished drafts are saved in local browser storage when available
 
 Sail away from Greyhaven to load the new island. For testing, use **Settings → Explore Crescent Bay** or build the direct preview with `node tools/pack.mjs --crescent`. Both builds include both maps. Settings lets you switch back. Each island remembers its own position.
 
-Follow the path inland from the pasture. Click a ladder or press **E** nearby, walk around the deck using the normal controls, then press **E** or click the ladder to descend. This map has no story tasks yet.
+Start at the boat landing and speak to the three boatsmen. Follow the trails (or explore off them) through the deep jungle. Walk into a ladder to ascend automatically, cross the rope bridges using normal movement, and approach another ladder to descend. The camera reveals the forest floor beneath the high canopy. The rootbound passage in the northern cliff is locked until a later chapter. The island has no proof tasks yet.
 
 ## Architecture
 
@@ -55,7 +55,7 @@ flowchart TD
     Map --> Routines["Resident routines"]
     Routines --> Scene
     Map --> Play["Movement and interactions"]
-    Play --> Deck["Ladders and deck bounds"]
+    Play --> Deck["Ladders and connected deck networks"]
     Deck --> State
     Controls["Game loop and controls"] --> Play
     Play --> State["Player and world state"]
@@ -88,7 +88,7 @@ flowchart TD
 | --- | --- |
 | Island shape, paths, farm, tents and population | [Greyhaven](src/content/places/greyhaven.js) |
 | Object categories, flags, footprints and yields | [Catalogue](src/content/entities.js) |
-| Crescent Bay, tropical trees and walkable decks | [Map](src/content/places/crescent.js) · [Art](src/art/canopy.js) · [Ladders](src/game/platforms.js) |
+| Crescent Bay, tropical trees and walkable decks | [Map](src/content/places/crescent.js) · [Art](src/art/canopy.js) · [Bridges and gate art](src/art/jungle.js) · [Platforms](src/game/platforms.js) |
 | Crescent Bay residents and tree monkeys | [Islanders](src/art/islanders.js) · [Canopy](src/art/canopy.js) |
 | Villager and animal movement | [Routines](src/game/routines.js) |
 | Shoreline and walking rules | [Terrain](src/game/terrain.js) · [Navigation](src/game/navigation.js) |

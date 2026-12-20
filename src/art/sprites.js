@@ -1,3 +1,4 @@
+import {bridge,canoe,gate,boatgear} from './jungle.js';
 import {islander} from './islanders.js';
 import {treehouse,banyan,fern} from './canopy.js';
 import {helped} from '../game/journey.js';
@@ -8,8 +9,8 @@ import {well, fence, hearth} from './buildings.js';
 import {sprite,surface} from './pixels.js';
 
 export const sprites = {
-  treehouse,banyan,fern,mooring:()=>raft(),
-  islander,
+  treehouse,banyan,fern,bridge,canoe,gate,boatgear,mooring:()=>raft(),
+  islander,boatman:islander,
   player:(o,n,s)=>person('player',o.face,n,s.inventory.book),
   ...Object.fromEntries(['woodcutter','herder','cook','weaver','farmer','elder','fisher'].map(id=>
     [id,(o,n,s)=>person(id,o.face,n,false,s.inventory.axe)])),
@@ -31,7 +32,7 @@ export const sprites = {
 
 function frame(o,t) {
   if(o.monkey)return Math.floor(t*2.6+o.x)%8;
-  if(o.id==='islander')return o.moving?Math.floor(t*7+o.variant*.73)%4:0;
+  if(o.id==='islander'||o.id==='boatman')return o.moving?Math.floor(t*7+o.variant*.73)%4:0;
   if(o.routine && o.moving)return Math.floor(t*7)%4;
   if(o.routine && !['hen','cow','elder'].includes(o.id))return Math.floor(t*1.6+o.x)%2;
   switch (o.id) {
@@ -45,11 +46,12 @@ function frame(o,t) {
 
 export function spriteLibrary() {
   const cache=new Map();
-  return (o,s,t) => {
+  return (o,s,t,under=false) => {
+    under=under && ['banyan','treehouse'].includes(o.id);
     const n=o.repair?Number(helped(s,o.repair)):frame(o,t);
-    const key=[o.id,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book].join('/');
+    const key=[o.id,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book,under].join('/');
     if (!cache.has(key)) {
-      let image=sprites[o.id](o,n,s);
+      let image=sprites[o.id](o,n,s,under);
       // Mirror once so hit tests, the map and shadows share the same pixels.
       if ((o.face==='left') || (o.id==='cow' && !o.moving && o.variant===1)) {
         const g=surface(image.width,image.height);

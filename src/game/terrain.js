@@ -58,6 +58,21 @@ export function makeMap(place) {
     return o;
   }
   place.populate({put,objects,depth,path});
-  const near = (x,y,r) => objects.filter(o => Math.abs(x-o.x)<=r && Math.abs(y-o.y)<=r);
-  return {...place, objects, residents:objects.filter(o=>o.routine), near, depth, path, water:(x,y)=>depth(x,y)<0};
+  // Static scenery is indexed once; moving residents are queried live.
+  const cells=new Map(), cell=8;
+  const residents=objects.filter(o=>o.routine);
+  for(const o of objects){
+    if(o.routine)continue;
+    const key=Math.floor(o.x/cell)+','+Math.floor(o.y/cell);
+    if(!cells.has(key))cells.set(key,[]);
+    cells.get(key).push(o);
+  }
+  function near(x,y,r){
+    const candidates=[...residents];
+    for(let j=Math.floor((y-r)/cell);j<=Math.floor((y+r)/cell);j++)
+      for(let i=Math.floor((x-r)/cell);i<=Math.floor((x+r)/cell);i++)
+        candidates.push(...(cells.get(i+','+j)||[]));
+    return candidates.filter(o=>Math.abs(x-o.x)<=r && Math.abs(y-o.y)<=r);
+  }
+  return {...place, objects, residents, near, depth, path, water:(x,y)=>depth(x,y)<0};
 }

@@ -1,56 +1,94 @@
 import {rng,noise} from '../../random.js';
 
-const crag=noise(462);
+const crag=noise(462),growth=noise(885);
+const gateX=117;
 function cliff(x,y){
-  const edge=62-Math.abs(x-62);
-  return Math.min(edge-5,y-9-.014*(x-62)**2)+2*crag(x/5,y/6)+.65*crag(x*1.4,y);
+  const rim=12+.0035*(x-96)**2+5*Math.sin(x/18)+3*Math.cos(x/9);
+  return Math.min(x-5,187-x,y-rim)+3*crag(x/7,y/8)+.65*crag(x*1.4,y);
 }
-const homes=[[60,24],[43,24],[77,27],[31,35],[90,30],[20,43],[104,44],[14,58],[113,58]];
-const lane=[[12,70],[16,61],[22,46],[32,36],[44,29],[60,26],[76,28],[91,36],[103,48],[110,61],[113,70]];
-
+const clusters=[
+  [[38,76],[52,81]],
+  [[29,43],[43,37],[58,45]],
+  [[83,60],[98,54],[114,62]],
+  [[104,32],[119,34]],
+  [[147,47],[161,54]],
+  [[145,89],[159,83]]
+];
+const clearings=[[44,79,14,9],[43,45,22,11],[98,63,24,10],[112,37,17,10],[153,52,17,10],[152,91,17,10],[94,92,16,9]];
+const paths=[
+  [[94,96],[93,86],[87,78],[91,70],[98,63],[95,49],[103,40],[112,37],[117,22]],
+  [[91,70],[77,76],[64,82],[44,79],[34,70],[35,57],[43,45],[61,47],[76,43],[95,49]],
+  [[98,63],[117,72],[132,79],[152,91],[165,77],[162,64],[153,52],[139,40],[128,40],[112,37]],
+  [[93,86],[105,91],[117,95],[135,96],[152,91]],
+  [[44,79],[30,89],[23,101]],[[43,45],[29,46],[23,56]],
+  ...clusters.map(group=>group.map(([x,y])=>[x,y+1]))
+];
+function clearing(x,y){
+  return clearings.some(([a,b,w,h])=>Math.hypot((x-a)/w,(y-b)/h)<1+growth(x/5,y/5)*.15);
+}
 export const crescent={
-  id:'crescent',exploring:true,name:'Crescent Bay',width:124,height:84,spawn:{x:62,y:41},cliff,
-  coast:[[-4,-4],[128,-4],[128,80],[116,77],[111,73],[104,65],[100,61],[97,54],
-    [90,51],[84,46],[78,47],[72,44],[64,45],[59,44],[52,46],[44,45],[36,49],
-    [32,54],[27,55],[23,63],[16,69],[10,77],[-4,80]],
-  paths:[lane,[[62,44],[62,38],[59,33],[60,26]],[[45,29],[47,36],[57,39],[62,38],[72,36],[76,28]],
-    [[22,46],[28,46],[39,38],[47,36]],[[72,36],[86,40],[96,45],[103,48]]],
+  id:'crescent',exploring:true,name:'Crescent Bay',width:192,height:132,spawn:{x:94,y:95},cliff,
+  forest:(x,y)=>y<82+6*growth(x/14,y/16),
+  coast:[[-4,-4],[196,-4],[196,133],[180,130],[173,119],[165,121],[160,113],[148,108],
+    [133,103],[125,105],[116,103],[105,99],[96,100],[87,98],[75,105],[64,103],
+    [57,112],[47,109],[41,110],[30,115],[22,116],[16,125],[8,126],[-4,132]],
+  paths,
   populate({put,objects,depth,path}){
     const r=rng(484);
-    let resident=0;
-    for(const [i,[x,y]] of homes.entries()){
-      const home=put('treehouse',x,y,i);
-      put('islander',x-3,y-5.8,resident++,[x+3,y-4.8]).deck=home;
+    let resident=0,bridge=0;
+    for(const group of clusters){
+      const homes=group.map(([x,y],i)=>put('treehouse',x,y,resident+i));
+      const network=homes.map(({x,y})=>({x,y}));
+      for(let i=1;i<homes.length;i++){
+        const a=homes[i-1],b=homes[i];
+        const span=[a.x+3.2,a.y-5.2,b.x-3.2,b.y-5.2];
+        network.push({span});
+        const o=put('bridge',(span[0]+span[2])/2,Math.max(span[1],span[3])+0.8,bridge++);
+        o.span=span;o.deck=a;
+        put('islander',a.x+1,a.y-5.2,resident++,[a.x+3.2,a.y-5.2]).deck=a;
+        // A patrol crosses the entire bridge, not just the landing.
+        put('islander',span[0],span[1],resident++,span.slice(2)).deck=a;
+      }
+      for(const home of homes){
+        home.network=network;
+        put('islander',home.x-3,home.y-5.5,resident++,[home.x+3,home.y-5.5]).deck=home;
+      }
     }
-    function patrol(x,y,u,v){
-      if(depth(x,y)>1 && depth(u,v)>1 && cliff(x,y)>1 && cliff(u,v)>1)
-        put('islander',x,y,resident++,[u,v]);
+    function patrol(x,y,u,v,id='islander'){
+      return put(id,x,y,resident++,[u,v]);
     }
-    for(const [i,[x,y]] of lane.slice(1).entries()){
-      const [u,v]=lane[i];
-      for(let j=0;j<2;j++)patrol(x+j*.7,y+j,u+j*.7,v+j);
+    for(const group of clusters){
+      for(const [x,y] of group)patrol(x-2,y+2,x+3,y+2);
     }
-    for(const [x,y,u,v] of [[47,36,56,39],[62,37,60,28],[72,36,65,38],[79,39,86,40],[29,46,36,41]])
-      patrol(x,y,u,v);
-    put('mooring',65,44.8);
-    for(let i=0;i<2400;i++){
-      const x=4+r()*116,y=11+r()*65;
-      if(cliff(x,y)<.5||depth(x,y)<1.7||path(x,y)<2.4)continue;
-      if(homes.some(([a,b])=>Math.abs(x-a)<6 && y>b-9 && y<b+7))continue;
-      if(objects.some(o=>Math.hypot(o.x-x,o.y-y)<2.45))continue;
-      const field=depth(x,y)<10 || (Math.abs(x-62)<22 && y>30);
-      if(field && r()<.87)continue;
-      put(field?'fern':'banyan',x,y,Math.floor(r()*9));
+    for(const [x,y,u,v] of [[93,86,87,78],[91,70,98,63],[77,76,64,82],[35,57,43,45],
+      [61,47,76,43],[103,40,112,37],[117,72,132,79],[162,64,153,52],[139,40,128,40],
+      [93,86,105,91],[30,89,23,101],[105,91,117,95]])patrol(x,y,u,v);
+    for(const [name,x,y,u,v] of [['Soren',84,94,90,96],['Ilya',99,96,104,96],['Tala',110,98,115,99]]){
+      const o=patrol(x,y,u,v,'boatman');o.name=name;o.voice=name;
     }
-    // Pick the nearest canopy to each lookout along the village trails.
+    for(const [i,[x,y]] of [[83,100],[96,102],[106,104],[116,106],[125,108]].entries())
+      put('canoe',x,y,i);
+    put('mooring',93,101.3);
+    for(const [i,[x,y]] of [[84,96],[99,97],[111,99]].entries())put('boatgear',x,y,i);
+    let gy=4;
+    while(cliff(gateX,gy)<.75)gy+=.25;
+    const gate=put('gate',gateX,gy+1.3);
+    for(let i=0;i<9900;i++){
+      const x=5+r()*182,y=8+r()*117;
+      if(cliff(x,y)<1.4||depth(x,y)<1.8||path(x,y)<1.75)continue;
+      if(clusters.flat().some(([a,b])=>Math.abs(x-a)<5 && y>b-8 && y<b+6))continue;
+      if(Math.hypot(x-gate.x,y-gate.y)<6)continue;
+      if(objects.some(o=>Math.hypot(o.x-x,o.y-y)<2.6))continue;
+      const field=clearing(x,y)||depth(x,y)<9||y>84+8*growth(x/14,y/16);
+      if(field && r()<.9)continue;
+      if(!field && growth(x/9,y/11)<-.2 && r()<.6)continue;
+      put(field || r()<.16?'fern':'banyan',x,y,Math.floor(r()*15));
+    }
     const trees=objects.filter(o=>o.id==='banyan');
-    for(const [x,y] of [[13,44],[32,25],[53,23],[67,30],[83,29],[110,49]]){
+    for(const [x,y] of [[24,60],[58,63],[70,38],[80,69],[121,49],[135,66],[164,72],[103,24],[136,86]]){
       const distance=o=>Math.hypot(o.x-x,o.y-y);
-      const tree=trees.reduce((a,b)=>distance(a)<distance(b)?a:b);
-      tree.monkey=true;
+      trees.reduce((a,b)=>distance(a)<distance(b)?a:b).monkey=true;
     }
-    for(const o of objects){
-      if(o.id==='islander')o.routine.time+=o.variant*1.71;
-    }
+    for(const o of objects)if(o.routine)o.routine.time+=o.variant*1.71;
   }
 };

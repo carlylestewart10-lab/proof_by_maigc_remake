@@ -8,6 +8,7 @@ const flags = {
 export const groups = {
   characters: {
     islander:{name:'Islander',scenery:true},
+    boatman:{name:'Boatman',talkative:true},
     player: {name: 'Traveller'},
     elder: {name: 'Elder Georg', talkative: true},
     woodcutter: {name:'Bram', talkative:true},
@@ -35,6 +36,10 @@ export const groups = {
   structures: {
     treehouse:{name:'Treehouse ladder',solid:true,size:[2,1]},
     mooring:{name:'Moored raft',scenery:true},
+    boatgear:{name:'Fishing gear',scenery:true},
+    canoe:{name:'Dugout canoe',scenery:true},
+    bridge:{name:'Rope bridge',scenery:true},
+    gate:{name:'Rootbound passage',solid:true,size:[3,1]},
     tent: {name: 'Hide tent', solid: true, scenery: true, size: [4.5, 2.15]},
     lodge: {name: 'Pole tent', solid: true, scenery: true, size: [3.65, 1.93]},
     well: {name: 'Village well', solid: true, scenery: true, size: [2.1, 1.1]},

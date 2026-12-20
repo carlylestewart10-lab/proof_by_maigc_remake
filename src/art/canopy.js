@@ -35,34 +35,61 @@ function trunk(p,r,h,w){
     for(let i=0;i<6;i++)box(j,-12-r()*(h-12),1,6,'#3e302b');
   }
 }
-export function banyan(o,frame=0){
-  const r=rng(193+o.variant*391),h=68+Math.floor(r()*42);
-  return sprite(128,162,p=>{
-    trunk(p,r,h,8);
-    for(const d of [-1,1])leaves(p,r,d*26,-h+10,28,16,o.variant%3);
-    leaves(p,r,-4,-h-8,36,25,(o.variant+1)%3);
+export function banyan(o,frame=0,s,under=false){
+  const r=rng(193+o.variant*391),h=132+Math.floor(r()*60);
+  return sprite(174,254,p=>{
+    trunk(p,r,h,7+o.variant%4);
+    const {line,box}=p;
+    // Hanging lianas remain in view when the camera is beneath the crown.
+    for(let i=0;i<3;i++){
+      const x=(i-1)*23+(r()-.5)*8, len=h*.45+r()*45;
+      for(let j=0;j<len;j+=2){
+        const a=x+Math.sin(j/12+i)*3;
+        line(a,-h+18+j,a,-h+20+j,'#294632');
+        if(j%14===0)box(a-2,-h+18+j,5,3,'#53734a');
+      }
+    }
+    if(under){
+      // Sparse high branches frame the cutaway, so trunks never look sawn off.
+      leaves(p,r,0,-h-4,15,8,o.variant%3);
+      for(const d of [-1,1])leaves(p,r,d*30,-h*.87,15,7,(o.variant+1)%3);
+    }else{
+      for(const d of [-1,1])leaves(p,r,d*34,-h+10,38,23,o.variant%3);
+      leaves(p,r,-4,-h-8,47,31,(o.variant+1)%3);
+    }
     if(o.monkey)monkey(p,h,frame);
   });
 }
 export function fern(o){
   const r=rng(234+o.variant*312);
-  return sprite(36,23,({line,box})=>{
-    for(let i=-14;i<=14;i+=3){
-      const h=-6-r()*14;
-      line(0,-2,i,h,'#19382d',3);line(0,-3,i,h-1,'#73964b');
-      if(r()<.27)box(i,h,3,4,'#ef7943');
+  const scale=.7+r()*.7;
+  return sprite(50,36,({line,box,poly})=>{
+    for(let i=-15;i<=15;i+=4){
+      const x=i*scale,y=(-7-r()*15)*scale;
+      line(0,-1,x,y,'#19382d',2);
+      if(o.variant%3===0){
+        poly([0,-2,x*.35,y*.7,x,y,x*.85,y*.22],'#365d3a');
+        line(x*.1,-2,x,y,'#78914b');
+      }else{
+        for(let j=2;j<=6;j++){
+          const u=x*j/6,v=y*j/6;
+          line(u,v,u+(i<0?-4:4),v-3,'#365e3a',2);
+          box(u,v-1,2,2,'#8a9c55');
+        }
+      }
+      if(r()<.13)box(x,y,3,3,'#b97b43');
     }
   });
 }
 
-export function treehouse(o){
+export function treehouse(o,n,s,under=false){
   const r=rng(442+o.variant*653);
   return sprite(212,206,p=>{
     const {box,line,poly}=p;
     trunk(p,r,157,17);
     for(const d of [-1,1]){
-      leaves(p,r,d*59,-130,38,24,o.variant%3);
-      leaves(p,r,d*34,-163,43,28,(o.variant+1)%3);
+      if(!under){leaves(p,r,d*59,-130,38,24,o.variant%3);
+      leaves(p,r,d*34,-163,43,28,(o.variant+1)%3);}
       line(d*10,-14,d*58,-70,ink,9);
       line(d*10,-14,d*58,-70,'#855739',5);
     }
@@ -130,41 +157,17 @@ export function treehouse(o){
   });
 }
 
-// The branch and monkey belong to the same tree so they fade together
-// when the player passes behind it. A curious glance, then a bite of fruit.
+// A small, naturally proportioned monkey perched on a low branch.
 function monkey({box,oval,line,dot},h,frame){
-  const bark='#6b402b',fur='#98472a',sun='#d17738',muzzle='#ffcb80';
-  const base=-h+27,x=30;
-  line(1,base+8,46,base-4,ink,5);
-  line(3,base+8,46,base-4,bark,3);
-  line(4,base+8,46,base-4,'#b16e3c');
-  const sway=[0,2,4,3,1,-1,-3,-2][frame];
-  const tail=[[x-3,base-3],[x-11,base+2],[x-11+sway,base+13],
-    [x-5+sway,base+17],[x+sway,base+15],[x+sway,base+10],[x-3+sway,base+10]];
-  for(let i=1;i<tail.length;i++){
-    const [a,b]=tail[i-1],[u,v]=tail[i];
-    line(a,b,u,v,ink,4);line(a+1,b+1,u+1,v+1,sun,2);
-  }
-  const nibble=frame===4||frame===6;
-  const y=base-16+(nibble?2:0),look=frame<3?-2:1;
-  oval(x,base-7,7,8,ink);oval(x,base-7,6,7,fur);oval(x+1,base-7,4,5,muzzle);
-  for(const d of [-1,1]){
-    oval(x+5*d,base-1,3,2,ink);box(x+5*d-1,base-2,3,2,sun);
-    oval(x+7*d,y,4,4,ink);oval(x+7*d,y,3,3,sun);oval(x+7*d,y,2,2,'#883e2b');
-  }
-  oval(x,y,8,8,ink);oval(x,y,7,7,fur);
-  line(x-2,y-7,x+1,y-10,ink,2);line(x-4,y-6,x,y-8,sun);
-  for(const d of [-1,1]){
-    const a=x+look+d*3;
-    oval(a,y,3,4,muzzle);
-    if(frame===7)box(a-1,y,3,1,ink);
-    else {box(a-1,y-2,2,4,ink);dot(a-1,y-2,'#fff6d0');}
-  }
-  oval(x+look,y+4,4,2,muzzle);box(x+look-1,y+2,2,1,ink);
-  const fruit=nibble?y+6:base-5;
-  for(const d of [-1,1]){
-    line(x+d*6,base-8,x+d*3,fruit,ink,3);
-    line(x+d*6,base-8,x+d*3,fruit,sun,2);
-  }
-  oval(x+1,fruit,3,3,'#8d2c23');oval(x+1,fruit-1,2,2,'#ff6235');dot(x,fruit-2,'#ffed88');
+  const x=24,base=-Math.round(h*.61),fur='#5f4834',light='#907453';
+  line(0,base+4,39,base-2,ink,3);
+  line(0,base+4,39,base-2,'#79543b',2);
+  const sway=Math.round(Math.sin(frame*Math.PI/4)*2);
+  line(x-3,base-3,x-10,base+2,fur,2);
+  line(x-10,base+2,x-9+sway,base+11,fur,2);
+  line(x-9+sway,base+11,x-4+sway,base+13,fur,2);
+  oval(x,base-4,4,5,fur);oval(x+1,base-4,2,3,light);
+  oval(x+3,base-10+(frame===5?1:0),3,3,fur);
+  box(x+4,base-11,2,3,'#ad9271');dot(x+5,base-10,ink);
+  line(x+2,base-5,x+6,base-1,light);line(x-1,base-2,x+3,base,light);
 }

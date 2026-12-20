@@ -84,7 +84,7 @@ export function panels(s,map,scene,actions) {
   function hint(o) {
     prompt.hidden=!o || !!mode;
     if(!prompt.hidden){
-      const label=verb(o,s)+' '+types[o.id].name;
+      const label=verb(o,s)+' '+(o.name||types[o.id].name);
       if(el('action').textContent!==label)el('action').textContent=label;
     }
   }
@@ -92,7 +92,7 @@ export function panels(s,map,scene,actions) {
     hover.hidden=!o;
     el('world').style.cursor=o?'pointer':'default';
     if(!o)return;
-    hover.textContent=verb(o,s)+' · '+types[o.id].name;
+    hover.textContent=verb(o,s)+' · '+(o.name||types[o.id].name);
     hover.style.left=Math.max(5,Math.min(innerWidth-hover.offsetWidth-8,x+16))+'px';
     hover.style.top=Math.max(6,y-43)+'px';
   }

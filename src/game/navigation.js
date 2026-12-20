@@ -1,4 +1,4 @@
-import {onDeck} from './platforms.js';
+import {onDeck,sameLevel,ladderPoint} from './platforms.js';
 import {types} from '../content/entities.js';
 import {canSail} from './journey.js';
 
@@ -29,11 +29,12 @@ export function canStand(map,s,x,y) {
 export const withinReach=(p,o)=>distance(p,o)<=1.52;
 export function closest(map,s) {
   if(s.climb)return;
-  if(s.deck)return s.deck;
+
   let best,dist=1.52;
   for(const o of map.near(s.player.x,s.player.y,6)){
+    if (!sameLevel(s.deck,o.deck) && !(s.deck&&o.id==='treehouse'&&sameLevel(s.deck,o)))continue;
     if (s.removed.has(o.uid) || types[o.id].scenery || ['fence','rock'].includes(o.id)) continue;
-    const d=distance(s.player,o);
+    const d=o.id==='treehouse'?Math.hypot(s.player.x-o.x,s.player.y-ladderPoint(o,s.deck).y):distance(s.player,o);
     if(d<=dist) {best=o;dist=d;}
   }
   return best;
