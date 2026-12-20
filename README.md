@@ -41,7 +41,7 @@ Progress and unfinished drafts are saved in local browser storage when available
 
 Sail away from Greyhaven to load the new island. For testing, use **Settings → Explore Crescent Bay** or build the direct preview with `node tools/pack.mjs --crescent`. Both builds include both maps. Settings lets you switch back. Each island remembers its own position.
 
-Start at the boat landing and speak to the three boatsmen. Follow the trails (or explore off them) through the deep jungle. At a ladder, hold **W** (or ↑) to climb and **S** (or ↓) to descend; releasing the key stops you. Cross the rope bridges using normal movement. The rootbound passage in the northern cliff is locked until a later chapter. The island has no proof tasks yet.
+Arrive at the boat landing without a prescribed objective. Speak to any two boatsmen for a hint to explore the jungle, or venture inland independently. The jungle encounter leads to Adaria and two new Propositional Logic proofs: extracting venom and learning a protective spell. At a ladder, hold **W** (or ↑) to climb and **S** (or ↓) to descend; releasing the key stops you. Cross the rope bridges using normal movement. Adaria reveals where the master lives. The rootbound passage in the northern cliff stays locked until a later chapter.
 
 ## Architecture
 
@@ -93,6 +93,7 @@ flowchart TD
 | Villager and animal movement | [Routines](src/game/routines.js) |
 | Shoreline and walking rules, NPC collisions | [Terrain](src/game/terrain.js) · [Navigation](src/game/navigation.js) |
 | Scene rendering and overlapping scenery | [Scene](src/art/scene.js) · [Occlusion](src/art/occlusion.js) |
+| Crescent Bay snake encounter and witness approach | [Encounter](src/game/encounter.js) · [Dialogue](src/content/bay-dialogue.js) |
 | Actions, conversations and story conditions | [Interaction rules](src/game/play.js) · [Story](src/game/story.js) |
 | Villager voices, favours and completion | [Dialogue](src/content/dialogue.js) · [Task rules](src/game/tasks.js) |
 | Dialogue pacing, expressions and colours | [Speech](src/ui/speech.js) · [Portraits](src/art/portraits.js) · [Clothing](src/art/actors.js) |

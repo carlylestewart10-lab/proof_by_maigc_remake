@@ -50,7 +50,7 @@ export function makeMap(place) {
     const o={id,x,y,variant,uid};
     if(end){
       const dx=end[0]-x,dy=end[1]-y;
-      const duration=Math.hypot(dx,dy)/(types[id].talkative?1.35:.85);
+      const duration=Math.hypot(dx,dy)/(types[id].speed??(types[id].talkative?1.35:.85));
       o.routine={x,y,dx,dy,duration,period:duration+2+x%3};
       o.routine.time=o.routine.period+duration+(y%2);
     }

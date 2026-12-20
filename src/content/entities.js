@@ -7,7 +7,8 @@ const flags = {
 
 export const groups = {
   characters: {
-    islander:{solid:true, name:'Islander',scenery:true},
+    islander:{solid:true, name:'Islander',talkative:true,speed:.85},
+    healer:{solid:true,name:'Adaria',talkative:true},
     boatman:{solid:true, name:'Boatman',talkative:true},
     player: {name: 'Traveller'},
     elder: {solid:true, name: 'Elder Georg', talkative: true},
@@ -74,7 +75,7 @@ for (const [group, rows] of Object.entries(groups)) {
   for (const [id, data] of Object.entries(rows)) {
     if (types[id]) throw Error('Duplicate entity ' + id);
     for (const [key, value] of Object.entries(data)) {
-      if (['name', 'size', 'info', 'yields'].includes(key)) continue;
+      if (['name', 'size', 'info', 'yields', 'speed'].includes(key)) continue;
       if (!(key in flags) || typeof value !== 'boolean') throw Error('Bad flag on ' + id);
     }
     types[id] = Object.freeze({id, group, ...flags, ...data});

@@ -1,3 +1,4 @@
+import {bayPortrait} from './islanders.js';
 import {sprite} from './pixels.js';
 import {coats} from './actors.js';
 
@@ -62,6 +63,7 @@ function fisherBeard({poly,line,dot}) {
 
 // Drawn at 40 pixels. The clothes use the same dyes as the walking sprites.
 export function portrait(id,{talk=false,blink=false,pleased=false}={}) {
+  if(typeof id==='object'||id==='healer')return bayPortrait(typeof id==='object'?id:{id},{talk,blink});
   const [dark,mid,lit]=coats[id], [root,lock,tip]=hair[id];
   const elder=id==='elder', bram=id==='woodcutter', edric=id==='fisher';
   const mara=id==='farmer', tess=id==='herder', nell=id==='weaver', otto=id==='cook';

@@ -4,11 +4,14 @@ import {types} from '../content/entities.js';
 import {canHelp} from './journey.js';
 import {giveReward} from './inventory.js';
 
+export const taskSpeaker=id=>tasks[id]?.speaker||id;
+export const taskName=id=>types[taskSpeaker(id)]?.name||'';
+
 export function offer(s,id,title) {
   const task=tasks[id], resume=s.task===id;
   const note='Complete the next proof to earn '+nextPage(s).weight+'% in Propositional Logic.';
   return {
-    title,speaker:id,text:task.ask,
+    title,speaker:taskSpeaker(id),text:task.ask,
     note:s.task && !resume ? 'This switches tasks and keeps your draft. '+note : note,
     action:resume?'Resume proof':task.action,
     accept(){
@@ -21,8 +24,10 @@ export function offer(s,id,title) {
 
 export function taskResult(s,id,gain) {
   if(id==='fisher')s.sailing=true;
-  const reward=id==='fisher'?'Sailing learned':giveReward(s,id);
+  if(id==='extractVenom'||id==='venomWard')s.bay.poisoned=false;
+  const reward=id==='fisher'?'Sailing learned':id==='extractVenom'?'Venom removed':id==='venomWard'?'Venom protection learned':giveReward(s,id);
   const note=[reward,gain && '+'+gain+'% Propositional Logic',proficiency(s)+'%'].filter(Boolean).join(' · ');
-  return {title:id==='woodcutter'?'A steady hand':types[id].name,
-    speaker:id==='woodcutter'?null:id, pleased:true,text:tasks[id].done,note};
+  return {title:id==='woodcutter'?'A steady hand':taskName(id),
+    speaker:id==='woodcutter'?null:taskSpeaker(id), pleased:true,text:tasks[id].done,note,
+    ...(id==='extractVenom'&&canHelp(s,'venomWard')?{next:()=>offer(s,'venomWard',taskName('venomWard'))}:{})};
 }

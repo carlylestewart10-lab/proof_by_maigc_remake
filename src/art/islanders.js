@@ -1,4 +1,4 @@
-import {sprite} from './pixels.js';
+import {sprite,surface} from './pixels.js';
 
 const ink='#211c26',gold='#f9c459',cream='#ffe6ad';
 const dyes=[
@@ -124,4 +124,69 @@ export function islander({variant:i,face},step){
       for(const a of [4,7,10])oval(a,-12+a%2,2,2,a===7?'#e59631':'#c44529');
     }
   });
+}
+
+// Adaria's uneven feather crown, layered purple shawl and medicine beads.
+const sage=['#3c2748','#79578c','#bfa0c2'];
+function sageCrown(p,x,y,scale=1){
+  const {box,line,poly,dot}=p;
+  const b=(u,v,w,h,c)=>box(x+u*scale,y+v*scale,w*scale,h*scale,c);
+  const l=(u,v,a,z,c,w=1)=>line(x+u*scale,y+v*scale,x+a*scale,y+z*scale,c,w*scale);
+  b(-7,0,14,4,'#503843');b(-6,0,12,2,'#d1ad61');
+  for(const [u,v,a,z,c] of [[-5,-1,-10,-12,'#77b49b'],[-2,-2,-3,-15,'#e0ad5f'],[2,-2,4,-12,'#b47388'],[5,-1,10,-8,'#619a8c']]){
+    l(u,v,a,z,'#292c2c',3);l(u,v,a,z,c,2);l(a,z,a+1,z+3,'#edd29e');
+  }
+  for(let i=-5;i<6;i+=4)b(i,1,2,2,'#7d5148');
+  b(-1,1,2,3,'#7cceb2');
+}
+export function healer(o,step=0){
+  const up=o.face==='up',side=o.face==='left'||o.face==='right';
+  return sprite(40,46,p=>{
+    const {box,poly,oval,line,dot}=p,y=-24-step%2;
+    for(const d of [-1,1])box(3*d-2,-5+(step%2&&d===1?-1:0),5,5,'#37272c');
+    poly([-7,y+6,7,y+6,12,-2,4,0,-11,-2],'#302837');
+    poly([-6,y+7,5,y+7,10,-3,-10,-3],sage[1]);
+    poly([-6,y+6,7,y+7,6,-11,-7,-6,-10,-9],sage[0]);
+    line(-6,y+7,7,-10,sage[2],3);line(-8,-5,8,-3,'#d7a865',2);
+    for(let i=0;i<5;i++)box(-7+i*3,-7+(i%2),2,3,i%2?'#77a499':'#d6af63');
+    for(const d of [-1,1]){
+      box(d*8-2,y+7,4,9,'#49394f');box(d*8-1,y+12,3,4,'#c18252');
+      oval(d*7,y+3,3,7,'#57464d');
+      line(d*8,y+1,d*8,y+8,'#c8b4a0');
+    }
+    oval(0,y,8,8,'#302a33');oval(0,y-1,7,7,'#74636a');
+    if(!up){
+      const x=side?2:0;
+      oval(x,y+1,6,5,'#975b43');box(x-5,y-1,10,6,'#c38458');box(x-4,y+1,8,3,'#e7ac78');
+      for(const u of [-3,3])box(x+u,y,2,2,'#28282d');
+      box(x-1,y+4,3,1,'#714c42');dot(x,y-2,'#e5ba69');
+    }
+    sageCrown(p,0,y-7);
+    line(11,-2,12,y-3,'#5a4535',3);line(12,-2,13,y-3,'#c3a36c');
+    oval(13,y-4,4,4,'#254e48');oval(13,y-4,3,3,'#82b79e');dot(12,y-5,'#c9e7ad');
+    box(-12,-11,6,7,'#503d32');box(-11,-10,4,5,'#b68b58');
+  });
+}
+
+export function bayPortrait({id,variant=0},{talk=false,blink=false}={}){
+  // Crop the same walking sprite's head and shoulders, so the face and
+  // clothes seen in conversation always belong to the NPC in the world.
+  const healerFace=id==='healer';
+  const image=healerFace?healer({face:'down'},0):islander({variant,face:'down'},0);
+  const g=surface(40,40);
+  g.fillStyle=healerFace?'#49394f':dyes[(variant*5+Math.floor(variant/8))%dyes.length][0];
+  g.fillRect(0,0,40,40);
+  const crop=healerFace?31:23;
+  g.drawImage(image,Math.floor((image.width-crop)/2),healerFace?0:2,crop,crop,0,0,40,40);
+  // Tiny expression changes match the pixel scale of the enlarged portrait.
+  if(talk){
+    g.fillStyle='#37272d';
+    g.fillRect(19,healerFace?33:32,4,2);
+  }
+  if(blink){
+    g.fillStyle='#947052';
+    g.fillRect(13,healerFace?27:25,4,2);
+    g.fillRect(24,healerFace?27:25,4,2);
+  }
+  return g.canvas;
 }

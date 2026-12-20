@@ -19,7 +19,7 @@ export function interact(s,o) {
   if(o && !sameLevel(s.deck,o.deck))return;
   if (!o || types[o.id].scenery || s.removed.has(o.uid) || !withinReach(s.player,o)) return;
   const t = types[o.id];
-  if (t.talkative) return conversation(s,o.id,o.name||t.name,o.voice);
+  if (t.talkative) return conversation(s,o.id,o.name||t.name,o.voice,o);
   if (t.choppable && !s.inventory.axe)return 'You need an axe. Ask Bram on the west side of the clearing.';
   if (t.choppable) return collect(s,o,'wood',2);
   if (t.gatherable) return collect(s,o,t.yields);

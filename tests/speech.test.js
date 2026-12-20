@@ -26,7 +26,7 @@ test('the primer introduces the bar between Georg’s speeches and villagers kee
   state.proofs.p1={villager:'woodcutter'};
   state.task=null;
   assert.equal(talk('woodcutter').speaker,'woodcutter');
-  for(const id of Object.keys(tasks)){
+  for(const id of Object.keys(tasks).filter(id=>!tasks[id].speaker)){
     const line=talk(id);
     assert.equal(line.speaker,id);
   }
@@ -39,14 +39,14 @@ test('speech pauses, finishes, skips, stops and supports reduced motion',t=>{
   globalThis.window={matchMedia:()=>({matches:reduced})};
   globalThis.document={
     getElementById:id=>elements[id]??={getContext:()=>ctx,setAttribute(){},dataset:{}},
-    createElement:()=>({getContext:()=>ctx})
+    createElement:()=>{const canvas={};canvas.getContext=()=>({...ctx,canvas});return canvas;}
   };
   t.after(()=>{delete globalThis.window;delete globalThis.document;});
   t.mock.method(globalThis,'setTimeout',(fn,ms)=>{queued={fn,ms};return queued;});
   t.mock.method(globalThis,'clearTimeout',id=>{if(id===queued)queued=null;});
 
   const voice=speech();
-  for(const speaker of Object.keys(tasks)){
+  for(const speaker of [...new Set(Object.entries(tasks).map(([id,task])=>task.speaker||id)),{id:'boatman',variant:52},{id:'islander',variant:7}]){
     voice.play({speaker,text:'A, B.'});
     assert.equal(elements.words.textContent,'A');
     assert.equal(elements.continue.textContent,'Show all');

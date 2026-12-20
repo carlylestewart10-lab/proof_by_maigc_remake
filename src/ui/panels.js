@@ -66,6 +66,7 @@ export function panels(s,map,scene,actions) {
   function sync() {
     const strip=el('objective'),text=lead(s);
     if(strip.textContent!==text)strip.textContent=text;
+    strip.hidden=!text;
     bar.hidden=!s.inventory.book;
     const level=proficiency(s)+'%';
     el('percent').textContent=level;

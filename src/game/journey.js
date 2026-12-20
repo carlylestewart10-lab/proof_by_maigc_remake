@@ -13,8 +13,24 @@ export function canSail(s) {
 
 // Derive the next stops from the actual bag and proof book. The strip,
 // diamonds and task offers all use this same route, including after a reload.
+export function bayTask(s){
+  if(s.bay?.phase!=='referred')return null;
+  if(!helped(s,'extractVenom'))return 'extractVenom';
+  if(!helped(s,'venomWard'))return 'venomWard';
+  return null;
+}
+
+function bayObjective(s){
+  const bay=s.bay;
+  if(bayTask(s))return {text:bayTask(s)==='extractVenom'?'Find Adaria, the village healer.':'Learn the protection spell from Adaria.',targets:['healer']};
+  if(helped(s,'venomWard'))return {text:'The master lives beyond the sealed passage.'};
+  if(bay?.phase==='aid')return {text:'You have been bitten.'};
+  if(bay?.phase==='pursuit')return {text:''};
+  return {text:bay?.shore.length>=2?'Explore the jungle.':''};
+}
 export function objective(s) {
-  if(s.exploring)return {text:s.deck?'Walk the landing · E to descend':'Explore the bay · Climb a treehouse ladder'};
+  if(s.bay)return bayObjective(s);
+  if(s.exploring)return {text:''};
   const bag=s.inventory;
   if(!bag.book)return {text:intro.note,targets:['elder']};
   if(!s.proofs.p1)return {text:'Ask Bram for his axe west of the fire.',targets:['woodcutter']};
@@ -48,6 +64,8 @@ export function lead(s) {
 }
 
 export function canHelp(s,id) {
+  if(s.bay)return !!(s.inventory.book && id && id===bayTask(s) && nextPage(s));
+  if(s.exploring)return false;
   return !!(s.inventory.book && tasks[id] && nextPage(s) && !helped(s,id) &&
     objective(s).targets?.includes(id));
 }

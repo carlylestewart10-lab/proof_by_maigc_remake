@@ -31,7 +31,7 @@ export function speech() {
 
   function play({speaker,text,pleased,action}) {
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const pace={woodcutter:19,fisher:26,elder:24,farmer:17}[speaker] || 21;
+    const pace={woodcutter:19,fisher:26,elder:24,farmer:17,healer:27}[speaker?.id||speaker] || 21;
     const frames=new Map();
     let previous;
     function face(talk,blink) {

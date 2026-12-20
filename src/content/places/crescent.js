@@ -32,6 +32,7 @@ export const crescent={
     [133,103],[125,105],[116,103],[105,99],[96,100],[87,98],[75,105],[64,103],
     [57,112],[47,109],[41,110],[30,115],[22,116],[16,125],[8,126],[-4,132]],
   paths,
+  encounterArea:(x,y)=>y<84+5*growth(x/14,y/16),
   turf:['#172f2c','#234438','#32583e','#426847','#52764b','#638550','#809254'],
   populate({put,objects,depth,path}){
     const r=rng(484);
@@ -69,6 +70,7 @@ export const crescent={
     for(const [i,[x,y]] of [[83,100],[96,102],[106,104],[116,106],[125,108]].entries())
       put('canoe',x,y,i);
     put('mooring',93,101.3);
+    put('healer',100,65,resident++);
     for(const [i,[x,y]] of [[84,96],[99,97],[111,99]].entries())put('boatgear',x,y,i);
     let gy=4;
     while(cliff(gateX,gy)<.75)gy+=.25;
@@ -118,6 +120,11 @@ export const crescent={
       const distance=o=>Math.hypot(o.x-x,o.y-y);
       monkeyTrees.reduce((a,b)=>distance(a)<distance(b)?a:b).monkey=true;
     }
-    for(const o of objects)if(o.routine)o.routine.time+=o.variant*1.71;
+    const names=['Lior','Mika','Eren','Hana','Nima','Rafi','Kesh','Yara','Nuri','Aven','Mira','Dara','Sela','Iren','Runa','Kato','Luma','Zari','Nash','Tavi','Oren','Veya','Sima','Rian','Amra','Hali','Toren','Jessa','Raya','Maren','Nilo','Kira','Teren','Lina','Ivo','Sana','Deni','Asha','Nera','Zeno','Arin','Lani','Nami','Rilo','Yani','Tova','Esha','Rami','Tari','Nira','Rika','Ansel','Milo','Esra','Vani','Kavi'];
+    let i=0;
+    for(const o of objects){
+      if(o.id==='islander')o.name=names[i++];
+      if(o.routine)o.routine.time+=o.variant*1.71;
+    }
   }
 };

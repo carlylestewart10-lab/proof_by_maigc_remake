@@ -1,5 +1,6 @@
+import {boatmen,islandChatter,healerChatter} from '../content/bay-dialogue.js';
 import {greeting,proficiencyIntro,directions,bram,chatter,reactions} from '../content/dialogue.js';
-import {canHelp,helped,lead,objective} from './journey.js';
+import {canHelp,helped,lead,objective,bayTask} from './journey.js';
 import {offer,taskResult} from './tasks.js';
 
 function smallTalk(s,id) {
@@ -15,8 +16,24 @@ function smallTalk(s,id) {
   return lines[index];
 }
 
-export function conversation(s,id,title,voiceName) {
-  if(id==='boatman')return {title,text:boatmen[voiceName]};
+export function conversation(s,id,title,voiceName,person) {
+  if(id==='boatman'){
+    const lines=boatmen[voiceName],seen=s.bay.shore.includes(voiceName);
+    if(!seen)s.bay.shore.push(voiceName);
+    const leadIn=s.bay.shore.length>=2 && s.bay.phase==='unseen';
+    return {title,speaker:{id,variant:person?.variant||0},text:(seen?lines.again:lines.first)+(leadIn?'\n\n'+lines.lead:'')};
+  }
+  if(id==='islander')return {title,speaker:{id,variant:person?.variant||0},text:islandChatter[(person?.variant||0)%islandChatter.length]};
+  if(id==='healer'){
+    const task=bayTask(s);
+    if(task){
+      // A direct exploration preview may not have arrived with Georg's book.
+      if(!s.inventory.book)s.inventory.book=1;
+      return offer(s,task,title);
+    }
+    const n=s.visits.healer||0;s.visits.healer=(n+1)%healerChatter.length;
+    return {title,speaker:id,text:healerChatter[n]};
+  }
   const voice={title,speaker:id};
   if(id==='elder' && !s.inventory.book){
     return {...voice,text:greeting(s.name),next(){
@@ -47,11 +64,6 @@ export function conversation(s,id,title,voiceName) {
 }
 
 export const launchLesson=s=>({title:'Before you sail',text:lead(s)});
-const boatmen={
-  Soren:'Mind the reef on your way in. Lost a good paddle to it just last week.',
-  Ilya:'The tide is turning. I will mend the hull while we wait.',
-  Tala:'If you go inland, look for the rope bridges. The paths vanish beneath those trees.'
-};
 export const observations={
   gate:{title:'The rootbound passage',text:'Ancient roots wind through the stone. The carved symbols glow faintly, but the narrow passage will not open.'},
   fire:'The pine logs settle into the coals.',

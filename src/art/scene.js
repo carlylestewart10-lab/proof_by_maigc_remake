@@ -1,6 +1,7 @@
 import {occlusionLayer,obscures} from './occlusion.js';
 import {sameLevel,ladderPoint} from '../game/platforms.js';
 import {objective} from '../game/journey.js';
+import {taskSpeaker} from '../game/tasks.js';
 import {types} from '../content/entities.js';
 import {paintGround,tile} from './ground.js';
 import {waterLight} from './water.js';
@@ -39,8 +40,8 @@ export function renderer(canvas,map) {
     let blocked=false;
     for(let i=visible.length-1;i>=0;i--){
       const {o,art,X,Y}=visible[i];
-      if(o.id==='player'||o.id==='islander')continue;
-      if(deck && !(o.id==='treehouse'&&sameLevel(deck,o)))continue;
+      if(o.id==='player')continue;
+      if(deck && !sameLevel(deck,o.deck) && !(o.id==='treehouse'&&sameLevel(deck,o)))continue;
       if(o.id==='treehouse'&&deck && (p.y<o.y-4.75 || Math.abs(p.x-o.x)>.8))continue;
       if(o.id==='treehouse' && Math.abs(p.x-o.x)<.65 && p.y>=o.y-4.25 && p.y<=o.y)return {point:ladderPoint(o,deck)};
       const {image,mask}=art;
@@ -65,7 +66,8 @@ export function renderer(canvas,map) {
     g.drawImage(ground,left,top,w,h,0,0,w,h);
     water(g,left,top,w,h,t);
 
-    const objects=map.objects.filter(o=>!s.removed.has(o.uid) &&
+    const world=s.bay?.hunter?[...map.objects,s.bay.hunter]:map.objects;
+    const objects=world.filter(o=>!s.removed.has(o.uid) &&
       o.x*tile>left-120 && o.x*tile<left+w+115 && o.y*tile>top-55 && o.y*tile<top+h+270);
     visible=layers(objects,{...player,id:'player',deck:s.deck||s.climb}).map(o=>{
       const art=library(o,s,t);
@@ -97,9 +99,20 @@ export function renderer(canvas,map) {
     }
     pass.finish();
     dusk(g,w,h);
+    if(s.bay?.poisoned){
+      const [x,y]=project(player.x,player.y);
+      for(let i=0;i<3;i++){
+        const phase=(t*.7+i/3)%1,u=Math.round(x+Math.sin(t*2+i*2)*7),v=Math.round(y-35-phase*12);
+        g.fillStyle='#253c31';g.fillRect(u-2,v-2,5,5);
+        g.fillStyle='#a9d29a';g.fillRect(u-1,v-2,3,1);g.fillRect(u-2,v-1,1,3);g.fillRect(u+2,v-1,1,3);g.fillRect(u-1,v+2,3,1);
+      }
+      if(s.biteFlash>0){
+        g.fillStyle='#f0a26d';g.fillRect(x-8,y-5,3,2);g.fillRect(x+6,y-8,2,3);g.fillRect(x-4,y+1,2,2);
+      }
+    }
     const {targets}=objective(s);
     for(const {o,X,Y} of visible){
-      if(targets?.includes(o.id))marker(g,X,Y-37,s.task===o.id);
+      if(targets?.includes(o.id))marker(g,X,Y-37,taskSpeaker(s.task)===o.id);
     }
     const dest=s.route[s.route.length-1];
     if(dest) {
@@ -126,8 +139,8 @@ export function renderer(canvas,map) {
       g.drawImage(image,Math.round(o.x*tile)-(image.width>>1),Math.round(o.y*tile)-image.height);
     }
     const {targets}=objective(s);
-    for(const o of map.residents){
-      if(targets?.includes(o.id))marker(g,Math.round(o.x*tile),Math.round(o.y*tile)-37,s.task===o.id);
+    for(const o of map.objects){
+      if(targets?.includes(o.id))marker(g,Math.round(o.x*tile),Math.round(o.y*tile)-37,taskSpeaker(s.task)===o.id);
     }
     const x=Math.round(s.player.x*tile),y=Math.round(s.player.y*tile);
     for(let i=-18;i<=18;i++){
@@ -139,5 +152,6 @@ export function renderer(canvas,map) {
       g.fillRect(x-r+4,y+i,r*2-7,1);
     }
   }
-  return {draw,hit,screenPoint,overview};
+  function viewport(){return {left:left/tile,right:(left+canvas.width)/tile,top:top/tile,bottom:(top+canvas.height)/tile};}
+  return {draw,hit,screenPoint,overview,viewport};
 }

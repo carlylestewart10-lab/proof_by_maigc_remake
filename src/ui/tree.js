@@ -1,5 +1,5 @@
 import {tasks} from '../content/dialogue.js';
-import {types} from '../content/entities.js';
+import {taskName} from '../game/tasks.js';
 import {nodes,available,proficiency,nextPage} from '../content/proficiencies.js';
 import {submitDraft} from '../game/spells.js';
 import {lead} from '../game/journey.js';
@@ -39,13 +39,13 @@ export function proofTree(s,{show,sync,save,sound,dialog}) {
     });
     const recorded=selected && s.proofs[selected.id];
     const owner=recorded?recorded.villager:s.task;
-    el('assignment').textContent=owner ? types[owner].name+' · '+tasks[owner].action :
-      selected?'':'The first page is sealed. Speak to Bram about his axe.';
+    el('assignment').textContent=owner ? taskName(owner)+' · '+tasks[owner].action :
+      selected?'':(s.exploring?'Speak to a villager to discover a new spell.':'The first page is sealed. Speak to Bram about his axe.');
     el('writing').hidden=!selected;
     submit.disabled=busy || !selected;
     submit.textContent=recorded?'Update proof':'Record proof';
     let hint=lead(s);
-    if(!selected)hint='Look for the woodcutter in red, west of the fire.';
+    if(!selected)hint=s.exploring?(lead(s)||'Speak to a villager.'):'Look for the woodcutter in red, west of the fire.';
     else if(!recorded)hint='Record this proof to complete the task and earn '+selected.weight+'%.';
     result.textContent=message || hint;
     el('to-pack').hidden=!canCraftRaft(s);

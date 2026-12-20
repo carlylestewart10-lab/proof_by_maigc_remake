@@ -1,4 +1,5 @@
 import {intro} from './content/dialogue.js';
+import {updateEncounter} from './game/encounter.js';
 import {routines} from './game/routines.js';
 import {crescent} from './content/places/crescent.js';
 import {greyhaven} from './content/places/greyhaven.js';
@@ -87,6 +88,7 @@ function frame(now) {
     const [x,y,run]=keys;
     routines(map,s,dt);
     handle(advance(map,s,x,y,dt,run));
+    if(!ui.mode)handle(updateEncounter(map,s,dt,scene.viewport()));
     if(now-checkpoint>3500){save();checkpoint=now;}
     scene.draw(s,now/1000,input.hover());
     ui.hint(closest(map,s));

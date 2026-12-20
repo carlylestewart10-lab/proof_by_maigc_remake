@@ -1,3 +1,4 @@
+import {bayTasks} from './bay-dialogue.js';
 // Character voices and errands. The next theorem is independent of the speaker.
 export const intro={
   title:'The Zermelo Islands',
@@ -30,6 +31,7 @@ Mind you, I lent you one axe. I want it back in one piece.`
 };
 
 export const tasks={
+  ...bayTasks,
   woodcutter:{
     action:'Steady the blade',
     ask:`My axe? What d’you want with my axe?
