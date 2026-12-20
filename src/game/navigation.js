@@ -84,7 +84,7 @@ export function routeTo(map,s,goal,interact=false) {
   return null;
 }
 
-export function move(map,s,dx,dy,dt,run) {
+export function move(map,s,dx,dy,dt,run,walkSpeed) {
   const p=s.player, manual=dx||dy;
   if(manual){s.route=[];s.target=null;}
   const next=s.route[0];
@@ -92,7 +92,7 @@ export function move(map,s,dx,dy,dt,run) {
   const len=Math.hypot(dx,dy);
   p.moving=false;
   if(len===0){if(next)s.route.shift();return;}
-  const speed = (map.water(p.x,p.y) ? 7.5 : run ? 9 : 6.4)*(s.bay?.poisoned ? .52 : 1);
+  const speed = (walkSpeed ?? (map.water(p.x,p.y) ? 7.5 : run ? 9 : 6.4))*(s.bay?.poisoned ? .52 : 1);
   const dist=Math.min(len,dt*speed);
   const ax=dist*dx/len,ay=dist*dy/len;
   const x=p.x,y=p.y;

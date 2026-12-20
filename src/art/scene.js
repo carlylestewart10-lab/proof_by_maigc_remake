@@ -111,8 +111,8 @@ export function renderer(canvas,map) {
       }
     }
     const {targets}=objective(s);
-    for(const {o,X,Y} of visible){
-      if(targets?.includes(o.id))marker(g,X,Y-37,taskSpeaker(s.task)===o.id);
+    for(const {o,art,X,Y} of visible){
+      if(targets?.includes(o.id))marker(g,X,Y-Math.max(37,art.image.height+5),taskSpeaker(s.task)===o.id);
     }
     const dest=s.route[s.route.length-1];
     if(dest) {
@@ -140,7 +140,7 @@ export function renderer(canvas,map) {
     }
     const {targets}=objective(s);
     for(const o of map.objects){
-      if(targets?.includes(o.id))marker(g,Math.round(o.x*tile),Math.round(o.y*tile)-37,taskSpeaker(s.task)===o.id);
+      if(targets?.includes(o.id))marker(g,Math.round(o.x*tile),Math.round(o.y*tile)-Math.max(37,library(o,s,0).image.height+5),taskSpeaker(s.task)===o.id);
     }
     const x=Math.round(s.player.x*tile),y=Math.round(s.player.y*tile);
     for(let i=-18;i<=18;i++){

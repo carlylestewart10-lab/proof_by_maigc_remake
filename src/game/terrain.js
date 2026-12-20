@@ -43,10 +43,13 @@ export function makeMap(place) {
     if(!c)return road;
     return Math.min(road,Math.max(0,Math.hypot(x-c.x,y-c.y)-c.radius+1));
   }
-  const objects = [];
+  const objects = [], identities=new Map();
   function put(id,x,y,variant=0,end) {
     if (!types[id]) throw Error('Unregistered entity ' + id);
-    const uid = id+'@'+Math.round(x*100)+','+Math.round(y*100);
+    const base = id+'@'+Math.round(x*100)+','+Math.round(y*100);
+    const occurrence=identities.get(base)||0;
+    identities.set(base,occurrence+1);
+    const uid=occurrence?base+'#'+occurrence:base;
     const o={id,x,y,variant,uid};
     if(end){
       const dx=end[0]-x,dy=end[1]-y;

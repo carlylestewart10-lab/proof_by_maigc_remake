@@ -70,7 +70,7 @@ export const crescent={
     for(const [i,[x,y]] of [[83,100],[96,102],[106,104],[116,106],[125,108]].entries())
       put('canoe',x,y,i);
     put('mooring',93,101.3);
-    put('healer',100,65,resident++);
+    put('healer',100,62.5,resident++);
     for(const [i,[x,y]] of [[84,96],[99,97],[111,99]].entries())put('boatgear',x,y,i);
     let gy=4;
     while(cliff(gateX,gy)<.75)gy+=.25;

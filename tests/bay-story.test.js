@@ -39,7 +39,7 @@ test('first jungle entry summons an off-screen snake, a bite slows movement, and
     if(!spawned&&s.bay.phase==='pursuit'){
       spawned=true;
       const h=s.bay.hunter;
-      assert.ok(h.x<view.left||h.x>view.right||h.y<view.top||h.y>view.bottom);
+      assert.ok(h.y<view.top, "Snake enters from above the screen");
       s=loadGame(packSave(s),map);
       assert.equal(s.bay.hunter.uid,h.uid);
       walkTo(map,s,{x:87,y:78});
@@ -153,12 +153,46 @@ test('standalone Crescent Bay reset also restores a fresh arrival, not a Greyhav
   assert.deepEqual(loadDestination(storage,map,greyhaven),newGame(map));
 });
 
-test('the pursuing snake is slower than a running player',()=>{
+test('the pursuing snake moves at less than half of normal walking speed',()=>{
   const s=newGame(map);
   s.bay.phase='pursuit';
   s.player={x:93,y:86};
   s.bay.hunter={x:93,y:82,id:'snake'};
   updateEncounter(map,s,.1);
   const distance=Math.hypot(s.bay.hunter.x-93,s.bay.hunter.y-82);
-  assert.ok(distance>.64 && distance<.9, 'Snake covers '+distance+' tiles in 0.1 seconds');
+  assert.ok(distance>.2 && distance<.32, 'Snake covers '+distance+' tiles in 0.1 seconds');
+});
+
+
+test('the witness walks to the poisoned player and back without snapping to the patrol',()=>{
+  const map=makeMap(crescent),s=newGame(map);
+  assert.equal(new Set(map.objects.map(o=>o.uid)).size,map.objects.length);
+  s.bay.phase='aid';s.bay.poisoned=true;
+  // Stand inland, a few tiles from the nearest villager.
+  s.player={x:87,y:78};
+  const dt=.04;
+  let dialog,aid,approachDistance=0,returnDistance=0;
+  for(let i=0;i<1400;i++){
+    routines(map,s,dt);
+    const before=new Map(map.residents.map(o=>[o.uid,{x:o.x,y:o.y}]));
+    const message=updateEncounter(map,s,dt);
+    if(s.bayAid)aid=s.bayAid;
+    if(!aid)continue;
+    const actor=map.residents.find(o=>o.uid===aid.uid),old=before.get(aid.uid);
+    const distance=Math.hypot(actor.x-old.x,actor.y-old.y);
+    assert.ok(distance<=2.4*dt+1e-7,'Witness moved '+distance+' tiles in a single step');
+    if(!dialog)approachDistance+=distance;
+    else returnDistance+=distance;
+    if(message)dialog=message;
+    if(dialog&&!s.bayAid){
+      assert.ok(Math.hypot(actor.x-aid.origin.x,actor.y-aid.origin.y)<.03);
+      // Resuming the frozen patrol clock also stays within a normal step.
+      const x=actor.x,y=actor.y;
+      routines(map,s,dt);
+      assert.ok(Math.hypot(actor.x-x,actor.y-y)<=.03+.85*dt+1e-7);
+      break;
+    }
+  }
+  assert.ok(dialog && !s.bayAid, 'Witness walked over and returned');
+  assert.ok(approachDistance>.1 && returnDistance>.1);
 });
