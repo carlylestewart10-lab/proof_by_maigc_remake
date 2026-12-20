@@ -1,4 +1,4 @@
-import {sameLevel} from '../game/platforms.js';
+import {sameLevel,ladderPoint} from '../game/platforms.js';
 import {objective} from '../game/journey.js';
 import {types} from '../content/entities.js';
 import {paintGround,tile} from './ground.js';
@@ -27,7 +27,7 @@ function layers(objects,player) {
 export function renderer(canvas,map) {
   const ground=paintGround(map), water=waterLight(map,tile);
   const library=spriteLibrary(), {light,dusk}=atmosphere(), boat=raft();
-  let left=0,top=0,visible=[],deck,under;
+  let left=0,top=0,visible=[],deck;
   const project=(x,y)=>[Math.round(x*tile)-left,Math.round(y*tile)-top];
 
   function screenPoint(x,y) {
@@ -41,14 +41,14 @@ export function renderer(canvas,map) {
       if(o.id==='player'||o.id==='islander')continue;
       if(deck && !(o.id==='treehouse'&&sameLevel(deck,o)))continue;
       if(o.id==='treehouse'&&deck && (p.y<o.y-4.75 || Math.abs(p.x-o.x)>.8))continue;
-      if(o.id==='treehouse' && Math.abs(p.x-o.x)<.65 && p.y>=o.y-4.25 && p.y<=o.y)return {object:o};
+      if(o.id==='treehouse' && Math.abs(p.x-o.x)<.65 && p.y>=o.y-4.25 && p.y<=o.y)return {point:ladderPoint(o,deck)};
       const {image,mask}=art;
       const u=Math.floor(p.x*tile-left-X)+Math.floor(image.width/2);
       const v=Math.floor(p.y*tile-top-Y)+image.height;
       if(u>=0 && u<image.width && v>=0 && v<image.height && mask[(u+v*image.width)*4+3]>50){
         if(!types[o.id].scenery)return {object:o};
         // Keep looking for a resident behind the roof. A bare roof ignores clicks.
-        if(!(under && ['banyan','fern'].includes(o.id)))blocked=true;
+        blocked=true;
       }
     }
     return {blocked};
@@ -66,15 +66,12 @@ export function renderer(canvas,map) {
 
     const objects=map.objects.filter(o=>!s.removed.has(o.uid) &&
       o.x*tile>left-120 && o.x*tile<left+w+115 && o.y*tile>top-55 && o.y*tile<top+h+270);
-    under=!!map.forest?.(player.x,player.y)||!!s.deck;
     visible=layers(objects,{...player,id:'player',deck:s.deck||s.climb}).map(o=>{
-      const art=library(o,s,t,under);
+      const art=library(o,s,t);
       const [X,Y]=project(o.x,o.y);
       if(!o.deck){
-        // Keep the crown's shadow on the forest floor even in the cutaway view.
-        const shade=under&&o.id==='banyan'?library(o,s,t):art;
-        if(!shade.shadow)shade.shadow=castShadow(shade);
-        g.drawImage(shade.shadow,X-(shade.image.width>>1),Y-1);
+        if(!art.shadow)art.shadow=castShadow(art);
+        g.drawImage(art.shadow,X-(art.image.width>>1),Y-1);
       }
       return {o,art,X,Y};
     });
@@ -85,7 +82,7 @@ export function renderer(canvas,map) {
       if(o.id==='player' && map.water(o.x,o.y))g.drawImage(boat,X-19,Y-15);
       const behind=player.y<o.y && (o.y-player.y)*tile<image.height-12 &&
         Math.abs(o.x-player.x)*tile<image.width*.37;
-      if(behind && image.height>38 && !s.deck && !s.climb)g.globalAlpha=under&&o.id==='banyan'?.75:.4;
+      if(behind && image.height>38 && !s.deck && !s.climb)g.globalAlpha=.4;
       g.drawImage(image,X-(image.width>>1),Y-image.height);
       g.globalAlpha=1;
       if(o.id==='treehouse'){

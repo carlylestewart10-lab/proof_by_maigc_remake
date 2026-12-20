@@ -5,6 +5,7 @@ import {greyhaven} from './content/places/greyhaven.js';
 import {renderer} from './art/scene.js';
 import {makeMap} from './game/terrain.js';
 import {closest} from './game/navigation.js';
+import {nearLadder} from './game/platforms.js';
 import {newGame,loadGame,packSave,saveKey} from './game/state.js';
 import {advance,walkTo,interact,stop} from './game/play.js';
 import {panels} from './ui/panels.js';
@@ -63,6 +64,7 @@ function handle(message) {
   sound('item');
 }
 function use() {
+  if(s.climb || (map.exploring && nearLadder(map,s)))return;
   stop(s);
   const o=closest(map,s);
   handle(o?interact(s,o):'Move closer to an object.');

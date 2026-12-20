@@ -34,7 +34,7 @@ export const groups = {
     barley: {name: 'Barley', gatherable: true, yields: 'grain'}
   },
   structures: {
-    treehouse:{name:'Treehouse ladder',solid:true,size:[2,1]},
+    treehouse:{name:'Treehouse',solid:true,scenery:true,size:[2,1]},
     mooring:{name:'Moored raft',scenery:true},
     boatgear:{name:'Fishing gear',scenery:true},
     canoe:{name:'Dugout canoe',scenery:true},

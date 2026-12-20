@@ -11,31 +11,36 @@ export const sameLevel=(a,b)=>a===b || (!a&&!b) || !!(a?.network && a.network===
 export function ladderPoint(home,deck){
   return {x:home.x,y:home.y+(deck?-4.5:.5)};
 }
-export function climb(s,home){
-  if(s.climb)return;
-  s.route=[];s.target=null;
-  const foot=ladderPoint(home,false),top=ladderPoint(home,true);
-  s.climb={home,steps:s.deck?[top,foot]:[foot,top]};
+// A ladder is a narrow vertical connector, not an interaction target.
+export function nearLadder(map,s){
+  return map.near(s.player.x,s.player.y,6).find(o=>o.id==='treehouse' && (!s.deck||sameLevel(s.deck,o)) &&
+    Math.abs(s.player.x-o.x)<=.55 && Math.abs(s.player.y-ladderPoint(o,s.deck).y)<=.5);
 }
-export function automaticLadder(map,s,dy){
+export function onLadder(home,x,y){
+  return Math.abs(x-home.x)<.01 && y>=ladderPoint(home,true).y && y<=ladderPoint(home,false).y;
+}
+
+// The same vertical movement keys control entry, progress and reversal.
+// Returning true consumes movement while the player is on a ladder.
+export function moveOnLadder(map,s,dy,dt){
   const p=s.player;
-  const homes=map.objects.filter(o=>o.id==='treehouse' && (!s.deck||sameLevel(s.deck,o)));
-  const near=(home,r)=>Math.hypot(p.x-home.x,p.y-ladderPoint(home,s.deck).y)<r;
-  if(s.ladderCooldown && !homes.some(h=>h.uid===s.ladderCooldown&&near(h,1.15)))s.ladderCooldown=null;
-  if(!p.moving && !dy)return;
-  const home=homes.find(h=>h.uid!==s.ladderCooldown && near(h,.62));
-  if(home)climb(s,home);
-}
-export function climbStep(s,dt){
-  const {home,steps}=s.climb,p=s.player;
-  const dx=steps[0].x-p.x,dy=steps[0].y-p.y;
-  const f=Math.min(1,dt*4/Math.hypot(dx,dy));
-  p.x+=dx*f;p.y+=dy*f;p.moving=true;p.face=dy>0?'down':'up';
-  if(f===1)steps.shift();
-  if(!steps.length){
-    s.deck=s.deck?null:home;
-    s.ladderCooldown=home.uid;
-    s.climb=null;p.moving=false;p.face='down';
-    return s.deck?'On the landing. Follow bridges or walk down a ladder.':'Back on the ground.';
+  if(!s.climb){
+    if(s.deck?dy<=0:dy>=0)return false;
+    const home=nearLadder(map,s);
+    if(!home)return false;
+    const entry=ladderPoint(home,s.deck);
+    s.route=[];s.target=null;
+    s.climb=home;s.deck=null;
+    Object.assign(p,entry);
   }
+  p.moving=!!dy;
+  if(!dy)return true;
+  const home=s.climb,top=ladderPoint(home,true).y,foot=ladderPoint(home,false).y;
+  p.y=Math.max(top,Math.min(foot,p.y+dy*4*dt));
+  p.face=dy<0?'up':'down';
+  if(p.y===top||p.y===foot){
+    s.deck=p.y===top?home:null;
+    s.climb=null;
+  }
+  return true;
 }

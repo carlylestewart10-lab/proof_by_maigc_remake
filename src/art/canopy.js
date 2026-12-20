@@ -35,12 +35,12 @@ function trunk(p,r,h,w){
     for(let i=0;i<6;i++)box(j,-12-r()*(h-12),1,6,'#3e302b');
   }
 }
-export function banyan(o,frame=0,s,under=false){
+export function banyan(o,frame=0){
   const r=rng(193+o.variant*391),h=132+Math.floor(r()*60);
   return sprite(174,254,p=>{
     trunk(p,r,h,7+o.variant%4);
     const {line,box}=p;
-    // Hanging lianas remain in view when the camera is beneath the crown.
+    // Long lianas hang from the crown.
     for(let i=0;i<3;i++){
       const x=(i-1)*23+(r()-.5)*8, len=h*.45+r()*45;
       for(let j=0;j<len;j+=2){
@@ -49,14 +49,8 @@ export function banyan(o,frame=0,s,under=false){
         if(j%14===0)box(a-2,-h+18+j,5,3,'#53734a');
       }
     }
-    if(under){
-      // Sparse high branches frame the cutaway, so trunks never look sawn off.
-      leaves(p,r,0,-h-4,15,8,o.variant%3);
-      for(const d of [-1,1])leaves(p,r,d*30,-h*.87,15,7,(o.variant+1)%3);
-    }else{
-      for(const d of [-1,1])leaves(p,r,d*34,-h+10,38,23,o.variant%3);
-      leaves(p,r,-4,-h-8,47,31,(o.variant+1)%3);
-    }
+    for(const d of [-1,1])leaves(p,r,d*34,-h+10,38,23,o.variant%3);
+    leaves(p,r,-4,-h-8,47,31,(o.variant+1)%3);
     if(o.monkey)monkey(p,h,frame);
   });
 }
@@ -82,14 +76,14 @@ export function fern(o){
   });
 }
 
-export function treehouse(o,n,s,under=false){
+export function treehouse(o){
   const r=rng(442+o.variant*653);
   return sprite(212,206,p=>{
     const {box,line,poly}=p;
     trunk(p,r,157,17);
     for(const d of [-1,1]){
-      if(!under){leaves(p,r,d*59,-130,38,24,o.variant%3);
-      leaves(p,r,d*34,-163,43,28,(o.variant+1)%3);}
+      leaves(p,r,d*59,-130,38,24,o.variant%3);
+      leaves(p,r,d*34,-163,43,28,(o.variant+1)%3);
       line(d*10,-14,d*58,-70,ink,9);
       line(d*10,-14,d*58,-70,'#855739',5);
     }

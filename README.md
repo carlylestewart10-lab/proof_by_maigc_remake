@@ -41,7 +41,7 @@ Progress and unfinished drafts are saved in local browser storage when available
 
 Sail away from Greyhaven to load the new island. For testing, use **Settings → Explore Crescent Bay** or build the direct preview with `node tools/pack.mjs --crescent`. Both builds include both maps. Settings lets you switch back. Each island remembers its own position.
 
-Start at the boat landing and speak to the three boatsmen. Follow the trails (or explore off them) through the deep jungle. Walk into a ladder to ascend automatically, cross the rope bridges using normal movement, and approach another ladder to descend. The camera reveals the forest floor beneath the high canopy. The rootbound passage in the northern cliff is locked until a later chapter. The island has no proof tasks yet.
+Start at the boat landing and speak to the three boatsmen. Follow the trails (or explore off them) through the deep jungle. At a ladder, hold **W** (or ↑) to climb and **S** (or ↓) to descend; releasing the key stops you. Cross the rope bridges using normal movement. The rootbound passage in the northern cliff is locked until a later chapter. The island has no proof tasks yet.
 
 ## Architecture
 

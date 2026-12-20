@@ -46,12 +46,11 @@ function frame(o,t) {
 
 export function spriteLibrary() {
   const cache=new Map();
-  return (o,s,t,under=false) => {
-    under=under && ['banyan','treehouse'].includes(o.id);
+  return (o,s,t) => {
     const n=o.repair?Number(helped(s,o.repair)):frame(o,t);
-    const key=[o.id,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book,under].join('/');
+    const key=[o.id,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book].join('/');
     if (!cache.has(key)) {
-      let image=sprites[o.id](o,n,s,under);
+      let image=sprites[o.id](o,n,s);
       // Mirror once so hit tests, the map and shadows share the same pixels.
       if ((o.face==='left') || (o.id==='cow' && !o.moving && o.variant===1)) {
         const g=surface(image.width,image.height);

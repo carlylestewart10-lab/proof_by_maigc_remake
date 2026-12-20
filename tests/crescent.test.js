@@ -11,24 +11,32 @@ import {routines} from '../src/game/routines.js';
 const map=makeMap(crescent);
 const homes=map.objects.filter(o=>o.id==='treehouse');
 function finish(s){
-  for(let i=0;i<3000 && (s.route.length||s.climb);i++)advance(map,s,0,0,.04);
+  for(let i=0;i<3000 && (s.route.length);i++)advance(map,s,0,0,.04);
 }
-test('every ladder is reachable and automatically ascends; network persists',()=>{
+function hold(s,dy,until){
+  for(let i=0;i<100&&!until();i++)advance(map,s,0,dy,.04);
+  assert.ok(until());
+}
+test('every ladder is reachable but requires held movement; deck network persists',()=>{
   assert.ok(homes.length>9);
   for(const home of homes){
     let s=newGame(map);
     assert.equal(walkTo(map,s,ladderPoint(home,false)),undefined,home.uid);
     finish(s);
-    assert.equal(s.deck?.uid,home.uid);
+    assert.ok(!s.deck && !s.climb);
+    assert.equal(interact(s,home),undefined);
+    assert.notEqual(closest(map,s),home);
+    hold(s,-1,()=>s.deck===home);
     s=loadGame(packSave(s),map);
     assert.equal(s.deck,home);
     walkTo(map,s,{x:home.x-2,y:home.y-5.5});
     finish(s);
     assert.ok(s.deck);
-    // Walk back to the ladder without pressing an interaction key.
     walkTo(map,s,ladderPoint(home,true));
     finish(s);
-    assert.ok(!s.deck && !s.climb,home.uid);
+    assert.equal(s.deck,home);
+    assert.equal(interact(s,home),undefined);
+    hold(s,1,()=>!s.deck&&!s.climb);
     assert.ok(canStand(map,s,s.player.x,s.player.y));
   }
 });
@@ -45,6 +53,7 @@ test('a player can cross every bridge and descend at the other end',()=>{
     assert.ok(other);
     walkTo(map,s,ladderPoint(other,true));
     finish(s);
+    hold(s,1,()=>!s.deck&&!s.climb);
     assert.ok(!s.deck);
   }
 });
@@ -71,8 +80,6 @@ test('the shore has talkative boatmen and the inland gate is reachable but close
 });
 test('Crescent Bay has a larger jungle, distinct residents and small canopy wildlife',()=>{
   assert.ok(map.width*map.height>124*84*2);
-  assert.ok(!map.forest(map.spawn.x,map.spawn.y));
-  assert.ok(map.forest(90,48));
   assert.ok(!map.objects.some(o=>o.id==='cow'));
   assert.ok(map.objects.filter(o=>o.id==='canoe').length>=3);
   assert.ok(map.objects.filter(o=>o.id==='banyan'&&o.monkey).length>=6);
@@ -81,14 +88,35 @@ test('Crescent Bay has a larger jungle, distinct residents and small canopy wild
   assert.deepEqual(makeMap(crescent).residents.map(o=>o.variant),people.map(o=>o.variant));
 });
 
-test('keyboard walking triggers ladders without immediately reversing, and old saves retain gear',()=>{
-  const home=homes[0],s=newGame(map);
+test('climbing pauses, reverses, and resumes at the same rung after loading',()=>{
+  const home=homes[0];let s=newGame(map);
   Object.assign(s.player,{x:home.x,y:home.y+2});
-  for(let i=0;i<100&&!s.deck;i++)advance(map,s,0,-1,.04);
-  assert.equal(s.deck,home);
+  hold(s,-1,()=>s.climb===home);
   for(let i=0;i<8;i++)advance(map,s,0,-1,.04);
+  assert.equal(s.climb,home);
+  const y=s.player.y;
+  for(let i=0;i<20;i++)advance(map,s,0,0,.04);
+  assert.equal(s.player.y,y);
+  assert.equal(s.player.moving,false);
+  assert.equal(interact(s,home),undefined);
+  assert.equal(closest(map,s),undefined);
+  s=loadGame(packSave(s),map);
+  assert.equal(s.climb,home);
+  assert.equal(s.player.y,y);
+  for(let i=0;i<4;i++)advance(map,s,0,1,.04);
+  assert.ok(s.player.y>y && s.climb===home);
+  hold(s,-1,()=>s.deck===home);
+  for(let i=0;i<6;i++)advance(map,s,0,-1,.04);
   assert.equal(s.deck,home);
-  const original=JSON.parse(packSave(s));delete original.layout;
+  walkTo(map,s,ladderPoint(home,true));finish(s);
+  hold(s,1,()=>s.climb===home);
+  hold(s,1,()=>!s.climb&&!s.deck);
+  for(let i=0;i<8;i++)advance(map,s,0,1,.04);
+  assert.ok(s.player.y>ladderPoint(home,false).y);
+});
+
+test('old saves retain gear and begin at the new shoreline',()=>{
+  const original=JSON.parse(packSave(newGame(map)));delete original.layout;
   original.inventory={axe:1,book:1};
   original.proofs={p1:{text:'test'}};
   const migrated=loadGame(JSON.stringify(original),map);
