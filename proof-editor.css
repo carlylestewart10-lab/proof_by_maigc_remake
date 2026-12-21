@@ -24,14 +24,15 @@
 #ed-proof button.line:active{transform:none}
 .proof-editor .line{display:flex;align-items:center;text-align:left;border:1px solid transparent;width:100%;box-shadow:none;color:var(--ink);background:none;gap:9px;padding:5px 9px;min-height:39px;position:relative}
 .proof-editor .line .math{flex:1;min-width:0}
+.proof-editor .case-label{flex:none;white-space:nowrap;color:#856546;font:bold 12px var(--serif)}
 .proof-editor .line .num{min-width:24px;text-align:center;font:italic 15px Georgia;color:#856546}
 .proof-editor .line.past{color:#775a41}
 .proof-editor .line.selected,.proof-editor .line.selected:hover{background:#f4cc79;border-color:#90612c;color:#392414}
 .proof-editor .line.selected .num{color:#6a360e;font-weight:bold}
 .proof-editor .line.future{color:var(--muted)}
 .proof-editor .branch{position:relative;z-index:1;align-self:stretch;justify-self:start;margin-block:5px;width:10px;border:2px solid #824827;border-right:0;pointer-events:none}
-.proof-editor .gap{height:86px;position:relative;display:flex;align-items:center;overflow:hidden;min-height:0}
-.proof-editor .gap span{width:100%;height:61px;max-height:100%;background:repeating-linear-gradient(transparent 0 29px,#94663b33 29px 30px);border-top:1px solid #94663b33}
+.proof-editor .gap{height:56px;position:relative;display:flex;align-items:center;overflow:hidden;min-height:0}
+.proof-editor .gap span{width:100%;height:31px;max-height:100%;background:repeating-linear-gradient(transparent 0 29px,#94663b33 29px 30px);border-top:1px solid #94663b33}
 #ed-desk{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;padding:18px 16px}
 #ed-bar{display:grid;gap:9px}
 .proof-editor .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:5px}
@@ -64,7 +65,7 @@
   .proof-editor .part .math{font-size:16px}
   #ed-proof{--indent:14px;--margin:23px}
   .proof-editor .line{gap:4px;padding-inline:2px}.proof-editor .line .num{min-width:19px}
-  .proof-editor .math,.proof-editor .line,.proof-editor .given{font-size:18px}.proof-editor .gap{height:72px}
+  .proof-editor .math,.proof-editor .line,.proof-editor .given{font-size:18px}.proof-editor .gap{height:42px}
 }
 @media(max-width:420px){
   .proof-editor{grid-template-columns:minmax(0,1fr) 105px;gap:6px}

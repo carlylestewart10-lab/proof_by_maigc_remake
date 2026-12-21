@@ -32,6 +32,16 @@ function drawTabs(host,pending,switchPart){
 export function drawProof(area,tabs,s,ui){
   drawTabs(tabs,s.pending,ui.switchPart);
   area.replaceChildren();
+  // Recover case labels from the checked inference references. This also
+  // works for nested cases and cases completed in reverse tab order.
+  const cases=new Map();
+  for(const line of s.lines){
+    if(line.rule!=='∨E')continue;
+    line.refs.slice(1).forEach((ref,side)=>{
+      const assumption=s.lines[ref-1]?.start;
+      if(assumption)cases.set(assumption,'Case '+(side+1));
+    });
+  }
   const stack=[];
   let rows=0;
   function place(node){
@@ -54,6 +64,7 @@ export function drawProof(area,tabs,s,ui){
     const math=make('span','math',text);
     math.style.paddingLeft='calc(var(--indent) * '+stack.length+')';
     line.append(math);
+    if(cases.has(num))line.append(make('span','case-label',cases.get(num)));
     place(line);
   }
   s.lines.forEach((l,i)=>{

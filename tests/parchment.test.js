@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {exercises} from '../src/parchment/exercises.js';
+import {logic} from '../src/parchment/logic.js';
 import {start,step} from '../src/verifier/editor.js';
 import {drawProof,animateMatch,animateEdit} from '../src/parchment/proof.js';
 
@@ -44,6 +45,21 @@ test('all brackets use the same capped stroke while pending and after a match',t
   assert.deepEqual(draw(step(problem,ready,{type:'match'})),['2 / 4','1 / 5']);
 });
 
+test('completed case brackets are labelled even when the second case is solved first',t=>{
+  globalThis.document={createElement:element};
+  t.after(()=>{delete globalThis.document;});
+  const p=logic.find(x=>x.level===10);
+  const actions=[{type:'given',index:0},{type:'cases',refs:[1]},
+    {type:'switch',index:0},{type:'match'},{type:'match'}];
+  const s=actions.reduce((state,a)=>step(p,state,a),start(p));
+  assert.ok(s.done);
+  const area=element();
+  drawProof(area,element(),s,{selected:[],available:()=>false});
+  const labels=area.children.filter(x=>x.children.some(c=>c.className==='case-label'));
+  assert.deepEqual(labels.map(x=>[x['data-line'],x.children.at(-1).textContent]),
+    [[2,'Case 1'],[4,'Case 2']]);
+});
+
 test('matching contracts the grid rows and overlaps the formulas in one continuous motion',async t=>{
   globalThis.window={matchMedia:()=>({matches:false})};
   t.after(()=>{delete globalThis.window;});
@@ -55,8 +71,8 @@ test('matching contracts the grid rows and overlaps the formulas in one continuo
       animate(frames,options){effects.push({name,frames,options});return {finished:Promise.resolve()};}
     };
   }
-  const fact=node('fact',30,29),goal=node('goal',155,29);
-  const row=node('row',149,39),gap=node('gap',63,86);
+  const fact=node('fact',30,29),goal=node('goal',125,29);
+  const row=node('row',119,39),gap=node('gap',63,56);
   const area={querySelector:selector=>({
     '[data-line="1"] .math':fact,'.goal .math':goal,'.goal':row,'.gap':gap
   })[selector]};
@@ -64,11 +80,11 @@ test('matching contracts the grid rows and overlaps the formulas in one continuo
   assert.equal(effects.length,4);
   const [fold,contract,overlap,light]=effects;
   assert.equal(fold.name,'gap');
-  assert.equal(fold.frames[0].height,'86px');
+  assert.equal(fold.frames[0].height,'56px');
   assert.equal(fold.frames.at(-1).height,'0px');
   assert.equal(contract.name,'row');
   assert.equal(contract.frames.at(-1).height,'0px');
-  assert.deepEqual(fold.frames,[{height:'86px'},{height:'0px'}]);
+  assert.deepEqual(fold.frames,[{height:'56px'},{height:'0px'}]);
   assert.deepEqual(contract.frames,[{height:'39px'},{height:'0px'}]);
   assert.equal(goal.style.position,'absolute');
   assert.equal(row.style.minHeight,'0');
