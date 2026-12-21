@@ -42,22 +42,37 @@ test('all seven lessons can be solved through the shared tutorial controls',t=>{
     ()=>{given(0);given(1);line(1);line(2);click('imp');click('match');},
     ()=>{given(1);line(1);goal();click('imp');given(0);click('match');},
     ()=>{
-      goal();click('imp');
-      assert.equal(el('assumption').hidden,false);
-      el('formula').value='Q';el('assumption').onsubmit({preventDefault(){}});
-      assert.equal(el('match').disabled,true);
-      line(2);click('imp');click('match');
+      goal();click('imp');given(0);line(1);line(2);click('and');click('match');
     }
   ];
   lessons.forEach((p,i)=>{
     finished=null;const session=makeSession(p);editor.open(p,session);
-    assert.equal(el('copy').hidden,true);
+    assert.equal(el('copy').hidden,!p.actions.includes('copy'));
     assert.equal(el('match').disabled,true);
     flows[i]();
     assert.ok(finished?.done,'Page '+(i+1));
     assert.ok(verify(p,finished.lines).accepted);
     assert.deepEqual(makeSession(p,session.actions).now,finished);
   });
+});
+
+test('page seven accepts both directions after opening the implication',t=>{
+  const el=fixture(t),editor=proofEditor(el('editor'),{autoSelectGivens:false});
+  const goal=()=>el('proof').children.find(e=>e.className==='line goal').onclick();
+  for(const backwards of [false,true]){
+    editor.open(lessons[6]);
+    assert.ok(el('assumption').hidden&&el('givens').children[0].disabled);
+    goal();el('imp').onclick();
+    if(backwards){
+      goal();el('and').onclick();el('match').onclick();el('givens').children[0].onclick();
+    }else{
+      el('givens').children[0].onclick();
+      for(const n of [1,2])el('proof').children.find(e=>e['data-line']===n).onclick();
+      el('and').onclick();
+    }
+    el('match').onclick();
+    assert.ok(editor.snapshot.done);
+  }
 });
 
 test('backward conjunction only splits a selected goal, in the tutorial and sandbox',t=>{

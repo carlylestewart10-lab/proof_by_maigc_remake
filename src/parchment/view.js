@@ -9,11 +9,8 @@ import {markup} from './markup.js';
 // Keep lesson-specific restrictions out of the proof kernel.
 function advance(problem,state,action){
   if(problem.actions&&!problem.actions.includes(action.type))throw Error('Use the method described on the information page.');
-  if(problem.guidedAssumption){
-    if(action.type==='intro'&&state.pending.length)throw Error('Use Assume to open the inner bracket.');
-    if(action.type==='assume'&&(state.pending.length!==1||action.text.trim()!==problem.guidedAssumption))
-      throw Error(state.pending.length?'Type '+problem.guidedAssumption+' in the assumption field.':'Select the goal and press → first.');
-  }
+  if(problem.openFirst&&!state.pending.length&&action.type!=='intro')
+    throw Error('Select the goal and press → first.');
   return step(problem,state,action);
 }
 
@@ -56,12 +53,16 @@ function help(){
   if(current()?.complete)return 'This part is proved. Select the unfinished tab to continue.';
   if(canMatch())return problem.actions&&!problem.remindMatch?'The two statements agree.':'Press Match to join the two expressions.';
   const [a,b]=selected.map(r=>context.facts.get(r)),goal=active();
-  if(manual()&&problem.actions)return selected.length===1&&selected[0]===s.lines.length&&!onGoal?'Press → to close the bracket.':'Select only the last line inside the bracket. Click again to deselect.';
   if(problem.actions){
     const method=problem.actions;
-    if(method.includes('assume')){
-      if(s.pending.length)return 'Type '+problem.guidedAssumption+' and press Assume.';
-      return onGoal?'Press → to open the outer bracket.':'Select the goal below the gap.';
+    if(problem.openFirst){
+      if(!s.pending.length)return onGoal?'Press → to assume T.':'Select the implication below the gap.';
+      if(goal.op==='∧'){
+        if(b)return print(a)==='T'&&print(b)==='S'?'Press ∧ to join the facts.':'Select T first, then S. Click a line again to deselect it.';
+        if(a)return 'Select T followed by S. You can write S from the assumptions.';
+        return onGoal?'Press ∧ to split the goal.':'Write S and join T and S, or select the goal and press ∧.';
+      }
+      return s.goal==='S'?'Write S from the assumptions.':'Select T and press Restate to bring it to the last line.';
     }
     if(method.includes('pair')){
       if(b)return print(a)==='P'&&print(b)==='Q'?'Press ∧ to join the two facts.':'Deselect the lines, then select P followed by Q.';
@@ -222,7 +223,7 @@ function render(){
   const givens=el('givens');givens.replaceChildren();
   context.givens.forEach((f,index)=>{
     const button=make('button','given',print(f));
-    button.disabled=locked;button.title='Add given '+(index+1);
+    button.disabled=locked||!!problem.openFirst&&!s.pending.length;button.title='Add given '+(index+1);
     button.onclick=()=>run('given',{index});givens.append(button);
   });
   drawProof(el('proof'),el('parts'),s,{
@@ -237,7 +238,7 @@ function render(){
   el('imp').hidden=!!problem.actions&&!(allowed('mp')||allowed('apply')||allowed('intro')&&problem.goal.includes('→'));
   el('and').hidden=!!problem.actions&&!(allowed('pair')||allowed('split')||allowed('intro')&&problem.goal.includes('∧'));
   el('all').hidden=!!problem.actions&&!problem.goal.includes('∀');
-  el('assumption').hidden=!allowed('assume')||!!problem.guidedAssumption&&(s.pending.length!==1||canMatch());
+  el('assumption').hidden=!allowed('assume');
   el('copy').hidden=!allowed('copy');
   el('arithmetic').hidden=!peano&&!hasEquality(context.target)&&!context.givens.some(hasEquality);
   el('definition').hidden=!peano;

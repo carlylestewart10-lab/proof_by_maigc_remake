@@ -21,10 +21,10 @@ export const lessons=[
   {givens:['P','P → Q'],goal:'Q',actions:['given','apply','match'],
     info:['You can use the same implication backwards. If P would give you Q, it is enough to prove P.',
       'Write P → Q from the assumptions. Select that line and the goal Q, then press →. What can you use to prove your new goal?']},
-  {givens:[],goal:'P → (Q → Q)',guidedAssumption:'Q',actions:['intro','assume','close','match'],
-    info:['To prove P → (Q → Q), suppose P is true and try to prove Q → Q. Select the goal and press →. The bracket shows where you may use P.',
-      'Now work forwards. Type Q and press Assume to open a second bracket. You already have Q inside it.',
-      'Select that last line and press →. This closes the inner bracket and gives you Q → Q. Each temporary assumption is available only inside its own bracket.']}
+  {givens:['S'],goal:'T → (T ∧ S)',openFirst:true,actions:['intro','given','pair','split','copy','switch','match'],
+    info:['You know S. To prove T → (T ∧ S), suppose T is true and show that T ∧ S follows.',
+      'Select the goal and press →. This opens a bracket. You can use T anywhere inside it.',
+      'Now prove T ∧ S in whichever way you like. You can join two facts or split the goal into two parts.']}
 ];
 
 // Crescent Bay has two existing quests but its dedicated curriculum is
