@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {obscures,opacityCap,occlusionPass,opacityAt} from '../src/art/occlusion.js';
+import {obscures,opacityCap,occlusionPass,occlusionLayer,opacityAt} from '../src/art/occlusion.js';
 
 const art=(w,h,opaque=true)=>({image:{width:w,height:h},mask:new Uint8Array(w*h*4).fill(opaque?255:0)});
 const hero={o:{id:'player'},X:80,Y:80,art:art(25,34)};
@@ -9,6 +9,8 @@ test('only actual scenery pixels in the hero window fade; NPCs never fade',()=>{
   for(const id of ['banyan','palm','treehouse','fern'])assert.equal(obscures(hero,{...entry,o:{id}}),true);
   for(const id of ['islander','boatman','elder','woodcutter','cow','snake'])
     assert.equal(obscures(hero,{...entry,o:{id}}),false);
+  // The renderer supplies draw order, including a deck with a lifted anchor.
+  assert.equal(obscures(hero,{...entry,Y:70,o:{id:'treehouse'}}),true);
   assert.equal(obscures(hero,{...entry,X:300,o:{id:'banyan'}}),false);
   assert.equal(obscures(hero,{...entry,art:art(92,80,false),o:{id:'banyan'}}),false);
 });
@@ -50,6 +52,34 @@ test('a stack of foliage has the same opacity as one tree, and obeys opaque spri
 
 test('the cutaway fades smoothly from the player to unchanged scenery',()=>{
   assert.equal(opacityAt(17),opacityCap);
-  for(let i=1;i<=60;i++)assert.ok(opacityAt(i)>=opacityAt(i-1)&&opacityAt(i)-opacityAt(i-1)<.05);
-  assert.equal(opacityAt(56),1);
+  for(let i=1;i<=60;i++)assert.ok(opacityAt(i)>=opacityAt(i-1)&&opacityAt(i)-opacityAt(i-1)<.09);
+  assert.equal(opacityAt(38),1);
+  assert.ok(opacityAt(30)>.5);
+});
+
+
+// Capture the actual cached mask, including its transparent exterior.
+// No browser or graphics dependency is needed for this regression test.
+test('the mask erases only a small feathered circle, leaving the rest of a sprite untouched',t=>{
+  let pixels;
+  globalThis.document={createElement(){
+    const canvas={};
+    canvas.getContext=()=>({
+      canvas,createImageData(w,h){return {width:w,height:h,data:new Uint8ClampedArray(w*h*4)};},
+      putImageData(image){pixels=image;}
+    });
+    return canvas;
+  }};
+  t.after(()=>delete globalThis.document);
+  occlusionLayer();
+  const {width:w,height:h,data}=pixels;
+  assert.deepEqual([w,h],[76,76]);
+  const alpha=(x,y)=>data[(y*w+x)*4+3];
+  const c=w/2;
+  assert.equal(alpha(c,c),Math.round(255*(1-opacityCap)));
+  assert.equal(alpha(c,c-21),alpha(c,c));
+  assert.ok(alpha(c+30,c)>0&&alpha(c+30,c)<alpha(c,c));
+  assert.equal(alpha(0,c),0);
+  assert.equal(alpha(1,1),0);
+  assert.equal(alpha(c+30,c),alpha(c,c+30));
 });

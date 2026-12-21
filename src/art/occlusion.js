@@ -1,7 +1,9 @@
 import {types} from '../content/entities.js';
 import {surface} from './pixels.js';
 
-const core=21,radius=56;
+// In source pixels: keep the whole traveller visible, then return to full
+// opacity over a short edge. A wider halo can wash out entire small trees.
+const core=21,radius=38;
 export const opacityCap=.08;
 export function opacityAt(distance){
   const t=Math.min(1,Math.max(0,(distance-core)/(radius-core)));
@@ -9,11 +11,12 @@ export function opacityAt(distance){
 }
 export const bubbleY=hero=>hero.Y-17;
 
-// Only foreground scenery can enter the cutaway. Use the outer radius so
+// The scene passes only entries drawn after the hero (including decks).
+// Use the outer radius so
 // the first visible pixel enters at full opacity, without a sudden switch.
 export function obscures(hero,entry){
   const {o,art,X,Y}=entry,group=types[o.id].group;
-  if(group==='characters'||group==='animals'||Y<=hero.Y)return false;
+  if(group==='characters'||group==='animals')return false;
   const {width:w,height:h}=art.image;
   const x=hero.X-X+(w>>1),y=bubbleY(hero)-Y+h;
   if(x< -radius||x>=w+radius||y< -radius||y>=h+radius)return false;
