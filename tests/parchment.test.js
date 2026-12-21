@@ -44,7 +44,7 @@ test('all brackets use the same capped stroke while pending and after a match',t
   assert.deepEqual(draw(step(problem,ready,{type:'match'})),['2 / 4','1 / 5']);
 });
 
-test('matching contracts the grid rows before the formulas overlap and flash',async t=>{
+test('matching contracts the grid rows and overlaps the formulas in one continuous motion',async t=>{
   globalThis.window={matchMedia:()=>({matches:false})};
   t.after(()=>{delete globalThis.window;});
   const effects=[];
@@ -68,14 +68,18 @@ test('matching contracts the grid rows before the formulas overlap and flash',as
   assert.equal(fold.frames.at(-1).height,'0px');
   assert.equal(contract.name,'row');
   assert.equal(contract.frames.at(-1).height,'0px');
-  assert.equal(contract.frames[1].offset,fold.frames[1].offset);
+  assert.deepEqual(fold.frames,[{height:'86px'},{height:'0px'}]);
+  assert.deepEqual(contract.frames,[{height:'39px'},{height:'0px'}]);
   assert.equal(goal.style.position,'absolute');
   assert.equal(row.style.minHeight,'0');
-  assert.equal(overlap.frames[1].transform,'none');
+  assert.equal(overlap.frames[0].transform,'translate(0px,0px)');
+  const middle=overlap.frames[1];
+  assert.equal(middle.offset,.9);
+  assert.equal(parseFloat(middle.transform.split(',')[1]),-39*middle.offset);
   assert.equal(overlap.frames.at(-1).transform,'translate(0px,-39px)');
   assert.equal(overlap.frames.at(-1).opacity,0);
   assert.match(light.frames[2].textShadow,/#fff9dc/);
-  assert.ok(effects.every(e=>e.options.duration===900));
+  assert.ok(effects.every(e=>e.options.duration===900&&e.options.easing==='ease-in-out'));
   window.matchMedia=()=>({matches:true});
   assert.equal(animateMatch(area,1),null);
   assert.equal(effects.length,4);

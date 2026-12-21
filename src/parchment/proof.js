@@ -80,8 +80,8 @@ export function drawProof(area,tabs,s,ui){
 
 
 // Collapse the actual grid rows. Every line and bracket below the gap
-// follows the changing layout. Only the final overlap moves the letters
-// independently, after the empty space has already folded away.
+// follows the changing layout. The gap, goal row and letters share one
+// easing curve so the expressions meet without an intermediate pause.
 export function animateMatch(area,n){
   const fact=area.querySelector('[data-line="'+n+'"] .math');
   const goal=area.querySelector('.goal .math');
@@ -99,27 +99,21 @@ export function animateMatch(area,n){
     top:(b.top-r.top)+'px',width:b.width+'px'
   });
   Object.assign(row.style,{height,minHeight:'0',paddingBlock:'0',borderBlockWidth:'0',overflow:'visible'});
-  const duration=900,fold=.70,merge=.90;
-  const options={duration,fill:'forwards'};
-  const closeGap=gap.animate([
-    {height:space,easing:'ease-in-out'},
-    {height:'0px',offset:fold},{height:'0px'}
-  ],options);
-  const closeRow=row.animate([
-    {height},{height,offset:fold,easing:'ease-in-out'},
-    {height:'0px',offset:merge},{height:'0px'}
-  ],options);
-  const offset='translate('+(a.left-b.left)+'px,'+(a.top-b.top+h)+'px)';
+  const options={duration:900,easing:'ease-in-out',fill:'forwards'};
+  const collapse=(node,height)=>node.animate([{height},{height:'0px'}],options);
+  const closeGap=collapse(gap,space);
+  const closeRow=collapse(row,height);
+  const dx=a.left-b.left,dy=a.top-b.top+h;
+  const translate=p=>'translate('+(dx*p)+'px,'+(dy*p)+'px)';
   const overlap=goal.animate([
-    {transform:'none',opacity:1},
-    {transform:'none',opacity:1,offset:fold,easing:'ease-in-out'},
-    {transform:offset,opacity:1,offset:merge},
-    {transform:offset,opacity:0}
+    {transform:translate(0),opacity:1},
+    {transform:translate(.9),opacity:1,offset:.9},
+    {transform:translate(1),opacity:0}
   ],options);
   const light=fact.animate([
     {textShadow:'none'},
-    {textShadow:'none',offset:.83},
-    {textShadow:'0 0 3px #fff9dc, 0 0 9px #fff3a6',color:'#a36c2a',offset:merge},
+    {textShadow:'none',offset:.85},
+    {textShadow:'0 0 3px #fff9dc, 0 0 9px #fff3a6',color:'#a36c2a',offset:.97},
     {textShadow:'none'}
   ],options);
   return Promise.allSettled([closeGap.finished,closeRow.finished,overlap.finished,light.finished]);
