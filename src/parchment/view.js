@@ -57,9 +57,26 @@ function help(){
     if(manual())return 'Select the last line and press → to close this assumption. If it is ⊥ you can also press ¬.';
     if(b&&((negative(a)&&same(a.left,b))||(negative(b)&&same(b.left,a))))return 'Press ¬ to derive a contradiction.';
     if(a&&onGoal&&negative(a)&&absurd(goal))return 'Press ¬ to work backwards.';
-    if(a?.op==='∨'&&problem.level>=10)return 'Press ∨ to consider both cases.';
-    if(onGoal&&negative(goal))return 'Press ¬ to assume '+print(goal.left)+'.';
+    if(b){
+      if(a.op==='→'&&same(a.left,b)||b.op==='→'&&same(b.left,a))return 'Press → to deduce the conclusion.';
+      return 'Press ∧ to join these facts in the order you selected them.';
+    }
+    if(a&&same(a,goal))return 'Press Restate to write this fact on the last line.';
+    if(a?.op==='∨'&&!onGoal)return 'Press ∨ to consider both cases.';
+    if(a?.op==='∧'&&!onGoal)return 'Press ∧ to separate this fact, or choose a second line.';
     if(onGoal&&goal.op==='∨')return 'Press ∨ to choose a side.';
+    if(!a&&negative(goal))return (onGoal?'Press':'Select the goal and press')+' ¬ to assume '+print(goal.left)+'. Then look for a contradiction.';
+    if(!a&&goal.op==='∧')return 'Select the goal and press ∧ to prove its two parts separately.';
+    if(!a&&goal.op==='→')return 'Select the goal and press → to assume '+print(goal.left)+'.';
+    if(absurd(goal)){
+      const denial=context.givens.find(f=>negative(f)&&f.left.op==='∧');
+      if(denial){
+        if([...context.facts.values()].some(f=>same(f,denial.left)))
+          return 'Select '+print(denial.left)+' and '+print(denial)+' above the gap. Press ¬.';
+        return 'Build '+print(denial.left)+' in that order. You can use facts from the outer bracket too.';
+      }
+    }
+    if(!a&&[...context.facts.values()].some(f=>same(f,goal)))return 'Select the matching fact and press Restate.';
     return problem.tip;
   }
   if(problem.actions){
@@ -293,7 +310,7 @@ function render(){
   el('and').hidden=!!problem.actions&&!(allowed('pair')||allowed('split')||allowed('intro')&&problem.goal.includes('∧'));
   el('or').hidden=!!problem.actions;
   el('not').hidden=!!problem.actions||problem.level<13;
-  el('bottom').hidden=!!problem.actions||problem.level<16;
+  el('bottom').hidden=!!problem.actions||problem.level<17;
   el('all').hidden=!!problem.level||!!problem.actions&&!problem.goal.includes('∀');
   el('assumption').hidden=problem.level<13||!allowed('assume');
   el('copy').hidden=!allowed('copy');

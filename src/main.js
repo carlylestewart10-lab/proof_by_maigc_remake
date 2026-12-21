@@ -14,7 +14,7 @@ import {renderer,sceneSteps} from './art/scene.js';
 import {makeMap,mapSteps} from './game/terrain.js';
 import {closest} from './game/navigation.js';
 import {nearLadder} from './game/platforms.js';
-import {newGame,loadDestination,loadGame,packSave,saveKey} from './game/state.js';
+import {newGame,loadDestination,loadGame,packSave,saveKey,restoreJourney} from './game/state.js';
 import {advance,walkTo,interact,stop} from './game/play.js';
 import {panels} from './ui/panels.js';
 import {controls} from './ui/controls.js';
@@ -68,8 +68,7 @@ try {
   if(map.exploring&&!s.cave){
     const other=map.id==='crescent'?underhaven:crescent;
     const saved=JSON.parse(localStorage.getItem(keyFor(other))||'null');
-    const stage=saved?.passageVersion===2?saved.passage:undefined;
-    if(stage!=null && stage>(s.passage??-1))s.passage=stage;
+    restoreJourney(s,saved);
   }
 }
 catch {s=newGame(map);storage=false;}
@@ -80,6 +79,7 @@ if(cavePreview&&s.cave&&s.passage==null){
 }
 const freshPreview=preview&&s.bay&&s.bay.phase==='unseen';
 if(freshPreview){
+  s.inventory.book=1;
   s.bay.phase='healed';
   s.passage??=0;
   Object.assign(s.player,{x:98,y:64});
@@ -128,10 +128,15 @@ async function throughDoor(id){
   input.changePlace();
   scene.draw(s,performance.now()/1000);
 }
-async function gravity(){
+async function gravity(firstCrossing=false){
   if(turning||ui.mode||s.flight||!gravityDestination(map))return;
-  if(s.bay&&!bootsOn(s)){ui.toast('You need the inventor’s boots and a stable crossing.');return;}
-  if(s.deck||s.climb||map.water(s.player.x,s.player.y)){ui.toast('Stand on solid ground before turning over.');return;}
+  if(s.bay&&!bootsOn(s)){ui.toast(s.inventory.boots?'Make your first crossing through the hollow tree.':'You need Bartholomew’s boots.');return;}
+  if(firstCrossing){
+    const hollow=map.objects.find(o=>o.id==='hollow');
+    s.deck=s.climb=null;
+    Object.assign(s.player,{x:hollow.x,y:hollow.y+1});
+    scene.draw(s,performance.now()/1000);
+  }else if(s.deck||s.climb||map.water(s.player.x,s.player.y)){ui.toast('Stand on solid ground before turning over.');return;}
   turning=true;
   try{
     stop(s);save();
@@ -184,10 +189,10 @@ function use() {
 }
 
 const ui=panels(s,map,scene,{
-  visit,save,restart,sound,toggleSound,use,travel:point=>handle(walkTo(map,s,point))
+  visit,save,restart,sound,toggleSound,use,firstCrossing:()=>gravity(true),travel:point=>handle(walkTo(map,s,point))
 });
 const gravityButton=document.getElementById('gravity-turn');
-gravityButton.onclick=gravity;
+gravityButton.onclick=()=>gravity();
 const input=controls(canvas,map,scene,s,ui,{handle,save,use,gravity,locked:()=>turning});
 stageActors(map,s);positionMonkey(map,s);scene.draw(s,0);
 if(freshPreview&&s.passage===0)handle(passageInteraction(s,{id:'healer'}));

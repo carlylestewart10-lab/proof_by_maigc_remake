@@ -18,7 +18,7 @@ function fixture(t){
   function node(){
     return {style:{},children:[],append(...kids){this.children.push(...kids);},
       replaceChildren(){this.children=[];},setAttribute(k,v){this[k]=v;},
-      querySelector(q){return q.startsWith('#ed-')?el(q.slice(4)):null;},scrollIntoView(){}};
+      querySelector(q){return q.startsWith('#ed-')?el(q.slice(4)):null;},focus(){},value:"",scrollIntoView(){}};
   }
   globalThis.document={getElementById:el,createElement:node};
   globalThis.window={addEventListener(){}};
@@ -116,4 +116,29 @@ test('the game separates tree, instructions and editor and grants credit only fo
   assert.equal(s.proofs.p1.villager,'woodcutter');
   assert.equal(s.drafts.p1,undefined);
   assert.equal(reply.title,'A steady hand');
+});
+
+test('every island lesson is solvable with the controls on its parchment',async t=>{
+  const {logic}=await import('../src/content/logic.js');
+  const {solutions}=await import('./bay-proofs.js');
+  const el=fixture(t),editor=proofEditor(el('editor'),{autoSelectGivens:false});
+  const click=id=>{assert.ok(!el(id).hidden&&!el(id).disabled,id);el(id).onclick();};
+  for(const [i,p] of logic.entries()){
+    editor.open(p);
+    for(const action of solutions[i]){
+      const {type,refs=[],side,text}=action;
+      if(type==='given'){el('givens').children[action.index].onclick();continue;}
+      for(const n of refs)el('proof').children.find(e=>e['data-line']===n).onclick();
+      if(['intro','apply','explode','choose'].includes(type))
+        el('proof').children.find(e=>e.className==='line goal').onclick();
+      const goal=editor.snapshot.goal;
+      const op=type==='intro'?(goal.startsWith('¬')?'not':goal.includes('→')?'imp':'and'):
+        type==='mp'?(refs.some(n=>editor.snapshot.lines[n-1].text.startsWith('¬'))?'not':'imp'):
+        {apply:'not',explode:'bottom',pair:'and',split:'and',cases:'or',either:'or',choose:'or',match:'match'}[type];
+      click(op);
+      if(text)el('choices').children[0].value=text;
+      if(side!=null)el('choices').children[side+(text?1:0)].onclick();
+    }
+    assert.ok(editor.snapshot.done,'Page '+p.level);
+  }
 });

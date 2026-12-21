@@ -1,3 +1,5 @@
+import {scenes} from '../content/passage.js';
+import {passageResult} from './passage.js';
 import {tasks} from '../content/dialogue.js';
 import {nextPage,proficiency} from '../content/proficiencies.js';
 import {types} from '../content/entities.js';
@@ -5,6 +7,10 @@ import {canHelp} from './journey.js';
 import {giveReward} from './inventory.js';
 
 export const taskSpeaker=id=>tasks[id]?.speaker||id;
+export function activeTarget(s,o){
+  const target=s.task&&s.task===scenes[s.passage]?.[0]?scenes[s.passage][2]:taskSpeaker(s.task);
+  return !!target&&(target===o.id||target===o.name);
+}
 export const taskName=id=>types[taskSpeaker(id)]?.name||'';
 
 export function offer(s,id,title) {
@@ -23,6 +29,7 @@ export function offer(s,id,title) {
 }
 
 export function taskResult(s,id,gain) {
+  if(s.exploring&&s.passage!=null)return passageResult(s,id,gain);
   if(id==='fisher')s.sailing=true;
   if(id==='extractVenom'||id==='venomWard')s.bay.poisoned=false;
   if(id==='venomWard'){s.visits.healer=0;s.passage=0;}

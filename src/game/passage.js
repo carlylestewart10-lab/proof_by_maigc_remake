@@ -1,6 +1,7 @@
 import {types} from '../content/entities.js';
 import {attempt} from './monkey.js';
-import {scenes,voices,order,revelation} from '../content/passage.js';
+import {nextPage,proficiency} from '../content/proficiencies.js';
+import {scenes,voices,order,revelation,interludes} from '../content/passage.js';
 
 export const bootsOn=s=>s.passage>order.trunk;
 export const doorOpen=s=>s.passage>=(s.bay?scenes.length:order.upper);
@@ -33,6 +34,48 @@ const asides={
   'Neighbour':'I could swear I heard him ask for a pillow.',
   'Mourner':'Do you think he knows we can hear him?'
 };
+export function passageTask(s){
+  const step=scenes[s.passage];
+  if(!step||s.cave||step[1]!== (s.bay?'crescent':'underhaven'))return null;
+  return nextPage(s)?.task??null;
+}
+
+function proofOffer(s,key,action){
+  const node=nextPage(s);
+  return {
+    action:s.task===key?'Resume proof':action,
+    note:'Page '+node.id.slice(1)+' · +'+node.weight+'% Propositional Logic',
+    accept(){
+      if(passageTask(s)!==key||nextPage(s)!==node)return false;
+      s.inventory.book=1;
+      s.task=key;
+      return true;
+    }
+  };
+}
+
+function finish(s){
+  const scene=scenes[s.passage],key=scene[0],result=scene.slice(6);
+  s.passage++;
+  if(key==='bait')attempt(s);
+  if(key==='release'){s.inventory.boots=1;s.fallTime=0;}
+  if(key==='seal')s.inventory.seal=1;
+  if(key==='voice')return sequence(s,result,{action:'Enter the cave',next:()=>({destination:'cave'})});
+  if(key==='trunk')return {...sequence(s,result),crossing:true};
+  return sequence(s,result,{note:passageObjective(s).text});
+}
+
+export function passageResult(s,key,gain){
+  const note='+'+gain+'% Propositional Logic · '+proficiency(s)+'%';
+  if(passageTask(s)===key){
+    const offer=proofOffer(s,key,'Continue');
+    s.task=key;
+    return {...speech(s,interludes[key]),...offer,note};
+  }
+  const reply=finish(s);
+  return {...reply,note:[note,reply.note].filter(Boolean).join(' · ')};
+}
+
 export function passageInteraction(s,o){
   if(s.cave){
     if(o.id==='caveExit')return {destination:'crescent'};
@@ -51,19 +94,13 @@ export function passageInteraction(s,o){
   }
   const i=s.passage,step=scenes[i];
   if(step && passageObjective(s).targets?.includes(o.name||o.id)){
-    const [key,,,,lines,action,...result]=step;
+    const [key,,,,lines,action]=step;
     if(key==='chase'||(key==='bait'&&!s.bay.monkeyFled)){
       attempt(s);
       return;
     }
-    function finish(){
-      s.passage=i+1;
-      if(key==='bait')attempt(s);
-      if(key==='release'){s.inventory.boots=1;s.fallTime=0;}
-      if(key==='seal')s.inventory.seal=1;
-      if(key==='voice')return sequence(s,result,{action:'Enter the cave',next:()=>({destination:'cave'})});
-      return sequence(s,result,{note:passageObjective(s).text});
-    }
+    const end=passageTask(s)===key?proofOffer(s,key,action):{action,next:()=>finish(s)};
+    if(s.task===key&&end.accept)return {...speech(s,lines.at(-1)),...end};
     if(key==='treaty'){
       const choices=[
         ['Sign together','Beatrice','One pen each. On the count of three.'],
@@ -71,11 +108,11 @@ export function passageInteraction(s,o){
         ['Award the island to the chicken','Beatrice','She’s already eaten the first draft. Try again.']
       ];
       const negotiate=()=>({...speech(s,lines[2]),choices:choices.map(([label,who,text],j)=>({
-        label,next:()=>({...speech(s,[who,text]),action:j===2?'Try again':action,next:j===2?negotiate:finish})
+        label,next:()=>({...speech(s,[who,text]),...(j===2?{action:'Try again',next:negotiate}:end)})
       }))});
       return sequence(s,lines.slice(0,2),{next:negotiate});
     }
-    return sequence(s,lines,{action,next:finish});
+    return sequence(s,lines,end);
   }
   if(o.funeral && asides[o.name])return {title:o.name,speaker:{id:'islander',variant:o.variant},text:asides[o.name]};
   if(o.name==='Oswald')return speech(s,['Oswald',i>=order.treaty?'I’ve been practising my signature.':'If the doctor comes back, tell him I’ve made a full recovery.']);

@@ -13,6 +13,20 @@ function arrivalInventory(map,inventory){
   return bag;
 }
 
+// A saved position belongs to its own side, but a later chapter stage
+// must bring its spellbook and inventory with it when reopening the file.
+export function restoreJourney(state,saved){
+  if(saved?.passageVersion!==2||saved.passage==null)return;
+  const stage=state.passage??-1;
+  if(saved.passage<stage)return;
+  if(saved.passage===stage&&Object.keys(saved.proofs||{}).length<=Object.keys(state.proofs).length)return;
+  state.passage=saved.passage;
+  if(saved.inventory?.book){
+    for(const key of ['inventory','name','proofs','drafts'])state[key]=saved[key];
+  }
+  if(state.task&&!canHelp(state,state.task))state.task=null;
+}
+
 // A fresh destination imports the departure equipment and spellbook, not
 // local story flags or position. Clearing a destination uses this same path.
 export function loadDestination(storage,map,originMap) {
@@ -56,10 +70,16 @@ export function loadGame(text,map) {
   if(map.exploring)state.passage=(saved.passageVersion===2?saved.passage:[0,3,4,5,6,11,12,13,14,16,17,20,22,23,26][saved.passage])??(state.bay&&Object.values(proofs||{}).some(p=>p.villager==='venomWard')?0:undefined);
   if(state.bay && saved.bay)state.bay={...state.bay,...saved.bay};
   if (inventory.book) {
-    state.drafts = drafts;
-    state.proofs = proofs;
+    state.drafts = drafts||{};
+    state.proofs = proofs||{};
+    // Early standalone runs placed Adaria's two credits in Greyhaven slots.
+    if(state.exploring)for(const [id,target,taskName] of [['p1','p8','extractVenom'],['p2','p9','venomWard']]){
+      if(state.proofs[id]?.villager!==taskName)continue;
+      state.proofs[target]??={...state.proofs[id],id:target};
+      delete state.proofs[id];
+    }
     // Earlier v3 saves earned page one from Bram and later pages at the raft.
-    if(proofs.p1 && (!state.exploring || !proofs.p1.villager))proofs.p1.villager='woodcutter';
+    if(state.proofs.p1 && (!state.exploring || !state.proofs.p1.villager))state.proofs.p1.villager='woodcutter';
     if(task && canHelp(state,task))state.task=task;
   }
   // A rebuilt exploration map relocates old saves to the new shore, preserving items.

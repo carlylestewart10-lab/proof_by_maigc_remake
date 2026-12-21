@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {exercises} from '../src/parchment/exercises.js';
-import {logic} from '../src/parchment/logic.js';
+import {logic} from '../src/content/logic.js';
 import {start,step} from '../src/verifier/editor.js';
 import {drawProof,animateMatch,animateEdit} from '../src/parchment/proof.js';
 

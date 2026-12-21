@@ -22,6 +22,10 @@ export function workClothes(p,{coat,outfit,skin},{step,side,up,bag}){
     const x=side?d*stride*3:d*3;
     const y=stride*d>0?-2:0;
     box(x-2,y-6,5,6,ink); box(x-1,y-5,3,4,'#754632');box(x-1,y-2,3,1,'#96633b');
+    if(outfit==='traveller'&&bag.boots){
+      box(x-2,y-4,5,1,'#bd7436');box(x-1,y-4,2,1,'#ffde86');
+      box(x-1,y-2,4,1,'#bd7436');
+    }
   }
   const hem=outfit==='robe'?-1:-4;
   poly([-5,-15+dy,5,-15+dy,7,hem+dy,1,hem+dy+1,-7,hem+dy],ink);

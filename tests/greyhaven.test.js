@@ -129,7 +129,7 @@ test('only Georg gives the book and only Bram lends the axe after proof one',asy
   assert.ok(!s.removed.has(tree.uid));
   use(s,first('elder')).next();
   assert.equal(proficiency(s),0);
-  assert.equal(nodes.length,20);
+  assert.equal(nodes.length,25);
   assert.equal((await submitDraft(s,'p1',solveLesson('p1'))).accepted,false);
   assert.ok(nodes.every(n=>!available(s,n)));
   assert.ok(!use(s,first('farmer')).next);

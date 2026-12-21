@@ -39,7 +39,11 @@ export function panels(s,map,scene,actions) {
     panel.scrollTop=0;
     if(id!=='speech')el('close').focus();
   }
-  function dialog(message) {
+  async function dialog(message) {
+    if(message.crossing){
+      close();
+      await actions.firstCrossing();
+    }
     const {title,note,next,accept}=message;
     show('speech',title,message.spotlight);
     el('name-field').hidden=s.started;

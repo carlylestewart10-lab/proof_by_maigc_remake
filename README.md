@@ -16,7 +16,7 @@ Open the standalone **Proof-by-Magic.html** in a current browser. It includes th
 
 The strip at the top shows your current objective. Gold diamonds mark villagers to visit. A blue diamond marks the active proof. Choose **Offer help** to read a request. You can close the book and resume later. Each of the seven favours earns 5% in Propositional Logic, taking you to **35%**.
 
-The twenty vertices are unnamed. Seven can be completed in a fresh Greyhaven playthrough. Each has a tutorial page, followed by a separate parchment with the rules needed for that exercise. Click **?** on the parchment to reread the tutorial. Each proof must pass the mathematical verifier. Revising a proof never completes a second task.
+The 25 vertices are unnamed. Seven can be completed in a fresh Greyhaven playthrough. Each has a tutorial page, followed by a separate parchment with the rules needed for that exercise. Click **?** on the parchment to reread the tutorial. Each proof must pass the mathematical verifier. Revising a proof never completes a second task.
 
 | Control | Action |
 | --- | --- |
@@ -47,7 +47,7 @@ Arrive at the boat landing without a prescribed objective. Speak to any two boat
 
 ## Explore Underhaven
 
-Underhaven is a full-sized, 192 × 132 underside of Crescent Bay with seven settlements, glowing roots, mushrooms, dark waterways, 29 dwellings and 38 wandering residents. Open the offline build with `node tools/pack.mjs --underhaven`, or press **G** / **↻** in Crescent Bay while standing on solid ground to turn over. The same control returns you to Crescent Bay. Equipment and proofs travel with you; local scenery and story progress stay with their island. Help Bartholomew and stabilise his boots inside the hollow tree. The other side prepares in the background, so subsequent turns need no page reload. The new chapter uses dialogue actions with no new proofs or proficiency rewards. Restarting Crescent Bay resets both sides together. Build the standalone story preview with `node tools/pack.mjs --story` to open with Adaria’s invitation after her lessons. This preview has a separate save. The monkey and chicken ride on your shoulders until the conference.
+Underhaven is a full-sized, 192 × 132 underside of Crescent Bay with seven settlements, glowing roots, mushrooms, dark waterways, 29 dwellings and 38 wandering residents. Open the offline build with `node tools/pack.mjs --underhaven`, or press **G** / **↻** in Crescent Bay while standing on solid ground to turn over. The same control returns you to Crescent Bay. Equipment and proofs travel with you; local scenery and story progress stay with their island. Help Bartholomew reverse his spell and put on his boots. Proving the theorem inside the hollow tree takes you straight to Underhaven. After that, use **G** or **↻** on solid ground. The other side prepares in the background, so subsequent turns need no page reload. Restarting Crescent Bay resets both sides together. Build the standalone story preview with `node tools/pack.mjs --story` to open with Adaria’s invitation after her lessons. This preview has a separate save. The monkey and chicken ride on your shoulders until the conference.
 
 ## Visit the master
 
@@ -57,9 +57,23 @@ Enter the passage after the final exchange at the stone door. Walk up to the mas
 
 Open [the rendering study](grove.html) from the local server or use the offline build `dist/Proof-by-Magic-Groves.html`. Click to walk or use WASD. Press Space or choose **Turn over** to see the corresponding point on the other side. This small pair of maps is separate from the adventure and never reads or writes saves. [Rendering guide](docs/guide.md#rendering-a-paired-destination)
 
+## Island proofs
+
+After Greyhaven, the next 18 pages bring Propositional Logic from 35% to 100%. Starting directly on the island leaves Greyhaven’s seven pages uncredited. A paired task offers its second page immediately. You can leave the scroll and return to the highlighted vertex without losing your work.
+
+| Pages | Story | Practice |
+| --- | --- | --- |
+| 8–9 | Adaria | Prove a disjunction from either side |
+| 10–12 | Floorboards and tin cups | Work by cases |
+| 13–16 | Mirror and Bartholomew | Derive a contradiction and prove a negation |
+| 17–18 | Hollow tree and library | Use a contradiction in a proof |
+| 19–20 | Mango scar | Rule out both cases |
+| 21–22 | Brass seal | Rule out Q given P, then P given Q |
+| 23–25 | Treaty and two door wheels | Use negation within an implication, a conjunction and a proof by cases |
+
 ## Test the proof engine
 
-Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. The viewer opens on **Level 8**. Levels 8–20 cover disjunction, cases, negation and contradiction. Select a written disjunction and press ∨ to open case tabs, or select a disjunction goal and press ∨ to choose a side.
+Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. The viewer opens on **Level 8**. Levels 8–25 share the island curriculum and cover disjunction, cases, negation and contradiction. Select a written disjunction and press ∨ to open case tabs, or select a disjunction goal and press ∨ to choose a side.
 
 The original exercises follow the levels in the menu. Select one or choose **New exercise**. Exercise 1 lets you specialise a universal statement at any of three named objects. Click the first given, press ∀ and choose an object. To try a split proof, choose **6. Pairing**, select each implication goal and press →, then select the conjunction goal and press ∧. Each part opens in its own tab. To repeat a fact, select it and press **Restate**. When the final fact agrees with the current goal, press **Match** to join them. Click **?** for the other controls. Exercises 18–24 introduce Peano arithmetic. Choose **Definition** on a fact or goal, then choose one replacement. Use **Rewrite** with an equality, and **=** to establish an equality of identical terms before matching.
 
@@ -136,7 +150,7 @@ flowchart TD
 | Objectives, diamonds, task availability and sailing | [Journey](src/game/journey.js) |
 | Item descriptions, recipes, resource collection and rewards | [Inventory](src/game/inventory.js) · [Catalogue](src/content/entities.js) · [Item icons](src/art/icons.js) |
 | Vertices, weights, prerequisites and recording | [Proficiency](src/content/proficiencies.js) · [Submissions](src/game/spells.js) |
-| Parchment prototype | [Interface](src/parchment/main.js) · [Exercises](src/parchment/exercises.js) · [Proof editing](src/verifier/editor.js) |
+| Parchment prototype | [Interface](src/parchment/main.js) · [Island lessons](src/content/logic.js) · [Exercises](src/parchment/exercises.js) · [Proof editing](src/verifier/editor.js) |
 | Mathematical proof checking | [Kernel](src/verifier/kernel.js) · [Formula syntax](src/verifier/formula.js) · [Terms](src/verifier/terms.js) · [Rewrites](src/verifier/rewrite.js) · [Peano definitions](src/verifier/peano.js) |
 | In-game lessons and tutorials | [Lesson catalogue](src/content/lessons.js) · [Shared editor](src/parchment/view.js) · [Submission verifier](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |

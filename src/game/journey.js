@@ -1,4 +1,4 @@
-import {passageObjective} from './passage.js';
+import {passageObjective,passageTask} from './passage.js';
 import {types} from '../content/entities.js';
 import {tasks,intro} from '../content/dialogue.js';
 import {nextPage} from '../content/proficiencies.js';
@@ -18,7 +18,7 @@ export function canSail(s) {
 // Derive the next stops from the actual bag and proof book. The strip,
 // diamonds and task offers all use this same route, including after a reload.
 export function bayTask(s){
-  if(s.bay?.phase!=='referred')return null;
+  if(s.passage!=null||s.bay?.phase!=='referred')return null;
   if(!helped(s,'extractVenom'))return 'extractVenom';
   if(!helped(s,'venomWard'))return 'venomWard';
   return null;
@@ -64,10 +64,12 @@ export function objective(s) {
 }
 
 export function lead(s) {
-  return s.task ? 'Open the book · '+tasks[s.task].action : objective(s).text;
+  if(!s.task)return objective(s).text;
+  return 'Open the book · '+(tasks[s.task]?.action??objective(s).text);
 }
 
 export function canHelp(s,id) {
+  if(s.exploring&&s.passage!=null)return !!(s.inventory.book&&id&&id===passageTask(s));
   if(s.bay)return !!(s.inventory.book && id && id===bayTask(s) && nextPage(s));
   if(s.exploring)return false;
   return !!(s.inventory.book && tasks[id] && nextPage(s) && !helped(s,id) &&

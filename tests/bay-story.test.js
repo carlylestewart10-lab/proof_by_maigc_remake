@@ -105,7 +105,7 @@ test('standalone exploration can still get the two lessons without fabricating G
   assert.equal(s.inventory.book,1);
   assert.equal(proficiency(s),0);
   assert.ok(offer.accept());
-  assert.equal(nextPage(s).id,'p1');
+  assert.equal(nextPage(s).id,'p8');
 });
 
 
@@ -148,9 +148,9 @@ test('standalone Crescent Bay reset also restores a fresh arrival, not a Greyhav
   const data=new Map(),storage={getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)};
   const s=loadDestination(storage,map,greyhaven);
   s.bay.phase='referred';s.bay.poisoned=true;s.inventory.book=1;s.task='extractVenom';
-  await submitDraft(s,'p1',solveLesson('p1'));
+  await submitDraft(s,'p8',solveLesson('p8'));
   s.task='venomWard';
-  await submitDraft(s,'p2',solveLesson('p2'));
+  await submitDraft(s,'p9',solveLesson('p9'));
   data.set(saveKey(map),packSave(s));
   const loaded=loadDestination(storage,map,greyhaven);
   assert.ok(helped(loaded,'extractVenom')&&helped(loaded,'venomWard'));
@@ -210,9 +210,9 @@ test('Adaria has five post-lesson quips, then a permanent farewell even after re
   assert.equal(s.visits.healer,2);
   s.bay.phase='referred';s.bay.poisoned=true;
   assert.ok(talk(s,healer).accept());
-  const cure=await submitDraft(s,'p1',solveLesson('p1'));
+  const cure=await submitDraft(s,'p8',solveLesson('p8'));
   assert.ok(cure.dialog.next().accept());
-  await submitDraft(s,'p2',solveLesson('p2'));
+  await submitDraft(s,'p9',solveLesson('p9'));
   assert.equal(s.visits.healer,0);
   assert.equal(healerAfterChatter.length,5);
   for(const line of healerAfterChatter)assert.equal(talk(s,healer).text,line);

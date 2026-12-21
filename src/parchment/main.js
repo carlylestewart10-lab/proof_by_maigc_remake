@@ -1,7 +1,7 @@
 import {start} from '../verifier/editor.js';
 import {proofEditor,makeSession} from './view.js';
 import {exercises} from './exercises.js';
-import {logic} from './logic.js';
+import {logic} from '../content/logic.js';
 import {night} from './night.js';
 
 const el=id=>document.getElementById(id);

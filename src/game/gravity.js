@@ -1,3 +1,4 @@
+import {canHelp} from './journey.js';
 import {opposite} from './correspondence.js';
 import {canStand} from './navigation.js';
 import {paintTurn} from '../art/turn.js';
@@ -21,6 +22,7 @@ export function gravityLanding(map,state,point){
 export function cross(map,state,source){
   const {passage,inventory,proofs,drafts,name,player}=source;
   Object.assign(state,{passage,inventory,proofs,drafts,name,deck:null,climb:null,route:[],target:null});
+  if(state.task&&!canHelp(state,state.task))state.task=null;
   Object.assign(state.player,gravityLanding(map,state,player),{moving:false});
 }
 export function snapshot(canvas){

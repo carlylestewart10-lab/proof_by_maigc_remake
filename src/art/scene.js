@@ -2,7 +2,7 @@ import {order} from '../content/passage.js';
 import {occlusionLayer,obscures,opacityAt,bubbleY} from './occlusion.js';
 import {sameLevel,ladderPoint} from '../game/platforms.js';
 import {objective} from '../game/journey.js';
-import {taskSpeaker} from '../game/tasks.js';
+import {activeTarget} from '../game/tasks.js';
 import {types} from '../content/entities.js';
 import {groundSteps,tile} from './ground.js';
 import {waterLight} from './water.js';
@@ -132,7 +132,7 @@ export function* sceneSteps(canvas,map) {
     }
     const {targets}=objective(s);
     for(const {o,art,X,Y} of visible){
-      if((targets?.includes(o.id)||targets?.includes(o.name)))marker(g,X,Y-Math.max(37,art.image.height+5),taskSpeaker(s.task)===o.id);
+      if((targets?.includes(o.id)||targets?.includes(o.name)))marker(g,X,Y-Math.max(37,art.image.height+5),activeTarget(s,o));
     }
     if(s.passage===order.funeral&&t%7<3.5){
       const c=visible.find(e=>e.o.id==='coffin');
@@ -171,7 +171,7 @@ export function* sceneSteps(canvas,map) {
     }
     const {targets}=objective(s);
     for(const o of map.objects){
-      if((targets?.includes(o.id)||targets?.includes(o.name)))marker(g,Math.round(o.x*tile),Math.round(o.y*tile)-Math.max(37,library(o,s,0).image.height+5),taskSpeaker(s.task)===o.id);
+      if((targets?.includes(o.id)||targets?.includes(o.name)))marker(g,Math.round(o.x*tile),Math.round(o.y*tile)-Math.max(37,library(o,s,0).image.height+5),activeTarget(s,o));
     }
     const x=Math.round(s.player.x*tile),y=Math.round(s.player.y*tile);
     for(let i=-18;i<=18;i++){

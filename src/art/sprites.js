@@ -72,7 +72,7 @@ export function spriteLibrary() {
   return (o,s,t) => {
     const n=o.repair?Number(helped(s,o.repair)):frame(o,t,s);
     const pets=o.id==='player'&&(s.passage>=order.parade&&s.passage<=order.colonel?1:s.passage===order.treaty?2:0);
-    const key=[pets,o.id,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book].join('/');
+    const key=[pets,o.id,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book,o.id==='player' && s.inventory.boots].join('/');
     if (!cache.has(key)) {
       let image=sprites[o.id](o,n,s);
       // Mirror once so hit tests, the map and shadows share the same pixels.

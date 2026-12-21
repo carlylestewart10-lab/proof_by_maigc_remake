@@ -1,5 +1,5 @@
 // Each scene has a stable save key. The last line before the action can
-// be revisited until the player commits it. No scene awards proof credit.
+// be revisited until the player commits it. Some actions open one or more pages before their result.
 const up='crescent',down='underhaven';
 export const voices={
   Oswald:106,Bartholomew:107,Agnes:82,Beatrice:60,Physician:98,Gravedigger:99,
@@ -30,7 +30,7 @@ export const scenes=[
     ['Gravedigger','About six feet.']
   ],'Listen',['Oswald','Oh, you magnificent idiot.\n\nThere. Hear that knocking? Take the ladder. If anybody asks, I was dead when it happened.']],
   ['hole',up,'grave','Climb down into the grave and investigate the knocking.',[
-    ['Below the grave','At the foot of the ladder, the shovel is wedged between two floorboards. A folded letter sticks out of the gap.'],
+    ['Below the grave','At the foot of the ladder, the shovel is wedged between two broken floorboards. A folded letter sticks out of the gap.'],
     ['Formal complaint','This is the third time this year.\n\nKindly remove the shovel from our municipal library.']
   ],'Pull out the shovel and mend the floor',['Below the grave','You pull the shovel free. Through the gap you catch a glimpse of a man standing upside down among rows of books. Then the boards slide shut.']],
   ['explain',up,'Oswald','Climb out and ask Oswald about the library.',[
@@ -53,9 +53,9 @@ export const scenes=[
     ['Bartholomew','I invented a spell that reverses the direction in which one falls. Nine days up here and I still haven’t worked out how to undo it.']
   ],'Offer a hand',['Bartholomew','Bring me the plumb bob and the little mirror. I want to see what the spell looks like from your end.']],
   ['weight',up,'plumb','Pick up the brass plumb bob left of the workshop.',[['Workbench','A brass weight swings on a thread. It points straight up.']],'Untie the weight',['Workbench','The weight tugs your hand towards the roof.']],
-  ['mirror',up,'mirror','Collect the mirror on the right of the workshop.',[['Looking glass','In the mirror, Bartholomew is standing on the floor.']],'Take the mirror',['Looking glass','A line of cramped handwriting runs backwards along the frame.']],
-  ['release',up,'inventor','Help Bartholomew reverse his spell.',[['Bartholomew','Hold the weight beside the mirror. See that line? That’s the inverse! I wrote it on the back of the first spell.\n\nDo stand clear.']],'Reverse the spell',['Bartholomew','Thank you. I was beginning to wonder if anyone would come.\n\nTake my boots to the hollow tree just south of here. Steady the enchantment in the trunk before you turn over.']],
-  ['trunk',up,'hollow','Stabilise the boots at the hollow tree south of the workshop.',[['Hollow tree','Your heels pull in opposite directions. Inside the trunk, the roots twist together until you can no longer tell which way they grow.']],'Bring your heels together',['Hollow tree','The pulling stops. Press G or tap ↻ to turn over. Once the boots are steady you can cross from any solid ground.']],
+  ['mirror',up,'mirror','Collect the mirror on the right of the workshop.',[['Looking glass','In the mirror, Bartholomew is standing on the floor. Two lines of writing glint along the frame. One is trying to erase the other.']],'Read the inscription',['Looking glass','You take the mirror. Beneath the two lines, a third appears in Bartholomew’s cramped handwriting.']],
+  ['release',up,'inventor','Help Bartholomew reverse his spell.',[['Bartholomew','Hold the weight beside the mirror. See that line? That’s the inverse! I wrote it on the back of the first spell.\n\nDo stand clear.']],'Reverse the spell',['Bartholomew','Thank you. I was beginning to wonder if anyone would come.\n\nHere, put these boots on. Your first crossing has to be through the hollow tree just south of here. Once you’ve done it, you can turn over wherever you have solid ground beneath your feet.']],
+  ['trunk',up,'hollow','Cross through the hollow tree south of the workshop.',[['Hollow tree','You step inside the hollow wearing Bartholomew’s boots. A single root runs the length of the trunk. At one end it grows down into the soil. At the other it grows up into the very same soil.']],'Cross to Underhaven',['Underhaven','You step out of the hollow. The soles of your boots are still warm.\n\nFrom now on, press G or tap ↻ to turn over on solid ground.']],
   ['library',down,'Agnes','Find Agnes at the library in the south.',[
     ['Agnes','Were you the one who mended the ceiling? Thank you. I’ve had to move those shelves twice this year.'],
     ['You','I’m looking for the master. My father may have visited him.'],
@@ -73,7 +73,7 @@ export const scenes=[
     ['Market Hollow','The rounded tip of an enormous mango protrudes from the ground. A pale scar runs down one side and disappears into the soil.']
   ],'Brush away the soil',['Market Hollow','Even a hand’s breadth below the surface, the fruit is still getting wider. Turn over here to see what lies on the other side.']],
   ['bark',up,'mango','Inspect the mango near Adaria.',[
-    ['Crescent Bay','A short stem and a pair of leaves grow from the top of the fruit. Near the ground you can just make out a pale line.']
+    ['Crescent Bay','A short stem and a pair of leaves grow from the top of the fruit. Near the ground you can just make out a pale line. The moment you touch it, it fades.']
   ],'Trace the scar',['Crescent Bay','The cut from the spade continues here. You’ve been looking at opposite ends of the same mango.']],
   ['ownership',up,'Oswald','Tell Oswald what you found on the other side.',[
     ['Oswald','I remember the morning it appeared. There was a little nick in the skin. I always wondered what made it.'],
@@ -83,7 +83,7 @@ export const scenes=[
   ],'Propose a prisoner exchange',['Oswald','When Beatrice laid claim to the mango, some of our lads stole her monkey. Her brother came over the next morning and stole our best laying hen to get even.'],['Oswald','I told Beatrice we’d give her the monkey back if she returned the hen. Trouble is, he got hold of the key to his cage last night. He’s up in the trees west of here.']],
   ['chase',up,'monkey','Catch the monkey on the low branch in the western grove.'],
   ['bait',up,'monkey','Follow the monkey to the fruit basket.',[['Fruit basket','He’s back in the tree, watching the basket. You could lay a trail of banana slices to the cage and wait for him there.']],'Lay the banana slices',['Fruit basket','You leave the last slice beside the cage. The branches rustle overhead.']],
-  ['seal',up,'monkey','Approach the monkey beside the cage.',[['The ambassador','He sits down beside you to eat. Among the spoons and stolen keys is a brass seal. The same carved circle as the door in the cliff.']],'Lift the enchantment',['The master’s seal','The brass warms in your hand. The monkey pockets a spoon and climbs onto your shoulder.']],
+  ['seal',up,'monkey','Approach the monkey beside the cage.',[['The ambassador','He sits down beside you to eat. Among the spoons and stolen keys is a brass seal. The same carved circle as the door in the cliff. Two fine bands of light bind it to the chain.']],'Lift the enchantment',['The master’s seal','The brass warms in your hand. The monkey pockets a spoon and climbs onto your shoulder.']],
   ['parade',down,'Beatrice','Take the monkey to Beatrice at Lantern Quay.',[['Beatrice','He remembers the cut? Then I believe you. Tell Oswald I’ll sign, provided he does too.']], 'Request the Colonel’s release',['Beatrice','You’ll find Silas and the Colonel by the two red flags.']],
   ['colonel',down,'colonel','Collect the chicken at the red flags beside Beatrice.',[['Silas','By order of the headwoman, the prisoner is hereby restored to the full enjoyment of her civil liberties, including the right to scratch, roost and—'],['Beatrice','She’s trying to climb onto his shoulder, Silas.']],'Call the peace conference',['Beatrice','Bring them both to the hollow trunk. Oswald’s waiting for us.']],
   ['treaty',down,'hollow','Meet both headmen inside the hollow trunk in the west.',[['Oswald','I won’t conduct negotiations with that woman standing on the ceiling.'],['Beatrice','You are on the ceiling, Oswald.'],['The old treaty','A line appears in both copies. “Only the village above may sign first.” Each signature disappears as soon as it is written.']],'Sign both copies together',['The peace of Crescent Bay','The ink holds. Outside, the first traders cross the trunk. Oswald and Beatrice agree to meet you at the passage.']],
@@ -101,3 +101,13 @@ export const revelation=[
   ['Master','Forty-seven years ago.']
 ];
 export const order=Object.fromEntries(scenes.map(([key],i)=>[key,i]));
+
+// Brief responses between consecutive pages. The scene's normal result
+// only plays once the final page has been verified.
+export const interludes={
+  hole:['Below the grave','The first board knits itself together. Someone underneath taps twice on the other one.'],
+  mirror:['Looking glass','The first line goes still. In the glass, the second is slowly crossing itself out.'],
+  release:['Bartholomew','That’s one foot down. I’d be very grateful if you could manage the other.'],
+  bark:['Crescent Bay','The line comes back under your fingertips. A few inches farther on, it disappears into the soil.'],
+  seal:['The ambassador','One band snaps. The monkey holds the seal out to you, then pulls it back to inspect the other band.']
+};

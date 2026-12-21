@@ -1,3 +1,4 @@
+import {solutions} from './bay-proofs.js';
 import {lessons,lessonFor} from '../src/content/lessons.js';
 import {start,step} from '../src/verifier/editor.js';
 const given=index=>({type:'given',index});
@@ -13,5 +14,6 @@ const actions=[
 ];
 export function solveLesson(id){
   const p=lessonFor(id);
-  return actions[lessons.indexOf(p)].reduce((s,a)=>step(p,s,a),start(p)).lines;
+  const moves=p.level?solutions[p.level-8]:actions[lessons.indexOf(p)];
+  return moves.reduce((s,a)=>step(p,s,a),start(p)).lines;
 }

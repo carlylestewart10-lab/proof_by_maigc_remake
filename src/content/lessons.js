@@ -1,3 +1,4 @@
+import {logic} from './logic.js';
 // Anonymous pages, independent of which villager requests the next proof.
 // Actions describe the teaching method; the kernel still checks every line.
 export const lessons=[
@@ -27,9 +28,7 @@ export const lessons=[
       'Now prove T ∧ S in whichever way you like. You can join two facts or split the goal into two parts.']}
 ];
 
-// Crescent Bay has two existing quests but its dedicated curriculum is
-// still to come. Reuse these introductory exercises, including on old saves.
+const curriculum=[...lessons,...logic];
 export function lessonFor(id){
-  const n=Number(id.slice(1));
-  return lessons[n-1]||lessons[(n-8)%2];
+  return curriculum[Number(id.slice(1))-1];
 }

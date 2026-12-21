@@ -73,7 +73,7 @@ export const groups = {
     fence: {name: 'Wattle fence', solid: true, size: [1.08, 0.22]},
   },
   tools: {
-    boots:{name:'Gravity boots',portable:true,info:'Once stabilised at the hollow tree, press G on land to turn over.'},
+    boots:{name:'Gravity boots',portable:true,info:'Wear these through the hollow tree on your first crossing. Afterwards, press G on solid ground to turn over.'},
     seal:{name:'Master’s seal',portable:true,info:'The two cliff doors bear this same mark.'},
     axe: {name: 'Hand axe', portable: true, info: 'Select a tree to chop it for timber.'},
     seaChart: {name:'Sea map', portable:true, info:'A chart of the strait between Greyhaven and Crescent Bay.'},
