@@ -11,7 +11,7 @@ export const lessons=[
       'Click Match when your conclusion agrees with the statement below the gap.']},
   {givens:['P','Q'],goal:'P ∧ Q',actions:['given','intro','switch','match'],
     info:['You can also work backwards from the statement you want to prove. To prove P ∧ Q, it is enough to prove P and Q separately.',
-      'Press ∧ with no fact selected to split the goal into two parts. In each part, write the relevant assumption and press Match.',
+      'Select the goal P ∧ Q and press ∧ to split it into two parts. In each part, write the relevant assumption and press Match.',
       'You can switch between the two parts by clicking their tabs.']},
   {givens:['P','P → Q'],goal:'Q',actions:['given','mp','match'],
     info:['The symbol → means “implies”. P → Q says that if P is true, then Q is true.',

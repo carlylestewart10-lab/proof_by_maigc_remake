@@ -37,7 +37,7 @@ test('all seven lessons can be solved through the shared tutorial controls',t=>{
   const flows=[
     ()=>{given(0);click('match');},
     ()=>{given(0);given(1);line(1);line(2);click('and');click('match');},
-    ()=>{click('and');assert.equal(el('parts').children.length,1);given(0);click('match');given(1);click('match');},
+    ()=>{goal();click('and');assert.equal(el('parts').children.length,1);given(0);click('match');given(1);click('match');},
     ()=>{given(0);given(1);line(1);line(2);click('imp');click('match');},
     ()=>{given(1);line(1);goal();click('imp');given(0);click('match');},
     ()=>{given(0);line(1);click('and');click('match');},
@@ -52,6 +52,28 @@ test('all seven lessons can be solved through the shared tutorial controls',t=>{
     assert.ok(verify(p,finished.lines).accepted);
     assert.deepEqual(makeSession(p,session.actions).now,finished);
   });
+});
+
+test('backward conjunction only splits a selected goal, in the tutorial and sandbox',t=>{
+  const el=fixture(t),editor=proofEditor(el('editor'));
+  for(const problem of [lessons[2],{givens:['P','Q'],goal:'P ∧ Q'}]){
+    const session=makeSession(problem);
+    editor.open(problem,session);
+    const goal=()=>el('proof').children.find(e=>e.className.startsWith('line goal'));
+    const rejectUnselected=()=>{
+      el('and').onclick();
+      assert.equal(el('parts').children.length,0);
+      assert.equal(editor.snapshot.goal,'P ∧ Q');
+      assert.equal(session.actions.length,0);
+      assert.match(el('hint').textContent,/Select the goal/);
+    };
+    rejectUnselected();
+    goal().onclick();goal().onclick();
+    rejectUnselected();
+    goal().onclick();el('and').onclick();
+    assert.equal(el('parts').children.length,1);
+    assert.equal(editor.snapshot.goal,'P');
+  }
 });
 
 test('the game separates tree, instructions and editor and grants credit only for checked proofs',async t=>{

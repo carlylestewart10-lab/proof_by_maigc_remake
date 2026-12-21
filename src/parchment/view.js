@@ -51,7 +51,7 @@ function help(){
     if(method.includes('mp'))return b?'Press → to deduce Q.':s.lines.length<2?'Write both assumptions.':'Select the two statements on the parchment.';
     if(method.includes('apply'))return s.pending.length?'Write P from the assumptions.':!s.lines.length?'Write P → Q from the assumptions.':a&&onGoal?'Press → to work backwards.':'Select P → Q and the goal Q.';
     if(method.includes('split'))return a?'Press ∧ to separate the two facts.':s.lines.length?'Select P ∧ Q on the parchment.':'Write P ∧ Q from the assumptions.';
-    if(method.includes('intro'))return s.pending.length?'Write the assumption that matches this part.':goal.op==='∧'?'Press ∧ to prove the parts separately.':'Press → to open a bracket.';
+    if(method.includes('intro'))return s.pending.length?'Write the assumption that matches this part.':goal.op==='∧'?(onGoal&&!a?'Press ∧ to prove the parts separately.':'Select the goal, then press ∧.'):'Press → to open a bracket.';
     return 'Click the assumption P.';
   }
   if(b&&(a.op==='='||b.op==='='))return 'Press Rewrite to use the equality, or ∧ to join the two facts.';
@@ -71,7 +71,7 @@ function help(){
   if(isReflexive(goal))return 'Both terms are identical. Press =.';
   if(problem.theory==='peano'&&definitionChoices(goal,context.lang).length)return 'Press Definition to change one term using a definition.';
   if(goal.op==='→')return 'Press → to assume '+print(goal.left)+' and open a bracket.';
-  if(goal.op==='∧')return 'Press ∧ to open a proof tab for each part.';
+  if(goal.op==='∧')return onGoal?'Press ∧ to open a proof tab for each part.':'Select the goal, then press ∧.';
   if(goal.op==='∀')return 'Press ∀ to introduce an arbitrary object.';
   if(!s.lines.length&&context.givens[0]?.op==='∀')return 'Click the universal given above, then press ∀ to choose an object.';
   if([...context.facts.values()].some(f=>f.op==='→'&&same(f.right,goal)))return 'Select an implication and the goal, then press → to work backwards.';
@@ -130,7 +130,10 @@ function operate(op){
   const goal=active(),[a,b]=selected.map(n=>context.facts.get(n));
   el('choices').hidden=true;
   if(!a){
-    if(goal?.op===op)return run('intro');
+    if(goal?.op===op){
+      if(op==='∧'&&!onGoal)return status('Select the goal, then press ∧.',true);
+      return run('intro');
+    }
     return status('Select a fact using '+op+' or a goal with '+op+' as its main symbol.',true);
   }
   if(op==='∀'){
