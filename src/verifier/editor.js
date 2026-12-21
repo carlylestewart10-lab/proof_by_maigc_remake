@@ -22,14 +22,12 @@ export function step(problem,previous,action){
   const refs=action.refs||[], [a,b]=refs.map(r=>facts.get(r));
   if(refs.some(r=>!facts.has(r)))throw Error('That line is inside a closed bracket.');
   const add=(rule,f,fields={})=>lines.push({rule,text:print(f),...fields});
-  const top=()=>pending.at(-1);
-  const requireGoal=()=>{if(!goal)throw Error('Finish the temporary assumption first.');};
+  const requireGoal=()=>{if(!goal)throw Error('Choose an unfinished part.');};
   const plan=(kind,f,fields={})=>{
     requireGoal();
     pending.push({kind,result:s.goal,...fields});
     s.goal=print(f);
   };
-  let firstNew=lines.length+1;
   switch(action.type){
     case 'given':{
       const f=givens[action.index];
@@ -39,17 +37,14 @@ export function step(problem,previous,action){
     case 'copy':
       if(!a)throw Error('Choose an available fact.');
       add('copy',a,{refs});break;
-    case 'assume':{
-      const f=parse(action.text,lang);
-      const start=add('assume',f);
-      pending.push({kind:'free',start,resume:s.goal});
-      s.goal=null;break;
-    }
-    case 'close':{
-      if(top()?.kind!=='free')throw Error('Select a temporary bracket to close.');
-      const {start,resume}=pending.pop();
-      add('→I',binary('→',facts.get(start),facts.get(lines.length)),{start});
-      s.goal=resume;break;
+    case 'match':{
+      requireGoal();
+      if(!same(facts.get(lines.length),goal))throw Error('The last line must match the current goal.');
+      // A shared fact can finish a part, but each branch needs its own
+      // conclusion line for the eventual sequential proof.
+      const branch=pending.findLast(f=>f.kind==='∧I');
+      if(branch?.base===lines.length)add('copy',goal,{refs:[lines.length]});
+      break;
     }
     case 'intro':{
       requireGoal();
@@ -92,17 +87,9 @@ export function step(problem,previous,action){
     default:throw Error('Unknown proof action.');
   }
 
-  // Join only newly written evidence. An existing fact can be clicked to
-  // restate it. No search for implications or substitutions is performed.
-  while(s.goal){
-    const wanted=parse(s.goal,lang);
-    let found=0;
-    for(let r=lines.length;r>=firstNew;r--){
-      const l=lines[r-1];
-      if(l.text&&same(parse(l.text,lang),wanted)){found=r;break;}
-    }
-    if(!found)break;
-    if(found!==lines.length)add('copy',wanted,{refs:[found]});
+  // Matching is an explicit action. Discharge the pending inferences
+  // in order only after the player has joined the two expressions.
+  while(action.type==='match'&&s.goal){
     const t=pending.at(-1);
     if(!t){s.goal=null;s.done=true;break;}
     if(t.kind==='∧I'&&!t.other.complete){
@@ -122,7 +109,6 @@ export function step(problem,previous,action){
       if(t.kind==='∀I')lang.objects.pop();
     }
     // The appended result discharges the parent obligation on the next pass.
-    firstNew=lines.length;
     s.goal=t.result;
   }
   inspect(problem,lines);

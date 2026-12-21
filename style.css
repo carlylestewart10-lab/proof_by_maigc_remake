@@ -212,16 +212,7 @@ dialog button:not(#close):not(#graph button){
 #panel:has(#speech:not([hidden])){
   --portrait:120px;
   --gutter:calc(var(--portrait) + 24px);
-  width:min(676px,94vw);color:#332013;border:3px solid #553421;
-  background:
-    radial-gradient(ellipse at 5% 10%,#ab591d26,transparent 25%),
-    radial-gradient(ellipse at 92% 86%,#af652434,transparent 32%),
-    radial-gradient(ellipse at 52% 36%,#fff1c96b,transparent 68%),
-    radial-gradient(ellipse at 4px 3px,#82431418 1px,transparent 1.6px) 0 0/47px 31px,
-    radial-gradient(ellipse at 8px 7px,#8e541719 .9px,transparent 1.5px) 0 0/23px 37px,
-    repeating-linear-gradient(0deg,#ad662908 0 1px,transparent 1px 4px),#efd19a;
-  box-shadow:0 7px 0 #3c241a,0 18px 42px #100c08a6,inset 0 0 0 4px #c08d50,
-    inset 0 0 0 6px #855025,inset 0 0 0 8px #fbe0a5,inset 0 0 28px 8px #99531d58;
+  width:min(676px,94vw);
 }
 #panel:has(#speech:not([hidden])):not([data-spotlight="proficiency"])::backdrop{background:#1c140f88}
 /* The bar casts the shade so the actual HUD stays lit inside the gold frame. */

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proof by Magic · The Parchment</title>
 <link rel="stylesheet" href="parchment.css">
+<link rel="stylesheet" href="paper.css">
 </head>
 <body>
 <canvas id="night" aria-hidden="true"></canvas>
@@ -13,52 +14,50 @@
     <div class="brand"><canvas id="book" width="26" height="22" aria-hidden="true"></canvas>Proof by Magic</div>
     <div class="tools">
       <select id="lesson" aria-label="Choose an exercise"></select>
-      <button id="help" title="How to play" aria-label="How to play">?</button>
     </div>
   </header>
-  <article>
-    <div class="rod" aria-hidden="true"></div>
-    <div class="paper">
-      <div id="statement">
-        <div class="caption"><span id="heading">Given</span><i></i><span id="count"></span></div>
+  <div class="workspace">
+    <article class="paper parchment-surface">
+      <section id="statement" aria-label="Assumptions">
+        <h2>Assumptions</h2>
         <div id="givens"></div>
-      </div>
+      </section>
       <div id="parts" hidden></div>
       <div id="proof" aria-label="Proof lines"></div>
+    </article>
+    <aside id="desk" class="parchment-surface" aria-label="Proof controls">
+      <div id="bar">
+        <div class="rules">
+          <button id="imp" class="spell" title="Implication" aria-label="Implication">→</button>
+          <button id="and" class="spell" title="Conjunction" aria-label="Conjunction">∧</button>
+          <button id="all" class="spell" title="Universal quantifier" aria-label="Universal quantifier">∀</button>
+        </div>
+        <div id="choices" hidden></div>
+        <button id="copy">Restate</button>
+        <button id="match">Match</button>
+      </div>
+      <button id="next" hidden>Next exercise →</button>
       <div id="foot">
         <button id="undo" title="Undo (Ctrl Z)">↶ Undo</button>
         <button id="redo" title="Redo (Ctrl Shift Z)">↷ Redo</button>
         <button id="restart">Restart</button>
       </div>
-    </div>
-    <div class="rod bottom" aria-hidden="true"></div>
-  </article>
-  <section id="desk">
-    <div id="hint" role="status"></div>
-    <div id="choices" hidden></div>
-    <div id="bar">
-      <div class="rules">
-        <button id="imp" class="spell" title="Implication">→</button>
-        <button id="and" class="spell" title="Conjunction">∧</button>
-        <button id="all" class="spell" title="Universal quantifier">∀</button>
-        <button id="copy">Restate</button>
-      </div>
-      <form id="assume"><input id="formula" autocomplete="off" spellcheck="false" aria-label="Temporary assumption" placeholder="P, P &amp; Q, P -&gt; Q …" maxlength="180"><button>Assume</button></form>
-    </div>
-    <button id="next" hidden>Next exercise →</button>
-  </section>
+      <div id="hint" role="status"></div>
+      <button id="help" title="How to play" aria-label="How to play">?</button>
+    </aside>
+  </div>
 </main>
-<dialog id="guide">
+<dialog id="guide" class="parchment-surface">
   <h2>Writing a proof</h2>
   <p>Click a given to write it on the parchment. Facts appear above the gap. Your current goal sits just below it. Grey lines show what follows once you fill the gap.</p>
   <p><b>→ &nbsp; Implication</b><br>Select an implication and its premise, then press →. To work backwards, select the implication and the goal instead. Press → on an implication goal to open a bracket.</p>
   <p><b>∧ &nbsp; Conjunction</b><br>Select one conjunction to split it or two facts to join in click order. Split a goal to open two tabs. You can switch between them at any time. Once both parts are proved, they appear together in the finished proof.</p>
   <p><b>∀ &nbsp; For every object</b><br>Select a universal fact and press ∀. Choose any offered object. On a universal goal, ∀ introduces a fresh arbitrary object inside a bracket.</p>
-  <p><b>Assume</b> opens a temporary bracket. Type a formula using <code>&amp;</code>, <code>-&gt;</code> or <code>forall x. P(x)</code>. Clear your selection and press → to close the bracket with its last fact. Goal-directed brackets close automatically.</p>
-  <p>Click an earlier matching line to use it again. Click a selection twice to clear it, or press Esc. Use Undo to try a different approach.</p>
+  <p><b>Match</b> joins the last fact with the current goal when they agree. Any completed brackets close and the grey lines become established facts. Each part of a split goal needs its own match.</p>
+  <p>Click an earlier matching fact to restate it, or select a fact and press Restate. Click a selection twice to clear it, or press Esc. Use Undo to try a different approach.</p>
   <form method="dialog"><button>Back to the parchment</button></form>
 </dialog>
-<dialog id="custom">
+<dialog id="custom" class="parchment-surface">
   <form id="create">
     <h2>New exercise</h2>
     <label>Objects, separated by commas<input id="names" value="a, b, c" maxlength="100"></label>

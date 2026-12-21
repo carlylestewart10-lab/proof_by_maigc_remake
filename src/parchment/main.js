@@ -3,14 +3,14 @@ import {inspect} from '../verifier/kernel.js';
 import {parse,print,same,specialise} from '../verifier/formula.js';
 import {exercises} from './exercises.js';
 import {night} from './night.js';
-import {drawProof} from './proof.js';
+import {drawProof,animateMatch} from './proof.js';
 
 const el=id=>document.getElementById(id);
 const make=(tag,cls,text='')=>{
   const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;
 };
 const sessions=new Map();
-let problem,s,session,context,selected=[],onGoal=false;
+let problem,s,session,context,selected=[],onGoal=false,animating=false;
 const current=()=>s.pending.at(-1);
 const active=()=>s.goal&&parse(s.goal,context.lang);
 function clear(){
@@ -31,15 +31,17 @@ function load(i){
   problem=exercises[i];
   if(!sessions.has(problem))sessions.set(problem,{now:start(problem),past:[],future:[]});
   session=sessions.get(problem);s=session.now;clear();
-  el('formula').value='';render();
+  render();
 }
 function status(text,error=false){
   el('hint').className=error?'bad':s.done?'won':'';
   el('hint').textContent=text;
 }
+const canMatch=()=>same(context.facts.get(s.lines.length),active());
 function help(){
-  if(s.done)return 'Proof verified. Every line follows and all brackets are closed.';
+  if(s.done)return 'Complete.';
   if(current()?.complete)return 'This part is proved. Select the unfinished tab to continue.';
+  if(canMatch())return 'Press Match to join the two expressions.';
   const [a,b]=selected.map(r=>context.facts.get(r)),goal=active();
   if(b)return (a.op==='→'&&same(a.left,b)||b.op==='→'&&same(b.left,a))?
     'Press → to deduce the conclusion, or ∧ to join these facts.':'Press ∧ to join the two facts in the order selected.';
@@ -51,8 +53,7 @@ function help(){
     if(a.op==='∧')return 'Press ∧ to split this fact, or select another fact to make a pair.';
     return 'Select another fact to use with this one, or click again to deselect.';
   }
-  if(!goal)return 'Derive a fact inside the bracket, or press → to close it with the last line.';
-  if([...context.facts.values()].some(f=>same(f,goal)))return 'Click the matching fact to fill the gap.';
+  if([...context.facts.values()].some(f=>same(f,goal)))return 'Click the matching fact to restate it.';
   if(goal.op==='→')return 'Press → to assume '+print(goal.left)+' and open a bracket.';
   if(goal.op==='∧')return 'Press ∧ to open a proof tab for each part.';
   if(goal.op==='∀')return 'Press ∀ to introduce an arbitrary object.';
@@ -67,26 +68,37 @@ function setState(next){
   s=session.now=next;clear();
 }
 function run(type,fields={}){
+  if(animating)return;
   try{
-    const next=step(problem,s,{type,refs:[...selected],...fields});
+    const next=step(problem,s,{type,refs:type==='match'?[]:[...selected],...fields});
     const keep=type==='given'&&!same(context.givens[fields.index],active());
     const previous=selected;
-    setState(next);
-    if(keep){
-      const newFact=next.lines.length;
-      const universal=context.givens[fields.index].op==='∀';
-      selected=previous.length===1&&!universal?[...previous,newFact]:[newFact];
-    }
-    render();
-    if(type==='assume')el('formula').value='';
-    const anchor=el('proof').querySelector('.goal')||el('proof').lastElementChild;
-    anchor?.scrollIntoView({block:'nearest'});
+    const commit=()=>{
+      setState(next);
+      if(keep){
+        const newFact=next.lines.length;
+        const universal=context.givens[fields.index].op==='∀';
+        selected=previous.length===1&&!universal?[...previous,newFact]:[newFact];
+      }
+      render();
+      const anchor=el('proof').querySelector('.goal')||el('proof').querySelector('[data-line="'+s.lines.length+'"]');
+      anchor?.scrollIntoView({block:'nearest'});
+    };
+    const motion=type==='match'&&animateMatch(el('proof'),s.lines.length);
+    if(motion){
+      animating=true;
+      const main=document.querySelector('main');
+      main.inert=true;
+      motion.finally(()=>{
+        animating=false;main.inert=false;commit();
+      });
+    }else commit();
   }catch(e){status(e.message,true);}
 }
 function selectLine(n){
   el('choices').hidden=true;
   if(selected.includes(n))selected=selected.filter(k=>k!==n);
-  else if(!selected.length&&same(context.facts.get(n),active()))return run('copy',{refs:[n]});
+  else if(!selected.length&&n!==s.lines.length&&same(context.facts.get(n),active()))return run('copy',{refs:[n]});
   else{
     if(selected.length>=2)selected=[];
     selected.push(n);
@@ -98,7 +110,6 @@ function operate(op){
   const goal=active(),[a,b]=selected.map(n=>context.facts.get(n));
   el('choices').hidden=true;
   if(!a){
-    if(!goal&&op==='→')return run('close');
     if(goal?.op===op)return run('intro');
     return status('Select a fact using '+op+' or a goal with '+op+' as its main symbol.',true);
   }
@@ -119,16 +130,13 @@ function operate(op){
   if(op==='∧')return run(b?'pair':'split');
   if(b)return run('mp');
   if(a.op==='→'&&goal)return run('apply');
-  status('Select an implication with its premise or the goal. Clear the selection to close a temporary bracket.',true);
+  status('Select an implication with its premise or the goal.',true);
 }
 function render(){
   context=inspect(problem,s.lines);
   menu();
-  el('heading').textContent=problem.givens.length?'Given':'Prove';
-  el('count').textContent=s.done?'Verified':(s.lines.length===1?'1 line':s.lines.length+' lines');
   const locked=s.done||!!current()?.complete;
   const givens=el('givens');givens.replaceChildren();
-  if(!problem.givens.length)givens.append(make('span','math',print(context.target)));
   context.givens.forEach((f,index)=>{
     const button=make('button','given',print(f));
     button.disabled=locked;button.title='Add given '+(index+1);
@@ -146,7 +154,7 @@ function render(){
   el('copy').disabled=selected.length!==1;
   el('undo').disabled=!session.past.length;el('redo').disabled=!session.future.length;
   el('restart').disabled=!s.lines.length&&!s.pending.length;
-  el('imp').title=current()?.kind==='free'&&!selected.length?'Close bracket':'Implication';
+  el('match').disabled=locked||!canMatch();
   status(help());
 }
 function undo(redo=false){
@@ -159,7 +167,7 @@ el('restart').onclick=()=>{setState(start(problem));render();};
 el('next').onclick=()=>load((exercises.indexOf(problem)+1)%exercises.length);
 el('copy').onclick=()=>run('copy');
 el('imp').onclick=()=>operate('→');el('and').onclick=()=>operate('∧');el('all').onclick=()=>operate('∀');
-el('assume').onsubmit=e=>{e.preventDefault();run('assume',{text:el('formula').value});};
+el('match').onclick=()=>run('match');
 el('lesson').onchange=e=>{
   if(e.target.value!=='new')return load(Number(e.target.value));
   menu();el('error').textContent='';el('custom').showModal();
@@ -174,7 +182,7 @@ el('create').onsubmit=e=>{
 el('help').onclick=()=>el('guide').showModal();
 el('cancel').onclick=()=>el('custom').close();
 window.addEventListener('keydown',e=>{
-  if(el('guide').open||el('custom').open)return;
+  if(animating||el('guide').open||el('custom').open)return;
   if(e.key==='Escape'){clear();render();}
   if(e.target.tagName==='INPUT')return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo(e.shiftKey);}

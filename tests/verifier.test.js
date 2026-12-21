@@ -5,8 +5,8 @@ import {start,step} from '../src/verifier/editor.js';
 import {verify,inspect} from '../src/verifier/kernel.js';
 import {print,same,parse,language,specialise} from '../src/verifier/formula.js';
 
-const intro={type:'intro'},close={type:'close'};
-const given=index=>({type:'given',index}), assume=text=>({type:'assume',text});
+const intro={type:'intro'},match={type:'match'};
+const given=index=>({type:'given',index});
 const use=(type,...refs)=>({type,refs});
 const split=r=>use('split',r),copy=r=>use('copy',r),apply=r=>use('apply',r);
 const instance=(r,object)=>({...use('specialise',r),object});
@@ -16,17 +16,17 @@ const solutions=[
   [given(0),instance(1,'b'),given(1),mp(2,3)],
   [intro],
   [intro,intro,copy(1)],
-  [intro,split(1)],
+  [intro,split(1),copy(2)],
   [intro,split(1),pair(3,2)],
   [intro,intro,pair(1,2)],
   [intro,given(1),apply(2),given(0),mp(3,1)],
-  [intro,split(1),intro,given(1),apply(4),given(0),mp(2,5),given(2),mp(4,3)],
+  [intro,split(1),intro,given(1),apply(4),given(0),mp(2,5),match,given(2),mp(4,3)],
   [intro,intro,intro,mp(1,3),mp(2,4)],
   [intro,split(1),split(3),pair(2,4),pair(6,5)],
   [intro,intro,split(2),mp(1,3),mp(5,4)],
   [intro,intro,intro,pair(2,3),mp(1,4)],
-  [intro,intro,intro,intro,mp(1,3),mp(2,3)],
-  [given(0),intro,{type:'switch',index:0},instance(1,'c'),instance(1,'a')],
+  [intro,intro,intro,intro,mp(1,3),match,mp(2,3)],
+  [given(0),intro,{type:'switch',index:0},instance(1,'c'),match,instance(1,'a')],
   [given(0),instance(1,'b'),instance(2,'a')],
   [intro,given(0),instance(2,'u'),apply(3),given(1),instance(4,'u')],
   [intro,intro,split(2),pair(4,3)]
@@ -34,7 +34,9 @@ const solutions=[
 assert.equal(solutions.length,exercises.length);
 for(const [i,p] of exercises.entries()){
   test('Parchment · '+p.name,()=>{
-    const s=solve(p,...solutions[i]);
+    const ready=solve(p,...solutions[i]);
+    assert.equal(ready.done,false);
+    const s=step(p,ready,match);
     assert.deepEqual(s.pending,[]);
     assert.equal(s.done,true);
     const proof=JSON.parse(JSON.stringify(s.lines));
@@ -50,15 +52,26 @@ test('the same universal premise may be used repeatedly for any named object',()
   assert.equal(s.lines.length,4);
   assert.equal(verify(p,s.lines).accepted,false);
 });
-test('manual brackets nest and close over the final fact, with no sibling leakage',()=>{
-  const p=exercises[2];
-  const s=solve(p,assume('P'),assume('Q'),copy(1),close,close);
+test('goal-directed brackets nest and close on an explicit match',()=>{
+  const p=exercises[2],ready=solve(p,intro,intro,copy(1));
+  assert.equal(ready.goal,'P');
+  assert.equal(ready.done,false);
+  assert.equal(verify(p,ready.lines).accepted,false);
+  const s=step(p,ready,match);
   assert.ok(s.done);
   assert.deepEqual(s.lines.slice(-2).map(l=>l.start),[2,1]);
-  const t=solve(p,assume('P'),close,assume('Q'));
-  assert.throws(()=>step(p,t,copy(1)),/closed bracket/);
-  assert.equal(verify(p,[...t.lines,{rule:'copy',refs:[1],text:'P'}]).accepted,false);
   assert.ok(!verify({givens:[],goal:'P'},[{rule:'assume',text:'P'}]).accepted);
+});
+test('matching checks only the last line, and never guesses a missing step',()=>{
+  const p=exercises[3],s=solve(p,intro,split(1));
+  assert.equal(s.goal,'P');
+  assert.throws(()=>step(p,s,match),/last line/);
+  assert.throws(()=>step(p,start(p),match),/last line/);
+  const ready=step(p,s,copy(2));
+  assert.equal(ready.done,false);
+  const done=step(p,ready,match);
+  assert.ok(done.done);
+  assert.deepEqual(done.lines.map(l=>l.rule),['assume','∧E','∧E','copy','→I']);
 });
 test('backward obligations cannot serve as premises',()=>{
   const p=exercises[6],s=solve(p,intro,given(1),apply(2));
@@ -95,12 +108,12 @@ test('each part has its own brackets, with shared facts and read-only review',()
   const right=step(p,left,changePart(0));
   assert.deepEqual(right.lines.map(l=>l.text),['P']);
   assert.throws(()=>step(p,right,copy(2)));
-  const back=step(p,step(p,right,intro),copy(1));
+  const back=step(p,step(p,step(p,right,intro),copy(1)),match);
   assert.deepEqual(back.lines,left.lines);
   const review=step(p,back,changePart(0));
   assert.equal(review.goal,null);
   assert.throws(()=>step(p,review,given(0)),/unfinished/);
-  const done=step(p,step(p,review,changePart(0)),copy(1));
+  const done=step(p,step(p,step(p,review,changePart(0)),copy(1)),match);
   assert.ok(done.done);
   assert.deepEqual(done.lines.filter(l=>l.start).map(l=>l.start),[2,5]);
   assert.deepEqual(done.lines[5].refs,[1]);
@@ -109,10 +122,10 @@ test('each part has its own brackets, with shared facts and read-only review',()
 });
 test('switching outer parts preserves a nested split and rebases local references',()=>{
   const p={givens:['P','Q','R'],goal:'P ∧ (Q ∧ R)'};
-  const s=solve(p,intro,changePart(0),intro,given(1),changePart(0),given(0));
+  const s=solve(p,intro,changePart(0),intro,given(1),match,changePart(0),given(0),match);
   assert.equal(s.goal,'R');
   assert.equal(s.pending.length,2);
-  const done=step(p,s,given(2));
+  const done=step(p,step(p,s,given(2)),match);
   assert.ok(done.done);
   assert.deepEqual(done.lines.slice(-2).map(l=>l.refs),[[2,3],[1,4]]);
 });
@@ -121,9 +134,20 @@ test('a backward step stays inside the part where it was applied',()=>{
   const s=solve(p,intro,given(0),apply(1),changePart(0));
   assert.equal(s.goal,'R');
   assert.equal(s.lines.length,0);
-  const back=step(p,s,given(2));
+  const back=step(p,step(p,s,given(2)),match);
   assert.equal(back.goal,'P');
-  const done=step(p,back,given(1));
+  const done=step(p,step(p,back,given(1)),match);
   assert.ok(done.done);
   assert.deepEqual(done.lines.map(l=>l.rule),['given','given','→E','given','∧I']);
+});
+
+test('matching a shared last fact writes independent evidence in each conjunct',()=>{
+  const p={givens:['P'],goal:'P ∧ P'};
+  const s=solve(p,given(0),intro,match);
+  assert.equal(s.done,false);
+  assert.equal(s.goal,'P');
+  const done=step(p,s,match);
+  assert.ok(done.done);
+  assert.deepEqual(done.lines.map(l=>l.rule),['given','copy','copy','∧I']);
+  assert.deepEqual(done.lines.at(-1).refs,[2,3]);
 });

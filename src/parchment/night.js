@@ -3,14 +3,6 @@ export function night(){
   const sky=document.getElementById('night'),book=document.getElementById('book');
   let seed=41;
   const rand=()=>((seed=seed*16807%2147483647)/2147483647);
-  const paper=document.createElement('canvas');
-  paper.width=paper.height=120;
-  const grain=paper.getContext('2d');
-  for(let i=0;i<3400;i++){
-    grain.fillStyle=rand()<.6?'#6b372314':'#fff4d638';
-    grain.fillRect(120*rand()|0,120*rand()|0,rand()<.99?1:4,1);
-  }
-  document.documentElement.style.setProperty('--noise','url('+paper.toDataURL()+')');
   const pen=book.getContext('2d');
   for(let i=1;i<=12;i++){
     const h=Math.floor(i/5);

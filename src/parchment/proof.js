@@ -4,18 +4,6 @@ function make(tag,cls,text=''){
   return node;
 }
 
-function explanation(l,n){
-  const ref=l.refs?.join(', ');
-  switch(l.rule){
-    case 'let':return 'Arbitrary';
-    case 'assume':return 'Assume';
-    case 'given':return 'Given '+(l.index+1);
-    case 'copy':return 'From '+ref;
-    case '∀I':case '→I':return l.rule[0]+'  '+l.start+'–'+(n-1);
-    case '∀E':return '∀  '+ref+' · '+l.object;
-    default:return l.rule[0]+'  '+ref;
-  }
-}
 function drawTabs(host,pending,switchPart){
   host.replaceChildren();
   pending.forEach((frame,index)=>{
@@ -57,14 +45,14 @@ export function drawProof(area,tabs,s,ui){
     bar.style.marginLeft='calc(var(--margin) + var(--indent) * '+stack.length+')';
     area.append(bar);
   }
-  function row(cls,text,reason,num,click){
+  function row(cls,text,num,click){
     const line=make(click?'button':'div','line '+cls);
     if(click)line.onclick=click;
+    if(num)line.setAttribute('data-line',num);
     line.append(make('span','num',num));
     const math=make('span','math',text);
     math.style.paddingLeft='calc(var(--indent) * '+stack.length+')';
     line.append(math);
-    if(reason)line.append(make('span','reason',reason));
     place(line);
   }
   s.lines.forEach((l,i)=>{
@@ -74,20 +62,40 @@ export function drawProof(area,tabs,s,ui){
     const live=ui.available(n);
     const past=!live&&!s.done&&!s.pending.at(-1)?.complete&&l.rule!=='let';
     row(ui.selected.includes(n)?'selected':past?'past':'fact',
-        l.rule==='let'?'Let '+l.object+' be arbitrary.':l.text,explanation(l,n),n,live?()=>ui.selectLine(n):null);
+        l.rule==='let'?'Let '+l.object+' be arbitrary.':l.text,n,live?()=>ui.selectLine(n):null);
   });
   if(!s.done&&!s.pending.at(-1)?.complete){
     const gap=make('div','gap'),space=make('span','');
     space.style.marginLeft='calc(var(--margin) + var(--indent) * '+stack.length+')';
     gap.append(space);place(gap);
-    if(s.goal)row('goal'+(ui.onGoal?' selected':''),s.goal,'Goal','',ui.selectGoal);
+    if(s.goal)row('goal'+(ui.onGoal?' selected':''),s.goal,'',ui.selectGoal);
     for(const frame of [...s.pending].reverse()){
       if(frame.start)finishBracket(false);
-      if(frame.kind==='free'){
-        if(frame.resume)row('future',frame.resume,'Paused','');
-      }else row('future',frame.result,frame.kind==='→E'?'→  '+frame.imp:frame.kind[0],'');
+      row('future',frame.result,'');
     }
   }
   // A completed part can be reviewed inside a still-open outer scope.
   while(stack.length)finishBracket(false);
+}
+
+
+// Glide the active goal up to the final fact before committing the editor
+// snapshot. The flash belongs to the letters and never covers the parchment.
+export function animateMatch(area,n){
+  const fact=area.querySelector('[data-line="'+n+'"] .math');
+  const goal=area.querySelector('.goal .math');
+  if(!fact?.animate||!goal?.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+  const a=fact.getBoundingClientRect(),b=goal.getBoundingClientRect();
+  const travel=goal.animate([
+    {transform:'translate(0,0)',opacity:1},
+    {transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)',opacity:.85,offset:.66},
+    {transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)',opacity:0}
+  ],{duration:370,easing:'cubic-bezier(.35,0,.2,1)',fill:'forwards'});
+  const light=fact.animate([
+    {textShadow:'none'},
+    {textShadow:'none',offset:.55},
+    {textShadow:'0 0 3px #fff9dc, 0 0 9px #fff3a6',color:'#a36c2a',offset:.78},
+    {textShadow:'none'}
+  ],{duration:370});
+  return Promise.allSettled([travel.finished,light.finished]);
 }

@@ -29,9 +29,11 @@ for(const [entry,html,cssFile,out] of [
   await embed(entry);
   for(const name of Object.keys(imports))reachable.add(name);
   const css=await readFile(cssFile,'utf8');
+  const paper=await readFile('paper.css','utf8');
   const page=(await readFile(html,'utf8'))
     .replace('<body>',preview&&html==='index.html'?'<body data-start="crescent">':'<body>')
     .replace(`<link rel="stylesheet" href="${cssFile}">`,()=>'<style>'+css+'</style>')
+    .replace('<link rel="stylesheet" href="paper.css">',()=>'<style>'+paper+'</style>')
     .replace(`<script type="module" src="${entry}"></script>`,()=>
       '<script type="importmap">'+JSON.stringify({imports})+'</script>\n  <script type="module">import "'+entry+'"</script>');
   if(!page.includes('type="importmap"') || !page.includes('<style>'))throw Error('Missing HTML entry point');
