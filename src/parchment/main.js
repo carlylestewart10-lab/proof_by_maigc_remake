@@ -3,6 +3,7 @@ import {inspect} from '../verifier/kernel.js';
 import {parse,print,same,specialise} from '../verifier/formula.js';
 import {exercises} from './exercises.js';
 import {night} from './night.js';
+import {drawProof} from './proof.js';
 
 const el=id=>document.getElementById(id);
 const make=(tag,cls,text='')=>{
@@ -38,6 +39,7 @@ function status(text,error=false){
 }
 function help(){
   if(s.done)return 'Proof verified. Every line follows and all brackets are closed.';
+  if(current()?.complete)return 'This part is proved. Select the unfinished tab to continue.';
   const [a,b]=selected.map(r=>context.facts.get(r)),goal=active();
   if(b)return (a.op==='→'&&same(a.left,b)||b.op==='→'&&same(b.left,a))?
     'Press → to deduce the conclusion, or ∧ to join these facts.':'Press ∧ to join the two facts in the order selected.';
@@ -52,13 +54,13 @@ function help(){
   if(!goal)return 'Derive a fact inside the bracket, or press → to close it with the last line.';
   if([...context.facts.values()].some(f=>same(f,goal)))return 'Click the matching fact to fill the gap.';
   if(goal.op==='→')return 'Press → to assume '+print(goal.left)+' and open a bracket.';
-  if(goal.op==='∧')return 'Press ∧ to split the goal into two parts.';
+  if(goal.op==='∧')return 'Press ∧ to open a proof tab for each part.';
   if(goal.op==='∀')return 'Press ∀ to introduce an arbitrary object.';
   if(!s.lines.length&&context.givens[0]?.op==='∀')return 'Click the universal given above, then press ∀ to choose an object.';
-  if([...context.facts.values()].some(f=>f.op==='→'&&same(f.right,goal)))return 'Select an implication and the green goal, then press → to work backwards.';
+  if([...context.facts.values()].some(f=>f.op==='→'&&same(f.right,goal)))return 'Select an implication and the goal, then press → to work backwards.';
   if([...context.facts.values()].some(f=>f.op==='∧'))return 'Select a conjunction and press ∧ to take it apart.';
   if(context.givens.length)return 'Click a given to add it, or select facts already on the parchment.';
-  return 'Select facts above the gap to establish the green goal.';
+  return 'Select facts above the gap to establish the goal.';
 }
 function setState(next){
   session.past.push(s);session.future=[];
@@ -67,7 +69,7 @@ function setState(next){
 function run(type,fields={}){
   try{
     const next=step(problem,s,{type,refs:[...selected],...fields});
-    const keep=type==='given'&&next.lines.length===s.lines.length+1&&!next.done&&next.goal===s.goal;
+    const keep=type==='given'&&!same(context.givens[fields.index],active());
     const previous=selected;
     setState(next);
     if(keep){
@@ -119,83 +121,28 @@ function operate(op){
   if(a.op==='→'&&goal)return run('apply');
   status('Select an implication with its premise or the goal. Clear the selection to close a temporary bracket.',true);
 }
-function explanation(l,n){
-  const ref=l.refs?.join(', ');
-  switch(l.rule){
-    case 'let':return 'Arbitrary';
-    case 'assume':return 'Assume';
-    case 'given':return 'Given '+(l.index+1);
-    case 'copy':return 'From '+ref;
-    case '∀I':case '→I':return l.rule[0]+'  '+l.start+'–'+(n-1);
-    case '∀E':return '∀  '+ref+' · '+l.object;
-    default:return l.rule[0]+'  '+ref;
-  }
-}
 function render(){
   context=inspect(problem,s.lines);
   menu();
   el('heading').textContent=problem.givens.length?'Given':'Prove';
   el('count').textContent=s.done?'Verified':(s.lines.length===1?'1 line':s.lines.length+' lines');
+  const locked=s.done||!!current()?.complete;
   const givens=el('givens');givens.replaceChildren();
   if(!problem.givens.length)givens.append(make('span','math',print(context.target)));
   context.givens.forEach((f,index)=>{
     const button=make('button','given',print(f));
-    button.disabled=s.done;button.title='Add given '+(index+1);
+    button.disabled=locked;button.title='Add given '+(index+1);
     button.onclick=()=>run('given',{index});givens.append(button);
   });
-  const area=el('proof');area.replaceChildren();
-  // Brackets span the whole line height, including the empty space. The
-  // bottom cap appears on the last inner line only after discharge.
-  const stack=[],ends=new Map();
-  for(const [i,l] of s.lines.entries())if(l.start)ends.set(l.start,i);
-  function row(cls,text,reason,num,click,number){
-    const line=make(click?'button':'div','line '+cls);
-    if(click)line.onclick=click;
-    line.append(make('span','num',num));
-    const math=make('span','math',text);
-    math.style.paddingLeft='calc(var(--indent) * '+stack.length+')';line.append(math);
-    if(reason)line.append(make('span',cls.includes('goal')?'tag':'reason',reason));
-    branches(line,number);area.append(line);
-  }
-  function branches(line,n){
-    stack.forEach((start,k)=>{
-      const bar=make('i','branch'+(start===n?' begin':'')+(n&&ends.get(start)===n?' end':''));
-      bar.style.left='calc(var(--margin) + var(--indent) * '+k+')';
-      line.append(bar);
-    });
-  }
-  s.lines.forEach((l,i)=>{
-    const n=i+1;
-    if(l.start)stack.pop();
-    if(l.rule==='assume'||l.rule==='let')stack.push(n);
-    const live=context.facts.has(n)&&!s.done;
-    row(selected.includes(n)?'selected':!live&&!s.done&&l.rule!=='let'?'past':'fact',
-        l.rule==='let'?'Let '+l.object+' be arbitrary.':l.text,explanation(l,n),n,live?()=>selectLine(n):null,n);
-  });
-  if(!s.done){
-    const gap=make('div','gap');
-    const space=make('span','');
-    space.style.marginLeft='calc(var(--margin) + var(--indent) * '+stack.length+')';
-    gap.append(space);branches(gap,-1);area.append(gap);
-    if(s.goal)row('goal'+(onGoal?' selected':''),s.goal,'Goal','◆',()=>{
+  drawProof(el('proof'),el('parts'),s,{
+    selected,onGoal,available:n=>!locked&&context.facts.has(n),selectLine,
+    selectGoal(){
       onGoal=!onGoal;el('choices').hidden=true;
       if(selected.length>1)selected=[];render();
-    });
-    for(const frame of [...s.pending].reverse()){
-      if(frame.kind==='free'){
-        stack.pop();
-        if(frame.resume)row('future',frame.resume,'Paused','');
-        continue;
-      }
-      if(frame.kind==='∧I'&&!frame.first){
-        const canSwap=current()===frame;
-        row('future'+(canSwap?' switch':''),frame.other,canSwap?'Other goal ↕':'Other goal','',canSwap?()=>run('swap'):null);
-      }
-      if(frame.start)stack.pop();
-      row('future',frame.result,frame.kind==='→E'?'→  '+frame.imp:frame.kind[0],'');
-    }
-  }
-  el('bar').hidden=s.done;el('next').hidden=!s.done;
+    },
+    switchPart:index=>run('switch',{index})
+  });
+  el('bar').hidden=locked;el('next').hidden=!s.done;
   el('copy').disabled=selected.length!==1;
   el('undo').disabled=!session.past.length;el('redo').disabled=!session.future.length;
   el('restart').disabled=!s.lines.length&&!s.pending.length;

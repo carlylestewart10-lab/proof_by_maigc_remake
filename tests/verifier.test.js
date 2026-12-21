@@ -20,13 +20,13 @@ const solutions=[
   [intro,split(1),pair(3,2)],
   [intro,intro,pair(1,2)],
   [intro,given(1),apply(2),given(0),mp(3,1)],
-  [intro,split(1),intro,given(1),apply(4),given(0),mp(2,5),given(2),mp(8,3)],
+  [intro,split(1),intro,given(1),apply(4),given(0),mp(2,5),given(2),mp(4,3)],
   [intro,intro,intro,mp(1,3),mp(2,4)],
   [intro,split(1),split(3),pair(2,4),pair(6,5)],
   [intro,intro,split(2),mp(1,3),mp(5,4)],
   [intro,intro,intro,pair(2,3),mp(1,4)],
   [intro,intro,intro,intro,mp(1,3),mp(2,3)],
-  [given(0),intro,{type:'swap'},instance(1,'c'),instance(1,'a')],
+  [given(0),intro,{type:'switch',index:0},instance(1,'c'),instance(1,'a')],
   [given(0),instance(1,'b'),instance(2,'a')],
   [intro,given(0),instance(2,'u'),apply(3),given(1),instance(4,'u')],
   [intro,intro,split(2),pair(4,3)]
@@ -86,4 +86,44 @@ test('the kernel rejects a fixed object as arbitrary, a forged premise, and a le
   const q={objects:[],givens:['∀x R(x,x)'],goal:'∀x R(x,x)'};
   assert.throws(()=>inspect(q,[{rule:'let',object:'u'},{rule:'given',text:q.goal,index:0},
     {rule:'∀E',object:'u',refs:[2],text:'R(u,u)'},{rule:'∀I',start:1,text:'∀x R(x,u)'}]),/available object/);
+});
+
+const changePart=index=>({type:'switch',index});
+test('each part has its own brackets, with shared facts and read-only review',()=>{
+  const p={givens:['P'],goal:'(A → P) ∧ (B → P)'};
+  const left=solve(p,given(0),intro,intro);
+  const right=step(p,left,changePart(0));
+  assert.deepEqual(right.lines.map(l=>l.text),['P']);
+  assert.throws(()=>step(p,right,copy(2)));
+  const back=step(p,step(p,right,intro),copy(1));
+  assert.deepEqual(back.lines,left.lines);
+  const review=step(p,back,changePart(0));
+  assert.equal(review.goal,null);
+  assert.throws(()=>step(p,review,given(0)),/unfinished/);
+  const done=step(p,step(p,review,changePart(0)),copy(1));
+  assert.ok(done.done);
+  assert.deepEqual(done.lines.filter(l=>l.start).map(l=>l.start),[2,5]);
+  assert.deepEqual(done.lines[5].refs,[1]);
+  assert.deepEqual(done.lines.at(-1).refs,[4,7]);
+  assert.equal(review.lines.at(-1).start,2);
+});
+test('switching outer parts preserves a nested split and rebases local references',()=>{
+  const p={givens:['P','Q','R'],goal:'P ∧ (Q ∧ R)'};
+  const s=solve(p,intro,changePart(0),intro,given(1),changePart(0),given(0));
+  assert.equal(s.goal,'R');
+  assert.equal(s.pending.length,2);
+  const done=step(p,s,given(2));
+  assert.ok(done.done);
+  assert.deepEqual(done.lines.slice(-2).map(l=>l.refs),[[2,3],[1,4]]);
+});
+test('a backward step stays inside the part where it was applied',()=>{
+  const p={givens:['P → Q','P','R'],goal:'Q ∧ R'};
+  const s=solve(p,intro,given(0),apply(1),changePart(0));
+  assert.equal(s.goal,'R');
+  assert.equal(s.lines.length,0);
+  const back=step(p,s,given(2));
+  assert.equal(back.goal,'P');
+  const done=step(p,back,given(1));
+  assert.ok(done.done);
+  assert.deepEqual(done.lines.map(l=>l.rule),['given','given','→E','given','∧I']);
 });

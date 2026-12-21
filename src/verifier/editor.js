@@ -1,5 +1,6 @@
 import {parse,print,same,binary,specialise} from './formula.js';
 import {inspect,verify} from './kernel.js';
+import {conjunction,switchPart,joinParts} from './conjunction.js';
 
 // Editor snapshots are plain data. Frames record how the lower half of the
 // parchment will be justified once the missing premises have been supplied.
@@ -11,6 +12,11 @@ export function start(problem){
 export function step(problem,previous,action){
   if(previous.done)throw Error('This proof is complete.');
   const s=structuredClone(previous),{lines,pending}=s;
+  if(action.type==='switch'){
+    switchPart(s,action.index);
+    return s;
+  }
+  if(pending.at(-1)?.complete)throw Error('Choose the unfinished part to continue.');
   const {lang,facts,givens}=inspect(problem,lines);
   const goal=s.goal&&parse(s.goal,lang);
   const refs=action.refs||[], [a,b]=refs.map(r=>facts.get(r));
@@ -51,7 +57,9 @@ export function step(problem,previous,action){
         const start=add('assume',goal.left);
         plan('→I',goal.right,{start});
       }else if(goal.op==='∧'){
-        plan('∧I',goal.left,{other:print(goal.right),reverse:false});
+        const left=print(goal.left);
+        pending.push(conjunction(s.goal,left,print(goal.right),lines.length));
+        s.goal=left;
       }else if(goal.op==='∀'){
         let j=0,object='u';
         while(lang.objects.includes(object))object='u'+(++j);
@@ -60,12 +68,6 @@ export function step(problem,previous,action){
         plan('∀I',specialise(goal,object),{start});
       }else throw Error('Use a fact to establish this goal.');
       break;
-    }
-    case 'swap':{
-      const t=top();
-      if(t?.kind!=='∧I'||t.first)throw Error('Finish the current step before switching.');
-      [s.goal,t.other]=[t.other,s.goal];
-      t.reverse=!t.reverse;break;
     }
     case 'split':
       if(a?.op!=='∧')throw Error('Choose a conjunction to split.');
@@ -103,21 +105,24 @@ export function step(problem,previous,action){
     if(found!==lines.length)add('copy',wanted,{refs:[found]});
     const t=pending.at(-1);
     if(!t){s.goal=null;s.done=true;break;}
-    if(t.kind==='∧I'&&!t.first){
-      t.first=lines.length;s.goal=t.other;break;
+    if(t.kind==='∧I'&&!t.other.complete){
+      t.complete=true;
+      s.goal=null;
+      switchPart(s,pending.length-1);
+      break;
     }
     pending.pop();
-    firstNew=lines.length+1;
     const result=parse(t.result,lang);
     if(t.kind==='∧I'){
-      const pair=[t.first,lines.length];
-      add('∧I',result,{refs:t.reverse?pair.reverse():pair});
+      const refs=joinParts(lines,t);
+      add('∧I',result,{refs});
     }else if(t.kind==='→E')add('→E',result,{refs:[t.imp,lines.length]});
     else {
       add(t.kind,result,{start:t.start});
       if(t.kind==='∀I')lang.objects.pop();
     }
     // The appended result discharges the parent obligation on the next pass.
+    firstNew=lines.length;
     s.goal=t.result;
   }
   inspect(problem,lines);

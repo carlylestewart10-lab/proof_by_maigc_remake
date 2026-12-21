@@ -23,6 +23,7 @@
         <div class="caption"><span id="heading">Given</span><i></i><span id="count"></span></div>
         <div id="givens"></div>
       </div>
+      <div id="parts" hidden></div>
       <div id="proof" aria-label="Proof lines"></div>
       <div id="foot">
         <button id="undo" title="Undo (Ctrl Z)">↶ Undo</button>
@@ -49,9 +50,9 @@
 </main>
 <dialog id="guide">
   <h2>Writing a proof</h2>
-  <p>Click a given to write it on the parchment. Dark lines are facts you can use. The green line is your current goal. A matching fact fills the gap.</p>
-  <p><b>→ &nbsp; Implication</b><br>Select an implication and its premise, then press →. To work backwards, select the implication and the green goal instead. Press → on an implication goal to open a bracket.</p>
-  <p><b>∧ &nbsp; Conjunction</b><br>Select one conjunction to split it or two facts to join in click order. Split a goal to prove its parts separately. Click the second part to work on it first.</p>
+  <p>Click a given to write it on the parchment. Facts appear above the gap. Your current goal sits just below it. Grey lines show what follows once you fill the gap.</p>
+  <p><b>→ &nbsp; Implication</b><br>Select an implication and its premise, then press →. To work backwards, select the implication and the goal instead. Press → on an implication goal to open a bracket.</p>
+  <p><b>∧ &nbsp; Conjunction</b><br>Select one conjunction to split it or two facts to join in click order. Split a goal to open two tabs. You can switch between them at any time. Once both parts are proved, they appear together in the finished proof.</p>
   <p><b>∀ &nbsp; For every object</b><br>Select a universal fact and press ∀. Choose any offered object. On a universal goal, ∀ introduces a fresh arbitrary object inside a bracket.</p>
   <p><b>Assume</b> opens a temporary bracket. Type a formula using <code>&amp;</code>, <code>-&gt;</code> or <code>forall x. P(x)</code>. Clear your selection and press → to close the bracket with its last fact. Goal-directed brackets close automatically.</p>
   <p>Click an earlier matching line to use it again. Click a selection twice to clear it, or press Esc. Use Undo to try a different approach.</p>
