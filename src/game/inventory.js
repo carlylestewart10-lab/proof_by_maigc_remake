@@ -1,5 +1,7 @@
 import {types} from '../content/entities.js';
 
+export const itemDescription=(map,id)=>map.itemNotes?.[id] ?? types[id].info;
+
 export const raftCost={wood:4,rope:1};
 export const trades={
   weaver:{cost:{fibre:2},item:'rope'},

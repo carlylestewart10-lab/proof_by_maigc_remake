@@ -37,9 +37,9 @@ export function renderer(canvas,map) {
   }
   function hit(x,y) {
     const p=screenPoint(x,y);
-    let blocked=false;
+    let blocked=false,plant;
     for(let i=visible.length-1;i>=0;i--){
-      const {o,art,X,Y}=visible[i];
+      const {o,art,X,Y,faded}=visible[i];
       if(o.id==='player')continue;
       if(deck && !sameLevel(deck,o.deck) && !(o.id==='treehouse'&&sameLevel(deck,o)))continue;
       if(o.id==='treehouse'&&deck && (p.y<o.y-4.75 || Math.abs(p.x-o.x)>.8))continue;
@@ -48,12 +48,18 @@ export function renderer(canvas,map) {
       const u=Math.floor(p.x*tile-left-X)+Math.floor(image.width/2);
       const v=Math.floor(p.y*tile-top-Y)+image.height;
       if(u>=0 && u<image.width && v>=0 && v<image.height && mask[(u+v*image.width)*4+3]>50){
-        if(!types[o.id].scenery)return {object:o};
+        const type=types[o.id];
+        if(!type.scenery){
+          // A faint canopy should not steal clicks from the visible person
+          // behind it. It remains harvestable when no other target is hit.
+          if(faded&&(type.choppable||type.gatherable)){plant??=o;continue;}
+          return {object:o};
+        }
         // Keep looking for a resident behind the roof. A bare roof ignores clicks.
         blocked=true;
       }
     }
-    return {blocked};
+    return plant?{object:plant}:{blocked};
   }
 
   function draw(s,t,focus) {
@@ -85,7 +91,8 @@ export function renderer(canvas,map) {
       if(o.id==='gate')light(g,X,Y-81,27,t);
       if(o.id==='fire')light(g,X,Y-5,69,t);
       if(o.id==='player' && map.water(o.x,o.y))g.drawImage(boat,X-19,Y-15);
-      pass.sprite(image,X-(image.width>>1),Y-image.height,foreground&&obscures(hero,entry));
+      entry.faded=foreground&&obscures(hero,entry);
+      pass.sprite(image,X-(image.width>>1),Y-image.height,entry.faded);
       if(o.id==='player')foreground=true;
       if(o.id==='treehouse'){
         for(const d of [-1,1])light(g,X+d*43,Y-113,24,t+o.x);

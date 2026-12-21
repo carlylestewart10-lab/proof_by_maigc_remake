@@ -4,10 +4,13 @@ import {types} from '../src/content/entities.js';
 import {crescent} from '../src/content/places/crescent.js';
 import {makeMap} from '../src/game/terrain.js';
 import {newGame,packSave,loadGame} from '../src/game/state.js';
-import {canStand,closest} from '../src/game/navigation.js';
-import {walkTo,interact,advance} from '../src/game/play.js';
+import {canStand,closest,withinReach} from '../src/game/navigation.js';
+import {walkTo,interact,advance,verb} from '../src/game/play.js';
 import {ladderPoint,onDeck} from '../src/game/platforms.js';
 import {routines} from '../src/game/routines.js';
+import {itemDescription} from '../src/game/inventory.js';
+import {canSail} from '../src/game/journey.js';
+import {greyhaven} from '../src/content/places/greyhaven.js';
 
 const map=makeMap(crescent);
 const homes=map.objects.filter(o=>o.id==='treehouse');
@@ -160,4 +163,103 @@ test('old saves retain gear and begin at the new shoreline',()=>{
   assert.equal(migrated.player.x,map.spawn.x);
   assert.equal(migrated.player.y,map.spawn.y);
   assert.ok(!migrated.deck);
+});
+
+
+test('a carried raft launches, steers, saves at sea and beaches inside Crescent Bay',()=>{
+  let s=newGame(map);
+  const sea={x:94,y:120};
+  assert.ok(map.water(sea.x,sea.y));
+  assert.match(walkTo(map,s,sea),/raft/);
+  assert.ok(!canStand(map,s,sea.x,sea.y));
+  s.inventory={raft:1};
+  assert.ok(canSail(s));
+  // No biscuits, sea map or new sailing lesson is needed for local travel.
+  assert.equal(walkTo(map,s,sea),undefined);
+  finish(s);
+  assert.ok(Math.hypot(s.player.x-sea.x,s.player.y-sea.y)<.5);
+  assert.ok(map.water(s.player.x,s.player.y));
+  s=loadGame(packSave(s),map);
+  assert.ok(map.water(s.player.x,s.player.y));
+  for(let i=0;i<150;i++){
+    assert.equal(advance(map,s,0,1,.04),undefined);
+  }
+  assert.ok(s.player.y>sea.y && s.player.y<=map.height-1);
+  assert.ok(!s.departed);
+  assert.equal(walkTo(map,s,{x:94,y:map.height}), 'You cannot travel beyond this map.');
+  assert.ok(!canStand(map,s,0,120) && !canStand(map,s,94,3));
+  assert.equal(walkTo(map,s,map.spawn),undefined);
+  finish(s);
+  assert.ok(Math.hypot(s.player.x-map.spawn.x,s.player.y-map.spawn.y)<.5);
+  assert.ok(!map.water(s.player.x,s.player.y));
+  // Walking straight into the shallows also launches it.
+  for(let i=0;i<50;i++)advance(map,s,0,1,.04);
+  assert.ok(map.water(s.player.x,s.player.y));
+});
+
+test('leftover provisions disappear from existing destination saves but other gear remains',()=>{
+  const s=newGame(map);
+  s.inventory={biscuits:3,axe:1,raft:1,book:1,wood:8};
+  const saved=packSave(s);
+  assert.deepEqual(loadGame(saved,map).inventory,{axe:1,raft:1,book:1,wood:8});
+  assert.equal(s.inventory.biscuits,3);
+});
+
+test('inventory descriptions use generic item information except for local quest guidance',()=>{
+  for(const t of Object.values(types).filter(t=>t.portable)){
+    assert.ok(itemDescription(map,t.id),t.id);
+    assert.ok(!/Bram|Nell|Mara|Otto|Edric|Buttercup/i.test(itemDescription(map,t.id)),t.id);
+  }
+  assert.match(itemDescription(greyhaven,'raft'),/biscuits.*Edric/);
+  assert.match(itemDescription(map,'raft'),/water.*launch/);
+  assert.match(itemDescription(greyhaven,'wood'),/Bram/);
+  assert.equal(itemDescription(map,'axe'),itemDescription(greyhaven,'axe'));
+});
+
+test('Crescent Bay trees require an axe; thickets and ferns yield fibre and stay harvested',()=>{
+  let s=newGame(map);
+  // Use the actual reachable foliage and both keyboard-style and pointer
+  // interactions. Treehouses are protected by their scenery flag.
+  for(const id of ['banyan','kapok','palm','broadleaf','fern']){
+    const plant=map.objects.filter(o=>o.id===id).sort((a,b)=>
+      Math.hypot(a.x-s.player.x,a.y-s.player.y)-Math.hypot(b.x-s.player.x,b.y-s.player.y))
+      .find(o=>!withinReach(s.player,o)&&walkTo(map,s,o,o)===undefined);
+    assert.ok(plant,id);
+    finish(s);
+    assert.ok(withinReach(s.player,plant),id);
+    const t=types[id];
+    if(t.choppable){
+      // A click without the axe did not remove it or add timber.
+      assert.ok(!s.removed.has(plant.uid));
+      assert.equal(verb(plant,s),'Examine');
+      assert.match(interact(s,plant),/axe/);
+      const before=s.inventory.wood||0;
+      s.inventory.axe=1;
+      assert.equal(verb(plant,s),'Chop');
+      assert.match(interact(s,plant),/\+2 timber/);
+      assert.equal(s.inventory.wood,before+2);
+      delete s.inventory.axe;
+    }else{
+      assert.equal(verb(plant,s),'Gather');
+      assert.ok(s.inventory.fibre>0);
+    }
+    assert.ok(s.removed.has(plant.uid),id);
+    assert.equal(interact(s,plant),undefined);
+    s=loadGame(packSave(s),map);
+    assert.ok(s.removed.has(plant.uid));
+  }
+  assert.equal(s.inventory.wood,6);
+  assert.equal(s.inventory.fibre,2);
+  assert.ok(types.treehouse.scenery&&!types.treehouse.choppable);
+});
+
+
+test('nearby villagers take priority over the newly harvestable plants',()=>{
+  const s=newGame(map);
+  s.inventory.axe=1;
+  const plant={id:'fern',uid:'test-fern',x:s.player.x+.2,y:s.player.y};
+  const npc={id:'boatman',uid:'test-boatman',x:s.player.x+1.4,y:s.player.y};
+  assert.equal(closest({near:()=>[plant,npc]},s),npc);
+  assert.equal(closest({near:()=>[npc,plant]},s),npc);
+  assert.equal(closest({near:()=>[plant]},s),plant);
 });

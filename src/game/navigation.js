@@ -13,15 +13,17 @@ function distance(p,o) {
   return Math.hypot(Math.max(Math.abs(p.x-f.x)-f.w,0),Math.max(Math.abs(p.y-f.y)-f.h,0));
 }
 
+export const inBounds=(map,x,y)=>x>=1&&x<=map.width-1&&y>=1&&y<=map.height-1;
+
 // Static terrain can be checked separately for patrols and saved positions;
 // actual player movement also considers the moving characters on that level.
 export function canStand(map,s,x,y,{characters=true}={}) {
+  if(!inBounds(map,x,y))return false;
   if(s.deck){
     if(!onDeck(s.deck,x,y))return false;
   }else{
     if(map.cliff?.(x,y)<=0)return false;
-    if (x<1 || x>map.width-1 || y<1 || y>map.height-1) return false;
-    if (map.water(x,y) && (s.exploring || !canSail(s))) return false;
+    if (map.water(x,y) && !canSail(s)) return false;
   }
   for(const o of map.near(x,y,4)){
     const t=types[o.id];
@@ -35,12 +37,16 @@ export function canStand(map,s,x,y,{characters=true}={}) {
 export const withinReach=(p,o)=>distance(p,o)<=1.52;
 export function closest(map,s) {
   if(s.climb)return;
-  let best,dist=1.52;
+  let best,dist=1.52,priority=-1;
   for(const o of map.near(s.player.x,s.player.y,6)){
     if (!sameLevel(s.deck,o.deck))continue;
     if (s.removed.has(o.uid) || types[o.id].scenery || ['fence','rock'].includes(o.id)) continue;
     const d=distance(s.player,o);
-    if(d<=dist) {best=o;dist=d;}
+    // Nearby conversation takes priority over harvesting dense vegetation.
+    const rank=types[o.id].talkative?1:0;
+    if(d<=1.52 && (rank>priority || rank===priority && d<=dist)){
+      best=o;dist=d;priority=rank;
+    }
   }
   return best;
 }
@@ -53,7 +59,7 @@ export function routeTo(map,s,goal,interact=false) {
   const queue=new Int32Array(size), parent=new Int32Array(size).fill(-1);
   let read=0,write=0;
   queue[write++]=start;parent[start]=start;
-  const blocked=new Int8Array(size);
+  const blocked=new Int8Array(size), afloat=canSail(s);
   function clear(i) {
     if(!blocked[i])blocked[i]=canStand(map,s,i%cols/2,Math.floor(i/cols)/2)?1:-1;
     return blocked[i]===1;
@@ -75,7 +81,7 @@ export function routeTo(map,s,goal,interact=false) {
       // A curved coast can cross between two otherwise walkable grid points.
       if(map.cliff && !s.deck){
         const mx=(x+next%cols/2)/2,my=(y+Math.floor(next/cols)/2)/2;
-        if(map.depth(mx,my)<.15 || map.cliff(mx,my)<.15)continue;
+        if((!afloat&&map.depth(mx,my)<.15) || map.cliff(mx,my)<.15)continue;
       }
       parent[next]=id;
       queue[write++]=next;

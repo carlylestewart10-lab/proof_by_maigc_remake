@@ -119,6 +119,8 @@ test('restarting Crescent Bay retains Greyhaven’s departure save and resets th
   const storage={getItem:key=>data.get(key)??null,removeItem:key=>data.delete(key)};
   let s=loadDestination(storage,map,greyhaven);
   assert.equal(proficiency(s),35);
+  assert.deepEqual(s.inventory,{book:1,axe:1,raft:1,seaChart:1});
+  assert.equal(home.inventory.biscuits,1);
   s.bay.phase='referred';s.bay.poisoned=true;s.bay.shore=['Soren','Ilya'];
   s.task='extractVenom';
   await submitDraft(s,'p8','venom','test');
@@ -134,7 +136,7 @@ test('restarting Crescent Bay retains Greyhaven’s departure save and resets th
   assert.equal(data.get('unrelated'),'keep');
   assert.ok(!data.has(bayKey));
   s=loadDestination(storage,map,greyhaven);
-  assert.deepEqual(s,{...newGame(map),name:home.name,inventory:home.inventory,proofs:home.proofs,drafts:home.drafts});
+  assert.deepEqual(s,{...newGame(map),name:home.name,inventory:{book:1,axe:1,raft:1,seaChart:1},proofs:home.proofs,drafts:home.drafts});
   assert.equal(proficiency(s),35);
   assert.equal(nextPage(s).id,'p8');
   assert.equal(objective(s).text,'');
@@ -264,4 +266,20 @@ test('older saves and a fresh island reset start with all ordinary conversations
   assert.ok(talk(loaded,map.residents.find(o=>o.id==='islander')).text);
   assert.equal(loaded.bay.chatterSeen.length,1);
   assert.deepEqual(newGame(map).bay.chatterSeen,[]);
+});
+
+
+test('land encounters wait for the traveller to come ashore',()=>{
+  const s=newGame(map);
+  s.inventory.raft=1;
+  s.player={x:94,y:101};
+  assert.ok(map.water(s.player.x,s.player.y));
+  s.bay.phase='pursuit';
+  s.bay.hunter={x:94,y:100.2,id:'snake'};
+  for(let i=0;i<50;i++)assert.equal(updateEncounter(map,s,.05),undefined);
+  assert.ok(!s.bay.poisoned && s.bay.hunter);
+  s.bay.phase='aid';
+  s.bay.poisoned=true;
+  for(let i=0;i<50;i++)assert.equal(updateEncounter(map,s,.05),undefined);
+  assert.ok(!s.bayAid);
 });

@@ -1,7 +1,7 @@
 import {types} from '../content/entities.js';
 import {itemImage} from '../art/icons.js';
 import {lead} from '../game/journey.js';
-import {craftRaft,canCraftRaft,raftCost} from '../game/inventory.js';
+import {craftRaft,canCraftRaft,raftCost,itemDescription} from '../game/inventory.js';
 
 const el=id=>document.getElementById(id);
 
@@ -26,7 +26,7 @@ export function pack(s,map,scene,{show,close,save,travel,tree,dialog,sync}) {
       button.append(img,types[id].name+(n>1?' × '+n:''));
       button.onclick=()=>{
         if(id==='book' && s.inventory.book)return tree();
-        info.textContent=types[id].info;
+        info.textContent=itemDescription(map,id);
       };
       items.append(button);
     }

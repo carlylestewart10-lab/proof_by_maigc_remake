@@ -33,6 +33,8 @@ export const crescent={
     [133,103],[125,105],[116,103],[105,99],[96,100],[87,98],[75,105],[64,103],
     [57,112],[47,109],[41,110],[30,115],[22,116],[16,125],[8,126],[-4,132]],
   paths,
+  arrivalConsumes:['biscuits'],
+  itemNotes:{fibre:'Gather tough stems from ferns and leafy thickets in the jungle.'},
   encounterArea:(x,y)=>y<84+5*growth(x/14,y/16),
   turf:['#172f2c','#234438','#32583e','#426847','#52764b','#638550','#809254'],
   populate({put,objects,depth,path}){
@@ -72,7 +74,6 @@ export const crescent={
     }
     for(const [i,[x,y]] of [[83,100],[96,102],[106,104],[116,106],[125,108]].entries())
       put('canoe',x,y,i);
-    put('mooring',93,101.3);
     put('healer',100,62.5,resident++);
     for(const [i,[x,y]] of [[84,96],[99,97],[111,99]].entries())put('boatgear',x,y,i);
     let gy=4;

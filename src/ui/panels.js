@@ -112,7 +112,7 @@ export function panels(s,map,scene,actions) {
   const bay=map.id==='crescent';
   if(bay)el('clear-progress').textContent='Restart Crescent Bay';
   el('reset-description').textContent=bay
-    ? 'Return to the landing and reset the Crescent Bay story, tasks and proofs. Your Greyhaven save stays untouched. If you sailed here, your Greyhaven equipment and spells will be restored.'
+    ? 'Return to the landing and reset the Crescent Bay story, tasks and proofs. Your Greyhaven save stays untouched. If you sailed here, your Greyhaven equipment and spells will be restored, except for the biscuits eaten on the crossing.'
     : 'This will erase your Greyhaven save in this browser, including your inventory, favours, proofs and drafts. You’ll start again at the introduction. Crescent Bay is saved separately.';
   el('clear-progress').onclick=()=>{
     el('reset-error').hidden=true;

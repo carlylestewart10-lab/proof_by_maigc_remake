@@ -11,7 +11,7 @@ import {well, fence, hearth} from './buildings.js';
 import {sprite,surface} from './pixels.js';
 
 export const sprites = {
-  treehouse,banyan,kapok,palm,fern,broadleaf,bridge,canoe,gate,boatgear,mooring:()=>raft(),
+  treehouse,banyan,kapok,palm,fern,broadleaf,bridge,canoe,gate,boatgear,
   snake,
   ...Object.fromEntries(Object.keys(groups.characters).map(id=>[id,characterSprite])),
   hen:(_,n)=>hen(n),

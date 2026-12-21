@@ -24,7 +24,7 @@ export function snakeBite(s){
 function chase(map,s,dt){
   const snake=s.bay.hunter,p=s.player;
   if(!snake)return;
-  if(s.climb||s.deck){snake.moving=false;return;}
+  if(s.climb||s.deck||map.water(p.x,p.y)){snake.moving=false;return;}
   const dx=p.x-snake.x,dy=p.y-snake.y,d=Math.hypot(dx,dy);
   if(d<1.05){
     s.bay.hunter=null;
@@ -50,12 +50,12 @@ function chase(map,s,dt){
 // A witness borrows the ordinary pathfinder and locomotion for a short
 // approach, then walks back to the original patrol rather than teleporting.
 function actorState(s,o,route=[]){
-  return {...s,bay:undefined,deck:null,climb:null,player:o,route,target:null,removed:new Set([...s.removed,o.uid])};
+  return {...s,bay:undefined,inventory:{},deck:null,climb:null,player:o,route,target:null,removed:new Set([...s.removed,o.uid])};
 }
 function witness(map,s,dt){
   const p=s.player;
   const approaching=s.bay.phase==='aid';
-  if(approaching&&(s.deck||s.climb))return;
+  if(approaching&&(s.deck||s.climb||map.water(p.x,p.y)))return;
   let aid=s.bayAid;
   if(!aid&&approaching){
     const options=map.residents.filter(o=>o.id==='islander'&&!o.deck)
@@ -109,7 +109,7 @@ export function updateEncounter(map,s,dt,view){
   }
   // After the first lesson, contact with a wild snake is harmless once the
   // ward is learned. Until then, another bite can cause the same condition.
-  if(bay.phase==='referred'&&!s.climb&&!s.deck&&!bay.poisoned&&!helped(s,'venomWard')){
+  if(bay.phase==='referred'&&!s.climb&&!s.deck&&!map.water(p.x,p.y)&&!bay.poisoned&&!helped(s,'venomWard')){
     if(map.residents.some(o=>o.id==='snake'&&Math.hypot(o.x-p.x,o.y-p.y)<.8)&&snakeBite(s))
       return 'Another snake bites you. You need Adaria’s protection spell.';
   }

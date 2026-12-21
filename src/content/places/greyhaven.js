@@ -4,6 +4,17 @@ const garden={x:19,y:29,width:6,height:3.6};
 export const greyhaven={
   id:'greyhaven',destination:'crescent',name:'Greyhaven',width:66,height:50,spawn:{x:30,y:24.6},garden,
   clearing:{x:30,y:22,radius:5.6},
+  itemNotes:{
+    seaChart:'Georg marked the way to the neighbouring island. The Falla-sea lies far beyond it.',
+    wood:'Chop a tree with Bram’s axe.',
+    fibre:'Gather reeds along the shore or pull tough stems from brambles.',
+    rope:'Nell twisted the fibres into a rope strong enough to bind four lengths of timber.',
+    barleySack:'A sack of clean barley for Otto’s biscuits.',
+    milk:'Fresh from Buttercup. Take it to Otto with Mara’s barley.',
+    biscuits:'A tin of Otto’s barley biscuits. It should last the whole crossing.',
+    grain:'Loose grain for hens and cows. Ask Mara for baking barley.',
+    raft:'Pack biscuits and a sea map, then learn to sail from Edric.',
+  },
   coast:[
     [6,22],[9,17],[11,11],[16,8],[21,8.2],[24,6],[30,7],[33,5.7],
     [39,7],[41,10],[48,11],[54,15],[51,19],[53,24],[49,28],[47,29],

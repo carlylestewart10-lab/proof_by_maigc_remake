@@ -8,7 +8,10 @@ export function helped(s,id) {
 }
 
 export function canSail(s) {
-  return !!s.sailing && types.raft.buoyant && hasItems(s,{raft:1,biscuits:1,seaChart:1});
+  // Greyhaven requires a prepared crossing. In Crescent Bay the same raft
+  // is available for local travel, without provisions for another voyage.
+  return types.raft.buoyant && hasItems(s,{raft:1}) &&
+    (!!s.bay || (!!s.sailing && hasItems(s,{biscuits:1,seaChart:1})));
 }
 
 // Derive the next stops from the actual bag and proof book. The strip,

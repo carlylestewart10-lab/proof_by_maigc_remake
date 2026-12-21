@@ -5,13 +5,21 @@ import {canStand} from './navigation.js';
 // Keep each chapter's save separate from incompatible worlds and prototypes.
 export const saveKey = map => 'proof-by-magic.' + map.id + '.v3';
 
+// Voyage provisions are spent on arrival, including when importing an older
+// destination save. Never change the saved departure inventory.
+function arrivalInventory(map,inventory){
+  const bag={...inventory};
+  for(const id of map.arrivalConsumes||[])delete bag[id];
+  return bag;
+}
+
 // A fresh destination imports the departure equipment and spellbook, not
 // local story flags or position. Clearing a destination uses this same path.
 export function loadDestination(storage,map,originMap) {
   const state=loadGame(storage.getItem(saveKey(map)),map);
   if(map.exploring && !state.inventory.book && originMap){
     const origin=JSON.parse(storage.getItem(saveKey(originMap)) || 'null');
-    if(origin?.departed)Object.assign(state,{name:origin.name,inventory:origin.inventory,proofs:origin.proofs,drafts:origin.drafts});
+    if(origin?.departed)Object.assign(state,{name:origin.name,inventory:arrivalInventory(map,origin.inventory),proofs:origin.proofs,drafts:origin.drafts});
   }
   return state;
 }
@@ -41,7 +49,7 @@ export function loadGame(text,map) {
   const saved = JSON.parse(text);
   if (saved.version !== 3 || !saved.inventory) throw Error('Incompatible save');
   const {player,inventory,removed,fed,started,name,task,visits,reacted,sailing,departed,drafts,proofs} = saved;
-  state.inventory = inventory;
+  state.inventory = arrivalInventory(map,inventory);
   state.removed = new Set(removed);
   state.fed = new Set(fed);
   Object.assign(state,{started,sailing:!!sailing,departed,name:name || '',visits:visits || {},reacted:reacted || []});

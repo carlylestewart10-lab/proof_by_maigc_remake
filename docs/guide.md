@@ -26,10 +26,16 @@ Residents have a second activity point as the fifth argument to `put`. [Routines
 
 ## Add an entity
 
-1. Choose a group in the [catalogue](../src/content/entities.js). A new tree could use `willow: {name:'Willow', solid:true, choppable:true}`. Missing flags default to false. Use `solid` to block movement and `scenery` to exclude an object from clicks and nearby actions. Tents and wells use both.
+1. Choose a group in the [catalogue](../src/content/entities.js). A new tree could use `willow: {name:'Willow', solid:true, choppable:true}`. Missing flags default to false. Set `choppable: true` for trees that yield timber with an axe, or `gatherable: true, yields: 'fibre'` for plants that can be gathered. The same interaction and removal rules work on every island. Use `solid` to block movement and `scenery` to exclude an object from clicks and nearby actions. Tents and wells use both.
 2. Register its image in [sprites](../src/art/sprites.js), for instance by reusing the oak art with a different variant. Portable items use [inventory icons](../src/art/icons.js).
 3. Place the tree with `put('willow', x, y)` at a clear point on land. Its type and coordinates determine the ID used in saves. Moving an object can give it a new identity.
 4. Check the new object with keyboard and pointer controls. The tests cover catalogue consistency, placement and reachability.
+
+## Inventory and travelling between places
+
+Portable types define generic `info` in the catalogue. A destination can override specific item descriptions with `itemNotes: {raft: '...'}`; keep local quest instructions there rather than in shared item definitions.
+
+The destination's optional `arrivalConsumes` list removes spent provisions from imported and older destination saves without modifying the origin save. Greyhaven's crossing requires the raft, biscuits, sea chart and sailing lesson. Crescent Bay allows the carried raft for local travel; both pointer routes and manual movement use the same collision and boundary checks. The map's `destination` field is what enables onward travel.
 
 ## Build a character
 

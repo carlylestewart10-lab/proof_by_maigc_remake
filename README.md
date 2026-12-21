@@ -39,7 +39,9 @@ Progress and unfinished drafts are saved in local browser storage when available
 
 ## Explore Crescent Bay
 
-Sail away from Greyhaven to load the new island. For testing, use **Settings → Explore Crescent Bay** or build the direct preview with `node tools/pack.mjs --crescent`. Both builds include both maps. Settings lets you switch back. Each island remembers its own position. **Settings → Restart Crescent Bay → Clear and restart** resets this chapter to the landing, including the snake encounter and Adaria’s proofs. Greyhaven’s saved equipment, proficiency and progress are unaffected and restored on arrival if you have sailed from there. A standalone preview with no completed Greyhaven save starts fresh.
+Sail away from Greyhaven to load the new island. For testing, use **Settings → Explore Crescent Bay** or build the direct preview with `node tools/pack.mjs --crescent`. Both builds include both maps. Settings lets you switch back. Each island remembers its own position. **Settings → Restart Crescent Bay → Clear and restart** resets this chapter to the landing, including the snake encounter and Adaria’s proofs. Greyhaven’s saved equipment, proficiency and progress are unaffected and restored on arrival if you have sailed from there, except that the biscuits are consumed during the crossing. A standalone preview with no completed Greyhaven save starts fresh.
+
+Use your carried raft to sail around the bay by walking into the water, or click a point on the water. You cannot sail beyond this map. Chop banyans, kapoks and palms with your axe for timber, and gather fibre from leafy thickets and ferns. Treehouses and their bridges remain intact.
 
 Arrive at the boat landing without a prescribed objective. Speak to any two boatsmen for a hint to explore the jungle, or venture inland independently. The jungle encounter leads to Adaria and two new Propositional Logic proofs: extracting venom and learning a protective spell. At a ladder, hold **W** (or ↑) to climb and **S** (or ↓) to descend; releasing the key stops you. Cross the rope bridges using normal movement. Ordinary villagers draw from 100 unique conversations that never repeat within a chapter, even after reload. Adaria reveals where the master lives. The rootbound passage in the northern cliff stays locked until a later chapter.
 
@@ -104,7 +106,7 @@ flowchart TD
 | Villager voices, favours and completion | [Dialogue](src/content/dialogue.js) · [Task rules](src/game/tasks.js) |
 | Dialogue pacing, expressions and colours | [Speech](src/ui/speech.js) · [Portraits](src/art/portraits.js) · [Clothing](src/art/actors.js) |
 | Objectives, diamonds, task availability and sailing | [Journey](src/game/journey.js) |
-| Recipes, resource collection and rewards | [Inventory](src/game/inventory.js) · [Item icons](src/art/icons.js) |
+| Item descriptions, recipes, resource collection and rewards | [Inventory](src/game/inventory.js) · [Catalogue](src/content/entities.js) · [Item icons](src/art/icons.js) |
 | Vertices, weights, prerequisites and recording | [Proficiency](src/content/proficiencies.js) · [Submissions](src/game/spells.js) |
 | What qualifies as a valid proof | [Verifier](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |
