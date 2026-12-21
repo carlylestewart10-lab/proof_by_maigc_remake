@@ -1,3 +1,5 @@
+import {coffin,grave,inventor,folio,mango,ambassador} from './passage.js';
+import {bootsOn,doorOpen} from '../game/passage.js';
 import {spire,caps,plume} from './roots.js';
 import {bridge,canoe,gate,boatgear} from './jungle.js';
 import {snake} from './wildlife.js';
@@ -12,6 +14,7 @@ import {well, fence, hearth} from './buildings.js';
 import {sprite,surface} from './pixels.js';
 
 export const sprites = {
+  coffin,grave,inventor,folio,mango,ambassador,
   rootHome:spire,rootSpire:spire,glowcaps:caps,plume,
   treehouse,banyan,kapok,palm,fern,broadleaf,bridge,canoe,gate,boatgear,
   snake,
@@ -32,7 +35,17 @@ export const sprites = {
   fire:(_,n)=>hearth(n)
 };
 
-function frame(o,t) {
+function frame(o,t,s) {
+  const step=s.passage??-1;
+  switch(o.id){
+    case 'coffin':return step>=9&&step<10?2:Number(step>=1);
+    case 'grave':return Number(step>=3);
+    case 'inventor':return Number(bootsOn(s));
+    case 'folio':return Number(step>=7);
+    case 'mango':return step>=12?2:Number(step>=9);
+    case 'ambassador':return Number(step>=9&&step<11);
+    case 'gate':return Number(doorOpen(s));
+  }
   if(o.id==='snake')return Math.floor(t*(o.moving?7:1.5)+o.variant)%8;
   if(o.monkey)return Math.floor(t*2.6+o.x)%8;
   if(Object.hasOwn(groups.characters,o.id)&&o.id!=='player')return o.moving?Math.floor(t*7+o.variant*.73)%4:0;
@@ -49,7 +62,7 @@ function frame(o,t) {
 export function spriteLibrary() {
   const cache=new Map();
   return (o,s,t) => {
-    const n=o.repair?Number(helped(s,o.repair)):frame(o,t);
+    const n=o.repair?Number(helped(s,o.repair)):frame(o,t,s);
     const key=[o.id,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book].join('/');
     if (!cache.has(key)) {
       let image=sprites[o.id](o,n,s);

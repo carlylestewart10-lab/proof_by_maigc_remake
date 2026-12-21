@@ -247,10 +247,10 @@ export function treehouse(o){
 }
 
 // A small, naturally proportioned monkey perched on a low branch.
-function monkey({box,oval,line,dot},h,frame){
-  const x=24,base=-Math.round(h*.61),fur='#5f4834',light='#907453';
-  line(0,base+4,39,base-2,ink,3);
-  line(0,base+4,39,base-2,'#79543b',2);
+export function monkey({box,oval,line,dot},h,frame,offset=0){
+  const x=24+offset,base=-Math.round(h*.61),fur='#5f4834',light='#907453';
+  line(offset,base+4,39+offset,base-2,ink,3);
+  line(offset,base+4,39+offset,base-2,'#79543b',2);
   const sway=Math.round(Math.sin(frame*Math.PI/4)*2);
   line(x-3,base-3,x-10,base+2,fur,2);
   line(x-10,base+2,x-9+sway,base+11,fur,2);

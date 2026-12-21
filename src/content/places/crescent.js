@@ -8,6 +8,9 @@ function cliff(x,y){
   const rim=12+.0035*(x-96)**2+5*Math.sin(x/18)+3*Math.cos(x/9);
   return Math.min(x-5,187-x,y-rim)+3*crag(x/7,y/8)+.65*crag(x*1.4,y);
 }
+let gy=4;
+while(cliff(gateX,gy)<.75)gy+=.25;
+export const passageSite={x:gateX,y:gy+1.3};
 const clusters=[
   [[38,76],[52,81]],
   [[29,43],[43,37],[58,45]],
@@ -77,9 +80,7 @@ export const crescent={
       put('canoe',x,y,i);
     put('healer',100,62.5,resident++);
     for(const [i,[x,y]] of [[84,96],[99,97],[111,99]].entries())put('boatgear',x,y,i);
-    let gy=4;
-    while(cliff(gateX,gy)<.75)gy+=.25;
-    const gate=put('gate',gateX,gy+1.3);
+    const gate=put('gate',passageSite.x,passageSite.y);
     // These short patrols use the same resident movement as villagers.
     patrol(73,77,76,76,'snake');
     patrol(95,45,95,48,'snake');
@@ -125,6 +126,10 @@ export const crescent={
       const distance=o=>Math.hypot(o.x-x,o.y-y);
       monkeyTrees.reduce((a,b)=>distance(a)<distance(b)?a:b).monkey=true;
     }
+    put('coffin',90,64);
+    put('grave',86,65);
+    put('inventor',153,54);
+    put('ambassador',44,80);
     for(const o of objects){
       if(o.id==='islander')o.name=islanders[o.variant].name;
       if(o.routine)o.routine.time+=o.variant*1.71;

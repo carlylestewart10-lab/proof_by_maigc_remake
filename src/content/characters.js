@@ -79,7 +79,7 @@ export const boatCrew=[
 ];
 
 export const underhavenResidents=[
-  {name:'Agnes',gender:'female',variant:59},
+  {name:'Elspeth',gender:'female',variant:59},
   {name:'Beatrice',gender:'female',variant:60},
   {name:'Silas',gender:'male',variant:61},
   {name:'Una',gender:'female',variant:62},
@@ -102,7 +102,7 @@ export const underhavenResidents=[
   {name:'Cora',gender:'female',variant:79},
   {name:'Sable',gender:'female',variant:80},
   {name:'Alden',gender:'male',variant:81},
-  {name:'Elspeth',gender:'female',variant:82},
+  {name:'Agnes',gender:'female',variant:82},
   {name:'Ivolette',gender:'female',variant:83},
   {name:'Rufus',gender:'male',variant:84},
   {name:'Astrid',gender:'female',variant:85},

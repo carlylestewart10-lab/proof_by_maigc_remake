@@ -40,7 +40,7 @@ export function canoe(o){
     line(5,y-11,-11,y+9,'#b9935e',2);
   });
 }
-export function gate(){
+export function gate(o,open){
   const r=rng(882);
   return sprite(112,106,({poly,box,line,oval})=>{
     poly([-52,-3,-47,-42,-37,-83,-20,-97,6,-100,34,-89,49,-56,52,-4],'#303b36');
@@ -66,6 +66,11 @@ export function gate(){
         if(j%8===0)oval(u+d*4,-83+j,5,2,'#70894d');
       }
       oval(x,-72,6,3,'#9ac58e');
+    }
+    if(open){
+      poly([-16,-1,-15,-52,0,-83,15,-52,16,-1],'#53cbbe');
+      poly([-13,-1,-12,-51,0,-77,12,-51,13,-1],'#132033');
+      for(let i=0;i<4;i++)box(-11+i,-4-i*3,23-2*i,2,'#83bdaf');
     }
     oval(0,-81,8,7,'#273f34');oval(0,-81,5,4,'#41977b');oval(0,-81,2,2,'#c0e4a6');
     for(let i=0;i<14;i++)oval((r()-.5)*96,-3-r()*12,3,2,'#4c6b3f');

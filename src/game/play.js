@@ -1,3 +1,4 @@
+import {passageInteraction} from './passage.js';
 import {moveOnLadder,onDeck,sameLevel} from './platforms.js';
 import {helped,canSail} from './journey.js';
 import {types} from '../content/entities.js';
@@ -19,6 +20,8 @@ export function interact(s,o) {
   if(o && !sameLevel(s.deck,o.deck))return;
   if (!o || types[o.id].scenery || s.removed.has(o.uid) || !withinReach(s.player,o)) return;
   const t = types[o.id];
+  const story=passageInteraction(s,o);
+  if(story)return story;
   if (t.talkative) return conversation(s,o.id,o.name||t.name,o.voice,o);
   if (t.choppable && !s.inventory.axe)return s.bay?'You need an axe to chop this tree.':'You need an axe. Ask Bram on the west side of the clearing.';
   if (t.choppable) return collect(s,o,'wood',2);

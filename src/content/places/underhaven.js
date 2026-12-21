@@ -1,4 +1,4 @@
-import {crescent} from './crescent.js';
+import {crescent,passageSite} from './crescent.js';
 import {cave} from './underhaven-style.js';
 import {opposite} from '../../game/correspondence.js';
 import {plantSpaced} from '../../game/growth.js';
@@ -28,6 +28,10 @@ export const underhaven={
   cliff:(x,y)=>{const p=reflect(x,y);return crescent.cliff(p.x,p.y);},
   environment:cave,
   populate({put,objects,depth,path}){
+    const door=reflect(passageSite.x,passageSite.y);
+    put('gate',door.x,door.y);
+    put('folio',82,95);
+    put('mango',94,71);
     const random=rng(54091),homes=[],patrols=[];
     const land=(x,y)=>depth(x,y)>1.5&&underhaven.cliff(x,y)>1.5;
     let n=0;
@@ -62,7 +66,7 @@ export const underhaven={
     const clearing=(x,y)=>districts.some(({at})=>{const c=reflect(...at);return Math.hypot((x-c.x)/15,(y-c.y)/11)<1;});
     const {crowded}=plantSpaced(12500,()=>{
       const x=4+random()*(underhaven.width-8),y=4+random()*(underhaven.height-8);
-      if(!land(x,y)||path(x,y)<2.7||clearing(x,y)||nearHome(x,y,7)||nearPatrol(x,y))return;
+      if(Math.hypot(x-door.x,y-door.y)<5||!land(x,y)||path(x,y)<2.7||clearing(x,y)||nearHome(x,y,7)||nearPatrol(x,y))return;
       return {x,y,gap:5.2+texture(x/7,y/7)*1.1};
     },(x,y)=>put('rootSpire',x,y,Math.floor(random()*12)));
     for(let y=3;y<underhaven.height-3;y+=2)for(let x=3;x<underhaven.width-3;x+=2){

@@ -43,11 +43,11 @@ Sail away from Greyhaven to load the new island. For testing, use **Settings →
 
 Use your carried raft to sail around the bay by walking into the water, or click a point on the water. You cannot sail beyond this map. Chop banyans, kapoks and palms with your axe for timber, and gather fibre from leafy thickets and ferns. Treehouses and their bridges remain intact.
 
-Arrive at the boat landing without a prescribed objective. Speak to any two boatsmen for a hint to explore the jungle, or venture inland independently. The jungle encounter leads to Adaria and two new Propositional Logic proofs: extracting venom and learning a protective spell. At a ladder, hold **W** (or ↑) to climb and **S** (or ↓) to descend; releasing the key stops you. Cross the rope bridges using normal movement. Ordinary villagers draw from 100 unique conversations that never repeat within a chapter, even after reload. Adaria reveals where the master lives. The rootbound passage in the northern cliff stays locked until a later chapter.
+Arrive at the boat landing without a prescribed objective. Speak to any two boatsmen for a hint to explore the jungle, or venture inland independently. The jungle encounter leads to Adaria and two new Propositional Logic proofs: extracting venom and learning a protective spell. At a ladder, hold **W** (or ↑) to climb and **S** (or ↓) to descend; releasing the key stops you. Cross the rope bridges using normal movement. Ordinary villagers draw from 100 unique conversations that never repeat within a chapter, even after reload. Adaria reveals where the master lives. After Adaria’s second lesson, follow the knocking to Oswald’s funeral.
 
 ## Explore Underhaven
 
-Underhaven is a full-sized, 192 × 132 underside of Crescent Bay with seven settlements, glowing roots, mushrooms, dark waterways, 29 dwellings and 38 wandering residents. Open the offline build with `node tools/pack.mjs --underhaven`, or press **G** / **↻** in Crescent Bay while standing on solid ground to turn over. The same control returns you to Crescent Bay. Equipment and proofs travel with you; local scenery and story progress stay with their island. Gravity travel is temporarily free for testing; there is no Underhaven storyline or new proof yet.
+Underhaven is a full-sized, 192 × 132 underside of Crescent Bay with seven settlements, glowing roots, mushrooms, dark waterways, 29 dwellings and 38 wandering residents. Open the offline build with `node tools/pack.mjs --underhaven`, or press **G** / **↻** in Crescent Bay while standing on solid ground to turn over. The same control returns you to Crescent Bay. Equipment and proofs travel with you; local scenery and story progress stay with their island. Bartholomew unlocks gravity travel during the story. The new chapter uses dialogue actions with no new proofs or proficiency rewards. Restarting Crescent Bay resets both sides together. Build the standalone story preview with `node tools/pack.mjs --story` to begin beside Adaria after her lessons, with separate saves.
 
 ## Explore the two groves
 
@@ -134,6 +134,7 @@ flowchart TD
 | Mathematical proof checking | [Kernel](src/verifier/kernel.js) · [Formula syntax](src/verifier/formula.js) · [Terms](src/verifier/terms.js) · [Rewrites](src/verifier/rewrite.js) · [Peano definitions](src/verifier/peano.js) |
 | In-game lessons and tutorials | [Lesson catalogue](src/content/lessons.js) · [Shared editor](src/parchment/view.js) · [Submission verifier](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |
+| Passage story and interactions | [Scenes](src/content/passage.js) · [Progress](src/game/passage.js) · [Props](src/art/passage.js) |
 | Underhaven, settlement layout and gravity travel | [Map](src/content/places/underhaven.js) · [Cave palette](src/content/places/underhaven-style.js) · [Travel](src/game/gravity.js) |
 | Two-sided rendering study | [Maps](src/content/places/grove.js) · [Camera turn](src/art/turn.js) · [Paired sites](src/game/correspondence.js) · [Plant spacing](src/game/growth.js) · [Roots](src/art/roots.js) · [Particles](src/art/air.js) |
 | World graphics and animation | [Scene](src/art/scene.js) · [Sprites](src/art/sprites.js) · [Water](src/art/water.js) · [Light](src/art/light.js) |

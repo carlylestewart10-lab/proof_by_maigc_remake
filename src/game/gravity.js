@@ -25,7 +25,7 @@ export function writeGravityTransfer(storage,map,state,canvas){
   if(!destination)return null;
   const {player,inventory,proofs,drafts,name}=state;
   // Local story and harvested scenery stay with each map.
-  const transfer={destination,point:{x:player.x,y:player.y},inventory,proofs,drafts,name,snapshot:canvas.toDataURL('image/png')};
+  const transfer={passage:state.passage,destination,point:{x:player.x,y:player.y},inventory,proofs,drafts,name,snapshot:canvas.toDataURL('image/png')};
   storage.setItem(key,JSON.stringify(transfer));
   return destination;
 }
@@ -37,7 +37,7 @@ export function takeGravityTransfer(storage,map){
   return data.destination===map.id?data:null;
 }
 export function applyGravityTransfer(map,state,data){
-  Object.assign(state,{inventory:data.inventory,proofs:{...state.proofs,...data.proofs},drafts:{...state.drafts,...data.drafts},name:data.name||state.name});
+  Object.assign(state,{passage:data.passage??state.passage,inventory:data.inventory,proofs:{...state.proofs,...data.proofs},drafts:{...state.drafts,...data.drafts},name:data.name||state.name});
   state.deck=null;state.climb=null;state.route=[];state.target=null;
   Object.assign(state.player,gravityLanding(map,state,data.point),{moving:false});
 }

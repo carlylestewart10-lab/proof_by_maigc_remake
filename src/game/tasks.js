@@ -25,7 +25,7 @@ export function offer(s,id,title) {
 export function taskResult(s,id,gain) {
   if(id==='fisher')s.sailing=true;
   if(id==='extractVenom'||id==='venomWard')s.bay.poisoned=false;
-  if(id==='venomWard')s.visits.healer=0;
+  if(id==='venomWard'){s.visits.healer=0;s.passage=0;}
   const reward=id==='fisher'?'Sailing learned':id==='extractVenom'?'Venom removed':id==='venomWard'?'Venom protection learned':giveReward(s,id);
   const note=[reward,gain && '+'+gain+'% Propositional Logic',proficiency(s)+'%'].filter(Boolean).join(' · ');
   return {title:id==='woodcutter'?'A steady hand':taskName(id),

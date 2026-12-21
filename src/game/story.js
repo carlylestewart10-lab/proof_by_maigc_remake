@@ -47,7 +47,7 @@ export function conversation(s,id,title,voiceName,person) {
     }
     const n=s.visits.healer||0;
     // Once the lessons are done, the final reply does not loop back.
-    const finished=helped(s,'venomWard');
+    const finished=s.passage!=null||helped(s,'venomWard');
     const lines=finished?healerAfterChatter:healerChatter;
     s.visits.healer=finished?Math.min(n+1,lines.length):(n+1)%lines.length;
     return {title,speaker:id,text:lines[n]??healerFarewell};

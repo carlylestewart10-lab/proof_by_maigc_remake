@@ -28,7 +28,7 @@ export const bayTasks={
   venomWard:{
     speaker:'healer',action:'Cast the protection spell',
     ask:'A snake will bite what it does not understand. Let us give it something rather difficult to understand, shall we?\n\nCast this protective spell, and the venom will no longer find a home in you.',
-    done:'There. Even the snakes will have to learn some manners now.\n\nWhat’s that? A master of sorcery? Ah, the old man in the cliffs. He lives in a cave beyond the carved stone passage. He lets very few people through. You will need to become a considerably better sorcerer before that door will listen to you.'
+    done:'There. Even the snakes will have to learn some manners now.\n\nWhat’s that? A master of sorcery? Ah, the old man in the cliffs. He lives in a cave beyond the carved stone passage. He lets very few people through. You’ll need help opening it. Ask Oswald. They’re burying him just west of here. Best hurry, dear.'
   }
 };
 export const healerChatter=[
