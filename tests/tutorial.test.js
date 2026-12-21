@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {proofEditor,makeSession} from '../src/parchment/view.js';
+import {proofTree} from '../src/ui/tree.js';
+import {lessons} from '../src/content/lessons.js';
+import {verify} from '../src/verifier/kernel.js';
+import {newGame} from '../src/game/state.js';
+import {greyhaven} from '../src/content/places/greyhaven.js';
+import {makeMap} from '../src/game/terrain.js';
+import {submitDraft} from '../src/game/spells.js';
+
+function fixture(t){
+  const nodes=new Map();
+  const el=id=>{
+    if(!nodes.has(id))nodes.set(id,node());
+    return nodes.get(id);
+  };
+  function node(){
+    return {style:{},children:[],append(...kids){this.children.push(...kids);},
+      replaceChildren(){this.children=[];},setAttribute(k,v){this[k]=v;},
+      querySelector(q){return q.startsWith('#ed-')?el(q.slice(4)):null;},scrollIntoView(){}};
+  }
+  globalThis.document={getElementById:el,createElement:node};
+  globalThis.window={addEventListener(){}};
+  t.after(()=>{delete globalThis.document;delete globalThis.window;});
+  return el;
+}
+
+test('all seven lessons can be solved through the shared tutorial controls',t=>{
+  const el=fixture(t);
+  let finished;
+  const editor=proofEditor(el('editor'),{autoSelectGivens:false,completed:s=>finished=s});
+  const click=id=>{assert.ok(!el(id).hidden&&!el(id).disabled,id);el(id).onclick();};
+  const given=i=>el('givens').children[i].onclick();
+  const line=n=>el('proof').children.find(e=>e['data-line']===n).onclick();
+  const goal=()=>el('proof').children.find(e=>e.className==='line goal').onclick();
+  const flows=[
+    ()=>{given(0);click('match');},
+    ()=>{given(0);given(1);line(1);line(2);click('and');click('match');},
+    ()=>{click('and');assert.equal(el('parts').children.length,1);given(0);click('match');given(1);click('match');},
+    ()=>{given(0);given(1);line(1);line(2);click('imp');click('match');},
+    ()=>{given(1);line(1);goal();click('imp');given(0);click('match');},
+    ()=>{given(0);line(1);click('and');click('match');},
+    ()=>{click('imp');click('match');}
+  ];
+  lessons.forEach((p,i)=>{
+    finished=null;const session=makeSession(p);editor.open(p,session);
+    assert.equal(el('copy').hidden,true);
+    assert.equal(el('match').disabled,true);
+    flows[i]();
+    assert.ok(finished?.done,'Page '+(i+1));
+    assert.ok(verify(p,finished.lines).accepted);
+    assert.deepEqual(makeSession(p,session.actions).now,finished);
+  });
+});
+
+test('the game separates tree, instructions and editor and grants credit only for checked proofs',async t=>{
+  const el=fixture(t),s=newGame(makeMap(greyhaven));
+  s.inventory.book=1;s.task='woodcutter';
+  let shown,reply;
+  const tree=proofTree(s,{show(id){shown=id;for(const mode of ['tree','proof-info','scroll'])el(mode).hidden=mode!==id;},sync(){},save(){},sound(){},dialog(x){reply=x;}});
+  tree.tree();assert.equal(shown,'tree');
+  assert.equal((await submitDraft(s,'p1',[])).accepted,false);
+  el('graph').children[0].onclick();assert.equal(shown,'proof-info');
+  assert.deepEqual(el('lesson-copy').children.map(p=>p.textContent),lessons[0].info);
+  el('begin-proof').onclick();assert.equal(shown,'scroll');assert.ok(el('tree').hidden);
+  el('givens').children[0].onclick();assert.equal(s.drafts.p1.actions.length,1);
+  el('help').onclick();assert.equal(shown,'proof-info');
+  el('begin-proof').onclick();assert.equal(el('match').disabled,false);
+  el('proof-tree-back').onclick();assert.equal(shown,'tree');
+  tree.active();el('begin-proof').onclick();assert.equal(el('match').disabled,false);
+  el('match').onclick();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(s.proofs.p1.villager,'woodcutter');
+  assert.equal(s.drafts.p1,undefined);
+  assert.equal(reply.title,'A steady hand');
+});

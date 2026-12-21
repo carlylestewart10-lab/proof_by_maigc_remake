@@ -16,7 +16,7 @@ Open the standalone **Proof-by-Magic.html** in a current browser. It includes th
 
 The strip at the top shows your current objective. Gold diamonds mark villagers to visit. A blue diamond marks the active proof. Choose **Offer help** to read a request. You can close the book and resume later. Each of the seven favours earns 5% in Propositional Logic, taking you to **35%**.
 
-**Practice mode** accepts any entry, including an empty page. The twenty vertices are unnamed. Seven can be completed in a fresh Greyhaven playthrough. Revising a proof never completes a second task.
+The twenty vertices are unnamed. Seven can be completed in a fresh Greyhaven playthrough. Each has a tutorial page, followed by a separate parchment with the rules needed for that exercise. Click **?** on the parchment to reread the tutorial. Each proof must pass the mathematical verifier. Revising a proof never completes a second task.
 
 | Control | Action |
 | --- | --- |
@@ -49,7 +49,7 @@ Arrive at the boat landing without a prescribed objective. Speak to any two boat
 
 Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. Select an exercise or choose **New exercise**. The first exercise lets you specialise a universal statement at any of three named objects. Click the first given, press ∀ and choose an object. To try a split proof, choose **6. Pairing**, press → twice, then press ∧. Each part opens in its own tab. To repeat a fact, select it and press **Restate**. When the final fact agrees with the current goal, press **Match** to join them. Click **?** for the other controls. Exercises 18–24 introduce Peano arithmetic. Choose **Definition** on a fact or goal, then choose one replacement. Use **Rewrite** with an equality, and **=** to establish an equality of identical terms before matching.
 
-[The engine](docs/guide.md#proof-engine) supports implication, conjunction, universal quantification, equality and the elementary recursive definitions of Peano arithmetic. The adventure still uses practice mode. The test page has no access to game saves.
+[The engine](docs/guide.md#proof-engine) supports implication, conjunction, universal quantification, equality and the elementary recursive definitions of Peano arithmetic. The adventure uses the same editor and verifier, with its own introductory exercises. The test page has no access to game saves.
 
 ## Architecture
 
@@ -84,13 +84,16 @@ flowchart TD
     Tasks -->|Active task| Submit
     Nodes["Vertices and weights"] --> UI
     Nodes --> Submit["Submission rules"]
-    UI -->|Scroll| Submit
+    Lessons["Lesson statements and instructions"] --> Editor["Shared parchment editor"]
+    UI --> Editor
+    Editor -->|Proof evidence| Submit
+    Lessons --> Submit
     Submit -->|Accepted page and reward| State
   end
   subgraph B["Part B · Proof verifier"]
     Check["verifyProof"]
   end
-  Submit -->|Statement and proof| Check
+  Submit -->|Trusted problem and proof| Check
   Check -->|Decision and feedback| Submit
 ```
 
@@ -116,7 +119,7 @@ flowchart TD
 | Vertices, weights, prerequisites and recording | [Proficiency](src/content/proficiencies.js) · [Submissions](src/game/spells.js) |
 | Parchment prototype | [Interface](src/parchment/main.js) · [Exercises](src/parchment/exercises.js) · [Proof editing](src/verifier/editor.js) |
 | Mathematical proof checking | [Kernel](src/verifier/kernel.js) · [Formula syntax](src/verifier/formula.js) · [Terms](src/verifier/terms.js) · [Rewrites](src/verifier/rewrite.js) · [Peano definitions](src/verifier/peano.js) |
-| Game practice mode | [Temporary checker](src/verifier/check.js) |
+| In-game lessons and tutorials | [Lesson catalogue](src/content/lessons.js) · [Shared editor](src/parchment/view.js) · [Submission verifier](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |
 | World graphics and animation | [Scene](src/art/scene.js) · [Sprites](src/art/sprites.js) · [Water](src/art/water.js) · [Light](src/art/light.js) |
 | Controls, panels, inventory and scroll | [Controls](src/ui/controls.js) · [Panels](src/ui/panels.js) · [Pack](src/ui/pack.js) · [Tree](src/ui/tree.js) |

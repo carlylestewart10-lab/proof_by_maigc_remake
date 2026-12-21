@@ -7,6 +7,7 @@
   <title>Proof by Magic · Greyhaven</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="paper.css">
+  <link rel="stylesheet" href="proof-editor.css">
 </head>
 <body>
   <canvas id="world" tabindex="0" aria-label="Proof by Magic. Walk with WASD or click the ground. Click an object to interact."></canvas>
@@ -79,22 +80,22 @@
       <button id="show-items">Inventory</button>
     </section>
     <section id="tree" hidden>
-      <div class="spread">
-        <div id="graph" aria-label="Proof tree"></div>
-        <div class="page">
-          <p id="assignment"></p>
-          <div id="writing">
-          <label for="statement">Statement</label>
-          <textarea id="statement" rows="2" placeholder="Write a statement…" spellcheck="false"></textarea>
-          <label for="proof">Proof</label>
-          <textarea id="proof" rows="5" placeholder="Write your reasoning…" spellcheck="false"></textarea>
-          <button class="primary" id="submit">Record proof</button>
-          <p class="practice">Practice mode accepts every entry.</p>
-          </div>
-        </div>
-      </div>
+      <div id="graph" aria-label="Proof tree"></div>
       <p id="result" class="note" role="status"></p>
       <button id="to-pack" hidden>Open inventory</button>
+    </section>
+    <section id="proof-info" hidden>
+      <article class="parchment-surface lesson-page">
+        <div id="lesson-copy"></div>
+        <div class="lesson-actions">
+          <button id="info-tree-back">Back to tree</button>
+          <button id="begin-proof" class="primary">Begin</button>
+        </div>
+      </article>
+    </section>
+    <section id="scroll" hidden>
+      <div id="editor"></div>
+      <button id="proof-tree-back">Back to tree</button>
     </section>
     <section id="settings" hidden>
       <button id="visit"></button>

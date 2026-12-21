@@ -16,7 +16,7 @@ function drawTabs(host,pending,switchPart){
       const complete=active?frame.complete:frame.other.complete;
       const tab=make('button','part'+(active?' active':''));
       tab.setAttribute('aria-pressed',String(active));
-      tab.setAttribute('aria-controls','proof');
+      tab.setAttribute('aria-controls','ed-proof');
       const label=make('span','part-label','Part '+(side+1)+(complete?'  ✓':''));
       tab.append(label,make('span','math',text));
       if(!active)tab.onclick=()=>switchPart(index);

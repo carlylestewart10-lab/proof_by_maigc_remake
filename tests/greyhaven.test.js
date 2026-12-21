@@ -1,3 +1,4 @@
+import {solveLesson} from './lesson-proofs.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {crescent} from '../src/content/places/crescent.js';
@@ -119,20 +120,20 @@ test('only Georg gives the book and only Bram lends the axe after proof one',asy
   assert.deepEqual(s.inventory,{});
   use(s,first('woodcutter'));
   assert.ok(!s.inventory.axe);
-  assert.equal((await submitDraft(s,'p1','','')).accepted,false);
+  assert.equal((await submitDraft(s,'p1',solveLesson('p1'))).accepted,false);
   const tree=first('oak');
   assert.match(use(s,tree),/axe/);
   assert.ok(!s.removed.has(tree.uid));
   use(s,first('elder')).next();
   assert.equal(proficiency(s),0);
   assert.equal(nodes.length,20);
-  assert.equal((await submitDraft(s,'p1','','')).accepted,false);
+  assert.equal((await submitDraft(s,'p1',solveLesson('p1'))).accepted,false);
   assert.ok(nodes.every(n=>!available(s,n)));
   assert.ok(!use(s,first('farmer')).next);
   assert.ok(use(s,first('woodcutter')).accept());
   assert.deepEqual(nodes.filter(n=>available(s,n)),[nodes[0]]);
-  await submitDraft(s,'p1','','');
-  await submitDraft(s,'p1','updated','');
+  await submitDraft(s,'p1',solveLesson('p1'));
+  await submitDraft(s,'p1',solveLesson('p1'));
   assert.equal(proficiency(s),5);
   assert.ok(!s.inventory.axe);
   use(s,first('woodcutter'));
@@ -145,15 +146,15 @@ test('only Georg gives the book and only Bram lends the axe after proof one',asy
 test('an unsuccessful check leaves the draft and previously accepted page intact',async()=>{
   const s=start();
   use(s,first('woodcutter'));
-  await submitDraft(s,'p1','first','kept');
+  await submitDraft(s,'p1',solveLesson('p1'));
   const draft=s.drafts.p1={statement:'edit',proof:'again'};
-  const result=await submitDraft(s,'p1','edit','again',async input=>{
-    assert.deepEqual(input,{id:'p1',...draft});
+  const result=await submitDraft(s,'p1',solveLesson('p1'),async input=>{
+    assert.deepEqual(input.proof,solveLesson('p1'));
     return {accepted:false,message:'Try again.'};
   });
   assert.equal(result.accepted,false);
   assert.equal(s.drafts.p1,draft);
-  assert.equal(s.proofs.p1.proof,'kept');
+  assert.deepEqual(s.proofs.p1.proof,solveLesson('p1'));
   assert.equal(proficiency(s),5);
 });
 
@@ -174,7 +175,7 @@ test('barley feeds each animal once and collected resources cannot be duplicated
 async function apprentice(){
   const s=start();
   use(s,first('woodcutter')).accept();
-  await submitDraft(s,'p1','','');
+  await submitDraft(s,'p1',solveLesson('p1'));
   use(s,first('woodcutter'));
   return s;
 }
@@ -190,14 +191,11 @@ function accept(s,id) {
 async function finish(s,id) {
   const index=Object.keys(s.proofs).length,page=nodes[index].id;
   assert.ok(canHelp(s,id),id);
-  assert.equal((await submitDraft(s,page,'','')).accepted,false);
+  assert.equal((await submitDraft(s,page,solveLesson(page))).accepted,false);
   const offer=accept(s,id);
   assert.deepEqual(nodes.filter(n=>available(s,n)&&!s.proofs[n.id]).map(n=>n.id),[page]);
-  assert.equal((await submitDraft(s,nodes[index+1].id,'','')).accepted,false);
-  const result=await submitDraft(s,page,'A','B',async input=>{
-    assert.deepEqual(input,{id:page,statement:'A',proof:'B'});
-    return {accepted:true};
-  });
+  assert.equal((await submitDraft(s,nodes[index+1].id,[])).accepted,false);
+  const result=await submitDraft(s,page,solveLesson(page));
   assert.ok(result.accepted);
   assert.equal(result.dialog.speaker,id);
   assert.match(result.dialog.note,/\+5%/);
@@ -208,7 +206,7 @@ async function finish(s,id) {
   assert.equal(s.task,null);
   assert.ok(!canHelp(s,id));
   const bag={...s.inventory};
-  await submitDraft(s,page,'revision','');
+  await submitDraft(s,page,solveLesson(page));
   assert.deepEqual(s.inventory,bag);
   assert.equal(proficiency(s),(index+1)*5);
   return result.dialog;
@@ -237,11 +235,11 @@ test('Nell trades only after wood, fibre and a successful proof, then the rope b
   assert.ok(!craftRaft(s));
   accept(s,'weaver');
   assert.match(lead(s),/Open the book/);
-  const fail=await submitDraft(s,'p2','','',async()=>({accepted:false}));
+  const fail=await submitDraft(s,'p2',solveLesson('p2'),async()=>({accepted:false}));
   assert.ok(!fail.accepted);
   assert.equal(s.inventory.fibre,2);
   assert.ok(!s.inventory.rope);
-  await submitDraft(s,'p2','','');
+  await submitDraft(s,'p2',solveLesson('p2'));
   assert.equal(s.inventory.fibre,0);
   assert.equal(s.inventory.rope,1);
   assert.match(lead(s),/Build/);
@@ -310,14 +308,14 @@ test('switching ingredient tasks preserves the draft and cancels an outstanding 
   s.drafts.p3={statement:'A',proof:'pending'};
   s=loadGame(packSave(s),map);
   assert.equal(s.task,'farmer');
-  const pending=submitDraft(s,'p3','','',async()=>({accepted:true}));
+  const pending=submitDraft(s,'p3',solveLesson('p3'),async()=>({accepted:true}));
   accept(s,'herder');
   assert.equal((await pending).accepted,false);
-  await submitDraft(s,'p1','revision','');
+  await submitDraft(s,'p1',solveLesson('p1'));
   assert.equal(s.task,'herder');
   assert.equal(s.proofs.p1.villager,'woodcutter');
   assert.equal(s.drafts.p3.proof,'pending');
-  await submitDraft(s,'p3','A','pending');
+  await submitDraft(s,'p3',solveLesson('p3'));
   assert.ok(!s.drafts.p3);
   assert.equal(s.inventory.milk,1);
   assert.ok(!s.inventory.barleySack);

@@ -16,6 +16,7 @@ export function panels(s,map,scene,actions) {
 
   function close() {
     voice.stop();
+    if(mode==='scroll')proofs.leave();
     if(!s.started){
       s.name=el('player-name').value.trim();
       s.started=true;
@@ -32,7 +33,7 @@ export function panels(s,map,scene,actions) {
     panel.dataset.spotlight=spotlight;
     hover.hidden=toastBox.hidden=prompt.hidden=true;
     el('panel-title').textContent=title;
-    for(const section of panel.querySelectorAll('section'))section.hidden=section.id!==id;
+    for(const section of panel.querySelectorAll(':scope > section'))section.hidden=section.id!==id;
     if (!panel.open)panel.showModal();
     panel.scrollTop=0;
     if(id!=='speech')el('close').focus();
@@ -57,7 +58,7 @@ export function panels(s,map,scene,actions) {
       if(accept && accept()){
         sync();
         actions.save();
-        return tree();
+        return proofs.active();
       }
       close();
     };
@@ -98,7 +99,8 @@ export function panels(s,map,scene,actions) {
     hover.style.top=Math.max(6,y-43)+'px';
   }
 
-  const tree=proofTree(s,{...actions,show,sync,dialog});
+  const proofs=proofTree(s,{...actions,show,sync,dialog});
+  const tree=proofs.tree;
   const bag=pack(s,map,scene,{...actions,show,close,tree,dialog,sync});
   bar.onclick=tree;
   prompt.onclick=actions.use;

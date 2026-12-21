@@ -1,0 +1,79 @@
+/* Shared proof interface for the game and the exercise sandbox. */
+.proof-editor button{font:inherit;border-radius:2px;max-width:100%;color:var(--cream);background:var(--brown);border:2px solid #522f1e;box-shadow:inset 0 -2px #4d2719;min-height:40px;padding:7px 10px;cursor:pointer;touch-action:manipulation}
+.proof-editor button:disabled{cursor:default;opacity:.48}
+.proof-editor button:where(:hover:enabled){background:#904825;color:#fff3d3}
+.proof-editor button:enabled:active{transform:translateY(1px)}
+.proof-editor{--ink:#332013;--muted:#81796c;--cream:#fff0c4;--brown:#713821;--serif:"Courier New",monospace;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:start}
+.proof-editor .paper{padding:24px 30px 26px;min-height:clamp(460px,67vh,720px);display:flex;flex-direction:column;min-width:0}
+#ed-statement{border-bottom:1px solid #9c6431;padding-bottom:12px;margin-bottom:12px}
+.proof-editor h2{margin:0 0 8px;font:bold 21px var(--serif);color:#63341e;text-shadow:1px 1px #ffefc0}
+#ed-statement h2{font-size:17px}
+#ed-givens{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:20px}
+.proof-editor .given,.proof-editor .math,.proof-editor .line{font:22px/1.3 'Cambria Math','DejaVu Serif',Georgia,serif;overflow-wrap:anywhere}
+.proof-editor button.given{padding:3px 10px;min-height:35px;color:var(--ink);background:#dfbb7f;border:1px solid #aa7745;box-shadow:0 2px #b2854e}
+.proof-editor button.given:hover:enabled,.proof-editor .line:enabled:hover{color:var(--ink);background:#f8d88b;border-color:#91602e}
+#ed-parts{margin:0 0 8px}
+.proof-editor .parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:6px;border-bottom:1px solid #9d7147}
+.proof-editor button.part{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;padding:7px 10px;background:#b88a4c26;color:#62472c;box-shadow:none;border:1px solid #a9804d;border-bottom:0}
+.proof-editor button.part.active,.proof-editor button.part.active:hover{background:#fff2cb80;color:var(--ink);box-shadow:inset 0 3px #875530;cursor:default}
+.proof-editor button.part:not(.active):hover{color:var(--ink);background:#f8d88b;border-color:#91602e}
+.proof-editor .part-label{white-space:nowrap;font:bold 12px var(--serif)}
+.proof-editor .part .math{font-size:18px;min-width:0}
+#ed-proof{flex:1;--margin:36px;--indent:22px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;padding:9px 0 12px}
+#ed-proof>*{grid-column:1}
+#ed-proof button.line:active{transform:none}
+.proof-editor .line{display:flex;align-items:center;text-align:left;border:1px solid transparent;width:100%;box-shadow:none;color:var(--ink);background:none;gap:9px;padding:5px 9px;min-height:39px;position:relative}
+.proof-editor .line .math{flex:1;min-width:0}
+.proof-editor .line .num{min-width:24px;text-align:center;font:italic 15px Georgia;color:#856546}
+.proof-editor .line.past{color:#775a41}
+.proof-editor .line.selected,.proof-editor .line.selected:hover{background:#f4cc79;border-color:#90612c;color:#392414}
+.proof-editor .line.selected .num{color:#6a360e;font-weight:bold}
+.proof-editor .line.future{color:var(--muted)}
+.proof-editor .branch{position:relative;z-index:1;align-self:stretch;justify-self:start;margin-block:5px;width:10px;border:2px solid #824827;border-right:0;pointer-events:none}
+.proof-editor .gap{height:86px;position:relative;display:flex;align-items:center;overflow:hidden;min-height:0}
+.proof-editor .gap span{width:100%;height:61px;max-height:100%;background:repeating-linear-gradient(transparent 0 29px,#94663b33 29px 30px);border-top:1px solid #94663b33}
+#ed-desk{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;padding:18px 16px}
+#ed-bar{display:grid;gap:9px}
+.proof-editor .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:5px}
+.proof-editor .rules button{font:27px/1 'DejaVu Serif',serif;padding:5px 2px;min-height:46px}
+#ed-match{font-weight:bold}
+#ed-match:enabled{background:#855021;box-shadow:inset 0 0 0 2px #e7ba74,0 2px #57331e}
+#ed-match:enabled:hover{background:#a0642d}
+#ed-copy,#ed-foot button,#ed-help,#ed-choices button{color:#502e1c;background:#dfbb7f;border:1px solid #986333;box-shadow:inset 0 -2px #b58b52}
+#ed-copy:hover:enabled,#ed-foot button:hover:enabled,#ed-help:hover,#ed-choices button:hover{background:#f8d88b;color:var(--ink)}
+#ed-foot{border-top:1px solid #9c6431;padding-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#ed-foot button{font:13px var(--serif);padding:5px 3px;min-height:34px}
+#ed-restart{grid-column:1/-1}
+#ed-hint{font:14px/1.4 var(--serif);color:#69401f;overflow-wrap:anywhere}
+#ed-hint.bad{color:#8a2a1f}
+#ed-hint.won{font-weight:bold;color:#69401f}
+#ed-help{align-self:flex-end;font:bold 18px var(--serif);width:35px;min-height:32px;padding:0}
+#ed-choices{display:flex;gap:5px;flex-wrap:wrap}
+#ed-choices button{font-size:15px;min-width:32px;min-height:34px;padding:4px 6px}
+#ed-choices button:last-child{font-size:12px}
+@media(max-width:720px){
+.proof-editor{grid-template-columns:minmax(0,1fr) 122px;gap:8px}
+  .proof-editor .paper{padding:17px 12px;min-height:420px}
+  #ed-desk{padding:12px 8px;gap:8px}
+  .proof-editor .rules{grid-template-columns:1fr;gap:4px}
+  .proof-editor .rules button{min-height:36px;font-size:23px}
+  #ed-foot{grid-template-columns:1fr}
+  #ed-hint{font-size:12px}
+  #ed-next{font-size:13px}
+  .proof-editor button.part{flex-direction:column;align-items:start;gap:3px;padding:5px}
+  .proof-editor .part .math{font-size:16px}
+  #ed-proof{--indent:14px;--margin:23px}
+  .proof-editor .line{gap:4px;padding-inline:2px}.proof-editor .line .num{min-width:19px}
+  .proof-editor .math,.proof-editor .line,.proof-editor .given{font-size:18px}.proof-editor .gap{height:72px}
+}
+@media(max-width:420px){
+  .proof-editor{grid-template-columns:minmax(0,1fr) 105px;gap:6px}
+  #ed-desk{padding-inline:7px}
+  .proof-editor .paper{padding-inline:9px}
+  #ed-statement h2{font-size:15px}
+}
+@media(max-height:550px){#ed-desk{position:relative;top:auto}}
+
+#ed-arithmetic{display:grid;grid-template-columns:1fr;gap:5px}
+#ed-arithmetic button{padding-inline:4px}
+#ed-choices button.choice-formula{width:100%;font:17px/1.3 'Cambria Math','DejaVu Serif',Georgia,serif;text-align:left;padding:7px;overflow-wrap:anywhere}

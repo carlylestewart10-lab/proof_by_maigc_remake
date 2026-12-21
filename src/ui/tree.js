@@ -1,90 +1,108 @@
-import {tasks} from '../content/dialogue.js';
-import {taskName} from '../game/tasks.js';
 import {nodes,available,proficiency,nextPage} from '../content/proficiencies.js';
+import {lessonFor} from '../content/lessons.js';
 import {submitDraft} from '../game/spells.js';
 import {lead} from '../game/journey.js';
 import {canCraftRaft} from '../game/inventory.js';
+import {proofEditor,makeSession} from '../parchment/view.js';
+import {verify} from '../verifier/kernel.js';
 
 const el=id=>document.getElementById(id);
 
-export function proofTree(s,{show,sync,save,sound,dialog}) {
-  const graph=el('graph'), statement=el('statement'), proof=el('proof');
-  const submit=el('submit'), result=el('result');
-  let selected, busy=false;
-
-  // Draw edges from the same prerequisites used by the game rules.
+export function proofTree(s,{show,sync,save,sound,dialog}){
+  const graph=el('graph');
+  let selected,session,busy=false;
   const edges=nodes.flatMap(node=>node.requires.map(id=>{
     const [x,y]=nodes.find(n=>n.id===id).at;
     return '<line x1="'+x+'" y1="'+y+'" x2="'+node.at[0]+'" y2="'+node.at[1]+'"/>';
   }));
   graph.innerHTML='<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">'+edges.join('')+'</svg>';
-  const buttons=nodes.map(node=>{
+  const buttons=nodes.map((node,i)=>{
     const button=document.createElement('button');
-    button.style.left=node.at[0]+'%';
-    button.style.top=node.at[1]+'%';
+    button.style.left=node.at[0]+'%';button.style.top=node.at[1]+'%';
     button.onclick=()=>select(node);
     graph.append(button);
     return button;
   });
 
-  function refresh(message='') {
-    el('panel-title').textContent='Propositional Logic · '+proficiency(s)+'%';
+  const editor=proofEditor(el('editor'),{
+    autoSelectGivens:false,showHelp:info,
+    changed(data){
+      s.drafts[selected.id]={actions:structuredClone(data.actions)};
+      save();
+    },
+    completed:complete
+  });
+
+  function tree(){
+    if(!s.inventory.book||busy)return;
+    editor.cancelMotion();
+    show('tree','Propositional Logic · '+proficiency(s)+'%');
     nodes.forEach((node,i)=>{
-      const button=buttons[i], done=Boolean(s.proofs[node.id]), open=available(s,node);
-      button.disabled=busy || !open;
+      const button=buttons[i],done=Boolean(s.proofs[node.id]),open=available(s,node);
+      button.disabled=!open;
       button.className=done?'done':open?'open':'locked';
-      button.setAttribute('aria-pressed',String(selected===node));
       button.setAttribute('aria-label','Vertex '+(i+1)+(done?', proven':open?', available':', locked'));
       button.textContent=done?'✓':'';
     });
-    const recorded=selected && s.proofs[selected.id];
-    const owner=recorded?recorded.villager:s.task;
-    el('assignment').textContent=owner ? taskName(owner)+' · '+tasks[owner].action :
-      selected?'':(s.exploring?'Speak to a villager to discover a new spell.':'The first page is sealed. Speak to Bram about his axe.');
-    el('writing').hidden=!selected;
-    submit.disabled=busy || !selected;
-    submit.textContent=recorded?'Update proof':'Record proof';
-    let hint=lead(s);
-    if(!selected)hint=s.exploring?(lead(s)||'Speak to a villager.'):'Look for the woodcutter in red, west of the fire.';
-    else if(!recorded)hint='Record this proof to complete the task and earn '+selected.weight+'%.';
-    result.textContent=message || hint;
+    el('result').textContent=lead(s);
     el('to-pack').hidden=!canCraftRaft(s);
   }
 
-  function select(node) {
-    if (busy || (node && !available(s,node))) return;
+  function select(node){
+    if(!node||busy||!available(s,node))return;
     selected=node;
-    const page=node && (s.drafts[node.id] || s.proofs[node.id]);
-    statement.value=page?.statement || '';
-    proof.value=page?.proof || '';
-    refresh();
+    const lesson=lessonFor(node.id),draft=s.drafts[node.id],record=s.proofs[node.id];
+    try{
+      if(Array.isArray(draft?.actions))session=makeSession(lesson,draft.actions);
+      else if(Array.isArray(record?.proof)&&verify(lesson,record.proof).accepted)
+        session={now:{lines:structuredClone(record.proof),pending:[],goal:null,done:true},past:[],future:[],actions:[]};
+      else session=makeSession(lesson);
+    }catch{session=makeSession(lesson);}
+    info();
   }
 
-  statement.oninput=proof.oninput=()=>{
-    s.drafts[selected.id]={statement:statement.value,proof:proof.value};
-    save();
-  };
-  submit.onclick=async()=>{
-    if (busy || !selected) return;
-    busy=true;
-    refresh('Reading…');
-    let message;
-    try {
-      const answer=await submitDraft(s,selected.id,statement.value,proof.value);
-      if(answer.accepted) {save();sound('page');}
-      message=answer.message;
-      if(answer.dialog && !el('tree').hidden)dialog(answer.dialog);
-    } catch {
-      message='Unable to check this proof. Your draft is still here.';
-    } finally {
-      busy=false;
-      sync();
-      if(!el('tree').hidden) refresh(message);
+  function info(){
+    if(!selected)return;
+    const lesson=lessonFor(selected.id);
+    show('proof-info','Page '+(nodes.indexOf(selected)+1));
+    const body=el('lesson-copy');
+    body.replaceChildren();
+    for(const text of lesson.info){
+      const p=document.createElement('p');p.textContent=text;body.append(p);
     }
-  };
-  return ()=>{
-    if(!s.inventory.book || busy)return;
-    show('tree','Proficiency');
-    select(s.task?nextPage(s):nodes.filter(n=>s.proofs[n.id]).at(-1));
-  };
+    el('begin-proof').textContent=session.now.lines.length||session.now.pending.length?'Return to proof':'Begin';
+  }
+  function begin(){
+    if(!selected||busy)return;
+    show('scroll','Page '+(nodes.indexOf(selected)+1));
+    editor.open(lessonFor(selected.id),session);
+    // A completed draft may have been saved just before the reward was recorded.
+    if(session.now.done&&s.drafts[selected.id]?.actions)complete(session.now);
+  }
+
+  async function complete(snapshot){
+    if(busy||!selected)return;
+    busy=true;
+    const node=selected;
+    el('editor').inert=true;
+    try{
+      const answer=await submitDraft(s,node.id,snapshot.lines);
+      if(answer.accepted){save();sound('page');}
+      sync();
+      if(!el('scroll').hidden&&selected===node){
+        if(answer.dialog)dialog(answer.dialog);
+        else editor.message(answer.message,!answer.accepted);
+      }
+    }catch{
+      if(!el('scroll').hidden)editor.message('Unable to check this proof. Your draft is still here.',true);
+    }finally{busy=false;el('editor').inert=false;}
+  }
+  el('begin-proof').onclick=begin;
+  el('proof-tree-back').onclick=tree;
+  el('info-tree-back').onclick=tree;
+  window.addEventListener('keydown',e=>{
+    if(el('scroll').hidden||editor.busy||busy)return;
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();editor.undo(e.shiftKey);}
+  });
+  return {tree,active:()=>select(nextPage(s)),leave:()=>editor.cancelMotion()};
 }

@@ -6,6 +6,7 @@
 <title>Proof by Magic · The Parchment</title>
 <link rel="stylesheet" href="parchment.css">
 <link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="proof-editor.css">
 </head>
 <body>
 <canvas id="night" aria-hidden="true"></canvas>
@@ -16,41 +17,7 @@
       <select id="lesson" aria-label="Choose an exercise"></select>
     </div>
   </header>
-  <div class="workspace">
-    <article class="paper parchment-surface">
-      <section id="statement" aria-label="Assumptions">
-        <h2>Assumptions</h2>
-        <div id="givens"></div>
-      </section>
-      <div id="parts" hidden></div>
-      <div id="proof" aria-label="Proof lines"></div>
-    </article>
-    <aside id="desk" class="parchment-surface" aria-label="Proof controls">
-      <div id="bar">
-        <div class="rules">
-          <button id="imp" class="spell" title="Implication" aria-label="Implication">→</button>
-          <button id="and" class="spell" title="Conjunction" aria-label="Conjunction">∧</button>
-          <button id="all" class="spell" title="Universal quantifier" aria-label="Universal quantifier">∀</button>
-        </div>
-        <div id="arithmetic" hidden>
-          <button id="equal" title="Equality of identical terms">=</button>
-          <button id="definition">Definition</button>
-          <button id="rewrite">Rewrite</button>
-        </div>
-        <div id="choices" hidden></div>
-        <button id="copy">Restate</button>
-        <button id="match">Match</button>
-      </div>
-      <button id="next" hidden>Next exercise →</button>
-      <div id="foot">
-        <button id="undo" title="Undo (Ctrl Z)">↶ Undo</button>
-        <button id="redo" title="Redo (Ctrl Shift Z)">↷ Redo</button>
-        <button id="restart">Restart</button>
-      </div>
-      <div id="hint" role="status"></div>
-      <button id="help" title="How to play" aria-label="How to play">?</button>
-    </aside>
-  </div>
+  <div id="editor"></div>
 </main>
 <dialog id="guide" class="parchment-surface">
   <h2>Writing a proof</h2>

@@ -91,7 +91,7 @@ test('a click on an earlier matching atom selects it without adding a line',asyn
     return Object.assign(element(),{
       style:{setProperty(){}},value:'',
       add(child){this.append(child);},
-      querySelector(){return null;},
+      querySelector(selector){return selector.startsWith('#ed-')?el(selector.slice(4)):null;},
       getContext(){return {fillRect(){},createLinearGradient(){return {addColorStop(){}}}};},
       scrollIntoView(){}
     });
