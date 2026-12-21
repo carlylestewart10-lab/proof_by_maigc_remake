@@ -56,6 +56,7 @@ function help(){
       if(a.op==='→'&&same(a.left,b)||b.op==='→'&&same(b.left,a))return 'Press → to deduce the conclusion.';
       return allowed('pair')?'Press ∧ to join these facts in the order you selected them.':problem.tip;
     }
+    if(allowed('apply')&&onGoal&&a?.op==='→'&&same(a.right,goal))return 'Press → to work backwards.';
     if(a&&same(a,goal))return 'Press Restate to write this fact on the last line.';
     if(a?.op==='∨'&&!onGoal)return 'Press ∨ to consider both cases.';
     if(a?.op==='∧'&&!onGoal)return 'Press ∧ to separate this fact, or choose a second line.';

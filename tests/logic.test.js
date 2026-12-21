@@ -23,3 +23,19 @@ test('An ordinary fact cannot justify explosion',()=>{
   lines.at(-1).refs=[1];
   assert.equal(verify(logic[9],lines).accepted,false);
 });
+
+
+test('Second cases exercise allows backward and mixed implication proofs',()=>{
+  const problem=logic[3],given=index=>({type:'given',index});
+  const action=(type,...refs)=>({type,refs});
+  const start=[given(0),action('cases',1)];
+  const match=action('match');
+  const branch=(index,backwards)=>[given(index),...(backwards?
+    [action('apply',3),action('copy',2),match]:[action('mp',2,3),match])];
+  for(const left of [true,false])for(const right of [true,false]){
+    const {now}=makeSession(problem,[...start,...branch(1,left),...branch(2,right)]);
+    assert.ok(now.done);
+    assert.equal(now.lines.at(-1).rule,'∨E');
+    assert.deepEqual(verify(problem,now.lines),{accepted:true});
+  }
+});
