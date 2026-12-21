@@ -1,3 +1,4 @@
+import {start,advance} from '../verifier/editor.js';
 import {verifyProof} from '../verifier/check.js';
 import {available,missedPage,nodes,proficiency} from '../content/proficiencies.js';
 import {lessonFor} from '../content/lessons.js';
@@ -14,7 +15,17 @@ export async function submitDraft(state,id,proof,check=verifyProof){
   if(!node||!available(state,node)||(!original&&!practice&&!canHelp(state,villager)))
     return {accepted:false,message:'This page is still sealed.'};
   const evidence=structuredClone(proof);
-  const result=await check({problem:lessonFor(id),proof:evidence});
+  const problem=lessonFor(id);
+  // Forward and backward solutions can produce identical proof lines.
+  // Recheck the player's recorded actions before awarding story credit.
+  if(draft?.actions){
+    try{
+      const replay=draft.actions.reduce((s,a)=>advance(problem,s,a),start(problem));
+      if(!replay.done||JSON.stringify(replay.lines)!==JSON.stringify(evidence))
+        return {accepted:false,message:'Finish the current page before submitting.'};
+    }catch(error){return {accepted:false,message:error.message};}
+  }
+  const result=await check({problem,proof:evidence});
   if(!result.accepted)return result;
   if(state.proofs[id]!==original||!available(state,node)||(!original&&!practice&&(villager!==state.task||!canHelp(state,villager))))
     return {accepted:false,message:'The page has changed. Please try again.'};

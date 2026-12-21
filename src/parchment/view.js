@@ -1,18 +1,10 @@
-import {start,step} from '../verifier/editor.js';
+import {start,advance} from '../verifier/editor.js';
 import {inspect} from '../verifier/kernel.js';
 import {absurd,negative,parse,print,same,specialise,instances} from '../verifier/formula.js';
 import {drawProof,animateMatch,animateEdit} from './proof.js';
 import {definitionChoices,rewriteChoices,isReflexive} from '../verifier/rewrite.js';
 
 import {markup} from './markup.js';
-
-// Keep lesson-specific restrictions out of the proof kernel.
-function advance(problem,state,action){
-  if(problem.actions&&!problem.actions.includes(action.type))throw Error('Use the method described on the information page.');
-  if(problem.openFirst&&!state.pending.length&&action.type!=='intro')
-    throw Error('Select the goal and press → first.');
-  return step(problem,state,action);
-}
 
 export function makeSession(problem,actions=[]){
   const session={now:start(problem),past:[],future:[],actions:[]};
@@ -51,15 +43,18 @@ const canMatch=()=>!manual()&&same(context.facts.get(s.lines.length),active());
 function help(){
   if(s.done)return 'Complete.';
   if(current()?.complete)return 'This part is proved. Select the unfinished tab to continue.';
-  if(canMatch())return problem.actions&&!problem.remindMatch?'The two statements agree.':'Press Match to join the two expressions.';
+  if(canMatch())return problem.actions&&!problem.level&&!problem.remindMatch?'The two statements agree.':'Press Match to join the two expressions.';
   const [a,b]=selected.map(r=>context.facts.get(r)),goal=active();
   if(problem.level){
-    if(manual())return 'Select the last line and press → to close this assumption. If it is ⊥ you can also press ¬.';
+    if((problem.level===8&&onGoal)||(problem.level===9&&a))return problem.tip;
+    if(allowed('cases')&&allowed('choose')&&!s.pending.length)return problem.tip;
+    if(allowed('apply')&&absurd(goal))return problem.tip;
+    if(allowed('explode')&&!absurd(goal))return problem.tip;
     if(b&&((negative(a)&&same(a.left,b))||(negative(b)&&same(b.left,a))))return 'Press ¬ to derive a contradiction.';
-    if(a&&onGoal&&negative(a)&&absurd(goal))return 'Press ¬ to work backwards.';
+    if(allowed('apply')&&a&&onGoal&&negative(a)&&absurd(goal))return 'Press ¬ to work backwards.';
     if(b){
       if(a.op==='→'&&same(a.left,b)||b.op==='→'&&same(b.left,a))return 'Press → to deduce the conclusion.';
-      return 'Press ∧ to join these facts in the order you selected them.';
+      return allowed('pair')?'Press ∧ to join these facts in the order you selected them.':problem.tip;
     }
     if(a&&same(a,goal))return 'Press Restate to write this fact on the last line.';
     if(a?.op==='∨'&&!onGoal)return 'Press ∨ to consider both cases.';
@@ -201,10 +196,12 @@ function logicRule(op){
   el('choices').hidden=true;
   const error=text=>status(text,true);
   if(op==='∨'){
+    if(onGoal&&goal?.op==='∨'&&(!allowed('choose')||allowed('cases')&&!s.pending.length))return error(problem.tip);
     if(onGoal&&goal?.op==='∨')return options('Choose one side to prove.',
       [goal.left,goal.right].map((f,side)=>[print(f),()=>run('choose',{side,refs:[]})]));
     if(!a||b||onGoal)return error('Select one fact or a disjunction goal.');
     if(a.op==='∨'&&!manual())return run('cases');
+    if(!allowed('either'))return error(problem.tip);
     return options('Enter the other statement and choose the order.',[
       [print(a)+' ∨ …',text=>run('either',{text,side:0})],
       ['… ∨ '+print(a),text=>run('either',{text,side:1})]
@@ -218,6 +215,7 @@ function logicRule(op){
     return error('Select a negated goal, a contradictory pair, or a negation together with the goal ⊥.');
   }
   if(onGoal&&!absurd(goal))return run('explode',{goal:true,refs:[]});
+  if(problem.level)return error(problem.tip);
   if(absurd(a)&&!b)return options('What follows from the contradiction?',[
     [s.goal,()=>run('explode',{text:s.goal})],['Use statement',text=>run('explode',{text})]
   ],true);
@@ -226,6 +224,8 @@ function logicRule(op){
 function operate(op){
   const goal=active(),[a,b]=selected.map(n=>context.facts.get(n));
   el('choices').hidden=true;
+  if(problem.level&&op==='→'&&(!a&&negative(goal)||negative(a)||negative(b)))
+    return status('Use ¬ for a negation on this page.',true);
   if(!a){
     if(goal?.op===op){
       if(op!=='∀'&&!onGoal)return status('Select the goal, then press '+op+'.',true);
@@ -306,13 +306,13 @@ function render(){
     switchPart:index=>run('switch',{index})
   });
   const peano=problem.theory==='peano';
-  el('imp').hidden=!!problem.actions&&!(allowed('mp')||allowed('apply')||allowed('intro')&&problem.goal.includes('→'));
+  el('imp').hidden=problem.level?![...problem.givens,problem.goal].some(f=>f.includes('→')):!!problem.actions&&!(allowed('mp')||allowed('apply')||allowed('intro')&&problem.goal.includes('→'));
   el('and').hidden=!!problem.actions&&!(allowed('pair')||allowed('split')||allowed('intro')&&problem.goal.includes('∧'));
-  el('or').hidden=!!problem.actions;
-  el('not').hidden=!!problem.actions||problem.level<13;
-  el('bottom').hidden=!!problem.actions||problem.level<17;
+  el('or').hidden=!(allowed('cases')||allowed('either')||allowed('choose'));
+  el('not').hidden=problem.level?problem.level<13:!!problem.actions;
+  el('bottom').hidden=!allowed('explode');
   el('all').hidden=!!problem.level||!!problem.actions&&!problem.goal.includes('∀');
-  el('assumption').hidden=problem.level<13||!allowed('assume');
+  el('assumption').hidden=!allowed('assume');
   el('copy').hidden=!allowed('copy');
   el('arithmetic').hidden=!peano&&!hasEquality(context.target)&&!context.givens.some(hasEquality);
   el('definition').hidden=!peano;
