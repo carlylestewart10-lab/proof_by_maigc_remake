@@ -1,3 +1,4 @@
+import {branch,fruit,cage} from '../../game/monkey.js';
 import {funeral} from '../../game/procession.js';
 import {plantSpaced} from '../../game/growth.js';
 import {islanders,boatCrew} from '../characters.js';
@@ -141,8 +142,14 @@ export const crescent={
     put('mirror',155,62);
     put('hollow',150,69);
     put('mango',mangoSite.x,mangoSite.y);
-    put('ambassador',42,81);
-    put('basket',48,86);
+    put('ambassador',cage.x,cage.y-1);
+    for(let i=1;i<=10;i++){
+      const t=i/11;
+      put('slice',fruit.x+(cage.x-fruit.x)*t,fruit.y+(cage.y-fruit.y)*t+Math.sin(3*t)*.65,i);
+    }
+    put('basket',fruit.x,fruit.y);
+    put('perch',branch.x,branch.y);
+    Object.assign(put('monkey',branch.x,branch.y),{hidden:true,mobile:true});
     for(const o of objects){
       if(o.id==='islander'&&!o.funeral)o.name=islanders[o.variant].name;
       if(o.routine)o.routine.time+=o.variant*1.71;

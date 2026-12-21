@@ -1,4 +1,4 @@
-import {delegation,coffin,grave,inventor,folio,ambassador,plumb,mirror,basket,lilies,colonel,hollow} from './passage.js';
+import {delegation,coffin,grave,inventor,folio,monkey,perch,ambassador,plumb,mirror,basket,lilies,colonel,hollow} from './passage.js';
 import {mango} from './mango.js';
 import {order} from '../content/passage.js';
 import {doorOpen} from '../game/passage.js';
@@ -16,7 +16,10 @@ import {well, fence, hearth} from './buildings.js';
 import {sprite,surface} from './pixels.js';
 
 export const sprites = {
-  coffin,grave,inventor,folio,mango,ambassador,plumb,mirror,basket,lilies,colonel,hollow,
+  coffin,grave,inventor,folio,mango,monkey,perch,ambassador,plumb,mirror,basket,lilies,colonel,hollow,
+  slice:o=>sprite(9,6,({oval,dot})=>{
+    oval(0,-2,4,2,'#775021');oval(0,-3,3,2,'#ffe897');dot(o.variant%2,-3,'#bc7934');
+  }),
   rootHome:spire,rootSpire:spire,glowcaps:caps,plume,
   treehouse,banyan,kapok,palm,fern,broadleaf,bridge,canoe,gate,boatgear,
   snake,
@@ -45,8 +48,7 @@ function frame(o,t,s) {
     case 'inventor':return step>order.release?Math.min(18,Math.floor((s.fallTime??2)*10)):0;
     case 'folio':return Number(step>order.moths);
     case 'mango':return Number(step>order.roots);
-    case 'ambassador':return Number(step===order.chase||step===order.seal);
-    case 'basket':return Number(step===order.bait);
+    case 'monkey':return o.moving?1+Math.floor(t*12)%4:0;
     case 'colonel':return Number(step>order.colonel);
     case 'gate':return Number(doorOpen(s));
   }

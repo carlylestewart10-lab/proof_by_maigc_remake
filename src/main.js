@@ -1,3 +1,4 @@
+import {positionMonkey} from './game/monkey.js';
 import {stageActors} from './game/procession.js';
 import {bootsOn,passageInteraction} from './game/passage.js';
 import {intro} from './content/dialogue.js';
@@ -79,7 +80,7 @@ let turning=false;
 const other=gravityDestination(map);
 const warming=other?warm(places[other]):null;
 async function gravity(){
-  if(turning||ui.mode||!gravityDestination(map))return;
+  if(turning||ui.mode||s.flight||!gravityDestination(map))return;
   if(s.bay&&!bootsOn(s)){ui.toast('You need the inventor’s boots and a stable crossing.');return;}
   if(s.deck||s.climb||map.water(s.player.x,s.player.y)){ui.toast('Stand on solid ground before turning over.');return;}
   turning=true;
@@ -98,7 +99,7 @@ async function gravity(){
     replace(map,next.map);replace(scene,next.scene);replace(s,state);
     key=keyFor(map);
     window.location.hash=id;
-    stageActors(map,s);ui.sync();save();
+    stageActors(map,s);positionMonkey(map,s);ui.sync();save();
     scene.draw(s,performance.now()/1000);
     await animateArrival(canvas,from,map.id==='underhaven'?1:-1);
   }finally{turning=false;}
@@ -151,7 +152,7 @@ const gravityButton=document.getElementById('gravity-turn');
 gravityButton.hidden=!gravityDestination(map)||(!!s.bay&&!bootsOn(s));
 gravityButton.onclick=gravity;
 const input=controls(canvas,map,scene,s,ui,{handle,save,use,gravity,locked:()=>turning});
-stageActors(map,s);scene.draw(s,0);
+stageActors(map,s);positionMonkey(map,s);scene.draw(s,0);
 if(freshPreview&&s.passage===0)handle(passageInteraction(s,{id:'healer'}));
 if(!s.started)ui.dialog(intro);
 if(!storage)ui.toast('Could not open local storage. This session is temporary.');
@@ -163,6 +164,15 @@ function frame(now) {
   const keys=turning?null:input.read();
   if(keys) {
     const [x,y,run]=keys;
+    const arrival=positionMonkey(map,s,dt);
+    if(arrival){
+      ui.sync();save();
+      if(arrival==='prompt'){
+        handle(passageInteraction(s,{id:'basket'}));
+        scene.draw(s,now/1000);
+        return requestAnimationFrame(frame);
+      }
+    }
     stageActors(map,s,dt);
     routines(map,s,dt);
     handle(advance(map,s,x,y,dt,run));

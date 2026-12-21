@@ -20,6 +20,7 @@ export const groups = {
     fisher: {solid:true, name: 'Edric', talkative: true}
   },
   animals: {
+    monkey:{name:'Escaped monkey'},
     snake:{name:'Jungle snake',scenery:true},
     hen: {name: 'Hen'},
     cow: {name: 'Cow'}
@@ -55,7 +56,9 @@ export const groups = {
     inventor:{name:'Bartholomew',solid:true},
     mango:{name:'Disputed mango',solid:true,size:[4.6,1.1]},
     folio:{name:'Reading desk'},
-    ambassador:{name:'Diplomatic post'},
+    ambassador:{name:'Empty cage',scenery:true},
+    slice:{name:'Banana slice',scenery:true},
+    perch:{name:'Low branch',scenery:true},
     gate:{name:'Rootbound passage',solid:true,size:[3,1]},
     tent: {name: 'Hide tent', solid: true, scenery: true, size: [4.5, 2.15]},
     lodge: {name: 'Pole tent', solid: true, scenery: true, size: [3.65, 1.93]},

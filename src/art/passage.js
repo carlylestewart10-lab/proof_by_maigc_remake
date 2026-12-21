@@ -47,11 +47,11 @@ export const folio=(o,n)=>sprite(44,42,({box,line,oval})=>{
   for(const x of [-13,1]){box(x,-24,12,8,'#f4d596');line(x+2,-21,x+9,-21,'#926047');}
   if(!n){for(const d of [-1,1])oval(d*4,-32,3,4,'#96f6ff');box(-1,-35,2,7,'#724361');}
 });
-export const ambassador=(o,n)=>sprite(62,55,p=>{
+export const ambassador=()=>sprite(62,32,p=>{
   p.box(-22,-6,45,6,'#83472b');p.box(-22,-9,45,3,'#e6a968');
   for(let x=-21;x<=21;x+=7)p.box(x,-27,2,18,'#ad7957');
   p.box(-22,-30,45,3,'#e6a968');
-  if(n)pet(p,0,-30);
+
 });
 
 export const lilies=()=>sprite(28,20,({line,oval,box})=>{
@@ -106,9 +106,29 @@ export function colonel(o,n){
   if(!n){const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(hen(0),12,2,32,32);}
   return c;
 }
-export const basket=(o,n)=>sprite(56,48,p=>{
+export const basket=()=>sprite(56,25,p=>{
   const {box,oval,line}=p;
   oval(0,-9,17,8,'#85442a');box(-17,-14,34,4,'#c88d4f');
   for(let i=-12;i<=12;i+=6){line(i,-20,i+4,-16,'#ffd34c',3);box(i+3,-17,4,2,'#fff193');}
-  if(n)pet(p,0,-19);
+});
+
+export const perch=()=>sprite(106,95,({line,oval,box})=>{
+  for(const [x,y] of [[-45,-2],[-17,-1],[-36,-66],[-7,-78]]){
+    line(-32,-36,x,y,'#34242a',10);line(-33,-36,x,y,'#805136',6);
+    line(-34,-36,x,y,'#af7742',2);
+  }
+  line(-31,-27,-7,-36,'#45292a',7);line(-9,-36,24,-36,'#482c2a',5);
+  line(-30,-27,-7,-36,'#976137',3);line(-8,-36,23,-36,'#ba8048',2);
+  for(let i=0;i<12;i++){
+    const x=-39+i*6,y=-73+Math.round(Math.cos(i*1.4)*5);
+    oval(x,y,13,10,'#123c31');oval(x,y-5,12,8,i%2?'#256043':'#347549');
+    for(let j=0;j<4;j++)box(x+j*3-6,y-10+j%2,3,2,'#69994f');
+  }
+  for(let i=0;i<5;i++)oval(22+3*i,-36+i,4,2,i%2?'#387345':'#59934a');
+});
+export const monkey=(o,n)=>sprite(38,29,p=>{
+  pet(p,0,-3);
+  const stride=n?[4,1,-3,0][n-1]:0;
+  for(const d of [-1,1])p.line(d*3,-7,d*(4+stride),-2,'#6d3b2a',2);
+  p.oval(7,-9,2,2,'#edb63f');p.line(7,-8,10,-4,'#ffe293');
 });

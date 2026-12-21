@@ -1,3 +1,4 @@
+import {order} from '../content/passage.js';
 import {passageInteraction} from './passage.js';
 import {moveOnLadder,onDeck,sameLevel} from './platforms.js';
 import {helped,canSail} from './journey.js';
@@ -8,6 +9,7 @@ import {collect} from './inventory.js';
 
 export function verb(o,s) {
   const t = types[o.id];
+  if(o.id==='monkey')return 'Catch';
   if (t.talkative) return 'Speak to';
   if (t.choppable) return s.inventory.axe?'Chop':'Examine';
   if (t.gatherable) return 'Gather';
@@ -20,8 +22,11 @@ export function interact(s,o) {
   if(o && !sameLevel(s.deck,o.deck))return;
   if (!o || o.hidden || types[o.id].scenery || s.removed.has(o.uid) || !withinReach(s.player,o)) return;
   const t = types[o.id];
+  if(s.flight)return;
+  // The monkey and the basket share a footprint on the second attempt.
+  if(o.id==='basket'&&s.passage===order.bait&&!s.bay.monkeyFled)o={id:'monkey'};
   const story=passageInteraction(s,o);
-  if(story)return story;
+  if(story||o.id==='monkey')return story;
   if (t.talkative) return conversation(s,o.id,o.name||t.name,o.voice,o);
   if (t.choppable && !s.inventory.axe)return s.bay?'You need an axe to chop this tree.':'You need an axe. Ask Bram on the west side of the clearing.';
   if (t.choppable) return collect(s,o,'wood',2);

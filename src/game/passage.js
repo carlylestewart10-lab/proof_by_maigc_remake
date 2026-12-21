@@ -1,3 +1,4 @@
+import {attempt} from './monkey.js';
 import {scenes,voices,order} from '../content/passage.js';
 
 export const bootsOn=s=>s.passage>order.trunk;
@@ -5,6 +6,8 @@ export const doorOpen=s=>s.passage>=(s.bay?scenes.length:order.upper);
 export function passageObjective(s){
   const step=scenes[s.passage];
   if(!step)return {text:''};
+  if(s.flight)return {text:s.flight.lured?'Wait for the monkey beside the cage.':'Follow the monkey.'};
+  if(s.passage===order.bait&&s.bay?.monkeyFled)return {text:'Lay a trail of banana slices from the basket.',targets:['basket']};
   const [,side,target,text]=step;
   return side===(s.bay?'crescent':'underhaven')?{text,targets:[target]}:
     {text:'G / ↻ · Turn over to '+(s.bay?'Underhaven':'Crescent Bay')+'.'};
@@ -32,8 +35,13 @@ export function passageInteraction(s,o){
   const i=s.passage,step=scenes[i];
   if(step && passageObjective(s).targets?.includes(o.name||o.id)){
     const [key,,,,lines,action,...result]=step;
+    if(key==='chase'||(key==='bait'&&!s.bay.monkeyFled)){
+      attempt(s);
+      return;
+    }
     function finish(){
       s.passage=i+1;
+      if(key==='bait')attempt(s);
       if(key==='release'){s.inventory.boots=1;s.fallTime=0;}
       if(key==='seal')s.inventory.seal=1;
       return sequence(s,result,{note:passageObjective(s).text});
@@ -58,6 +66,6 @@ export function passageInteraction(s,o){
     return sequence(s,[['Adaria','Ah, you’ve been downstairs. Did you see my sister?'],['You','Which one was she?'],['Adaria','Me.']]);
   }
   if(o.id==='gate'&&doorOpen(s))return s.bay?sequence(s,scenes.at(-1).slice(5)):{title:'The lower door',text:'The lower half of the seal shines in the stone.'};
-  const hints={coffin:'The empty coffin lies beside the grave.',grave:'A ladder leads down between the roots.',inventor:'Mind the plumb bob.',folio:'A moth sleeps on the index.',mango:'The skin is warm to the touch. The rest of the fruit is buried in the earth.',ambassador:'The lock is on the inside.',hollow:'The trunk hums under your fingers.',basket:'A basket of ripe bananas.',plumb:'The weight points upwards.',mirror:'The writing runs backwards.',colonel:'The Colonel inspects the guard.'};
+  const hints={coffin:'The empty coffin lies beside the grave.',grave:'A ladder leads down between the roots.',inventor:'Mind the plumb bob.',folio:'A moth sleeps on the index.',mango:'The skin is warm to the touch. The rest of the fruit is buried in the earth.',hollow:'The trunk hums under your fingers.',basket:'A basket of ripe bananas.',plumb:'The weight points upwards.',mirror:'The writing runs backwards.',colonel:'The Colonel inspects the guard.'};
   if(hints[o.id])return {title:o.name||({mango:'The mango',inventor:'Bartholomew'}[o.id])||(s.bay?'Crescent Bay':'Underhaven'),text:hints[o.id]};
 }

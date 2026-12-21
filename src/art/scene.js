@@ -24,6 +24,7 @@ function marker(g,x,y,active) {
 
 const level=o=>o.id==='bridge'?1:o.deck?2:0;
 const byHeight=(a,b)=>level(a)-level(b)||a.y-b.y;
+const present=(o,s)=>!o.hidden&&!s.removed.has(o.uid)&&(o.id!=='slice'||s.passage===order.seal);
 function layers(objects,player) {
   return [...objects,player].sort(byHeight);
 }
@@ -85,18 +86,18 @@ export function* sceneSteps(canvas,map) {
     for(const layer of air)if(!layer.front)layer.paint(g,left,top,w,h,t);
 
     const world=s.bay?.hunter?[...map.objects,s.bay.hunter]:map.objects;
-    const objects=world.filter(o=>!o.hidden&&!s.removed.has(o.uid) &&
+    const objects=world.filter(o=>present(o,s) &&
       o.x*tile>left-120 && o.x*tile<left+w+115 && o.y*tile>top-55 && o.y*tile<top+h+270);
     visible=layers(objects,{...player,id:'player',deck:s.deck||s.climb}).map(o=>{
       const art=library(o,s,t);
       const [X,Y]=project(o.x,o.y);
       const shake=o.id==='coffin'&&s.passage===order.funeral&&t%4<.8;
-      return {o,art,X:shake?X+Math.round(2*Math.sin(t*43)):X,Y};
+      return {o,art,X:shake?X+Math.round(2*Math.sin(t*43)):X,Y:Y-(o.lift||0)};
     });
     if(style.lights)for(const entry of visible)emit(g,entry,t,'ground');
     g.globalAlpha=style.shadow??1;
     for(const {o,art,X,Y} of visible){
-      if(!o.deck){
+      if(!o.deck&&!o.lift){
         if(!art.shadow)art.shadow=castShadow(art);
         g.drawImage(art.shadow,X-(art.image.width>>1),Y-1);
       }
@@ -162,7 +163,7 @@ export function* sceneSteps(canvas,map) {
     const g=target.getContext('2d');
     g.drawImage(ground,0,0);
     for(const o of [...map.objects].sort(byHeight)){
-      if(o.hidden||s.removed.has(o.uid))continue;
+      if(!present(o,s))continue;
       const {image}=library(o,s,0);
       g.drawImage(image,Math.round(o.x*tile)-(image.width>>1),Math.round(o.y*tile)-image.height);
     }

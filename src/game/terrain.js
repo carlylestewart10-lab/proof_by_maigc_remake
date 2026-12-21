@@ -73,18 +73,19 @@ export function* mapSteps(place) {
   // Static scenery is indexed once; moving residents are queried live.
   const cells=new Map(), cell=8;
   const residents=objects.filter(o=>o.routine);
+  const mobile=objects.filter(o=>o.mobile);
   for(const o of objects){
-    if(o.routine)continue;
+    if(o.routine||o.mobile)continue;
     const key=Math.floor(o.x/cell)+','+Math.floor(o.y/cell);
     if(!cells.has(key))cells.set(key,[]);
     cells.get(key).push(o);
   }
   function near(x,y,r){
-    const candidates=[...residents];
+    const candidates=[...residents,...mobile];
     for(let j=Math.floor((y-r)/cell);j<=Math.floor((y+r)/cell);j++)
       for(let i=Math.floor((x-r)/cell);i<=Math.floor((x+r)/cell);i++)
         candidates.push(...(cells.get(i+','+j)||[]));
     return candidates.filter(o=>!o.hidden&&Math.abs(x-o.x)<=r && Math.abs(y-o.y)<=r);
   }
-  return {...place, objects, ceremony:objects.filter(o=>o.ceremony), residents, near, depth, path, water:(x,y)=>depth(x,y)<0};
+  return {...place, objects, monkey:mobile.find(o=>o.id==='monkey'), ceremony:objects.filter(o=>o.ceremony), residents, near, depth, path, water:(x,y)=>depth(x,y)<0};
 }
