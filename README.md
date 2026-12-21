@@ -14,7 +14,7 @@ Open the standalone **Proof-by-Magic.html** in a current browser. It includes th
 4. Bring both ingredients to **Otto** by the fire. Cast a love spell on his soup and he’ll bake biscuits for the voyage.
 5. Check **Georg’s** notes for a sea map, then verify **Edric’s** tale on the east shore for a sailing lesson. Walk into the sea to launch the raft and steer away from shore.
 
-The strip at the top shows your current objective. Gold diamonds mark villagers to visit. A blue diamond marks the active proof. Choose **Offer help** to read a request. You can close the book and resume later. Each of the seven favours earns 5% in Propositional Logic, taking you to **35%**.
+The strip at the top shows your current objective. Gold diamonds mark villagers or objects to visit. A little gold arrow at the screen edge points towards an objective that is out of view. A blue diamond marks the active proof. Choose **Offer help** to read a request. You can close the book and resume later. Each of the seven favours earns 5% in Propositional Logic, taking you to **35%**.
 
 The 25 vertices are unnamed. Seven can be completed in a fresh Greyhaven playthrough. Each has a tutorial page, followed by a separate parchment with the rules needed for that exercise. Click **?** on the parchment to reread the tutorial. Each proof must pass the mathematical verifier. Revising a proof never completes a second task.
 

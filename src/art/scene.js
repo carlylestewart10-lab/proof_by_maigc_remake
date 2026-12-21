@@ -22,6 +22,26 @@ function marker(g,x,y,active) {
   }
 }
 
+// Point towards an off-screen objective from the inset viewport border.
+function edgeArrow(g,x,y,w,h) {
+  const dx=x-w/2,dy=y-h/2;
+  const distance=Math.min((w/2-9)/Math.abs(dx),(h/2-9)/Math.abs(dy));
+  if(!Number.isFinite(distance)||distance<=0)return;
+  g.save();
+  g.translate(Math.round(w/2+dx*distance),Math.round(h/2+dy*distance));
+  g.rotate(Math.atan2(dy,dx));
+  g.beginPath();
+  g.moveTo(6,0);g.lineTo(-4,-5);g.lineTo(-4,-2);
+  g.lineTo(-7,-2);g.lineTo(-7,2);g.lineTo(-4,2);
+  g.lineTo(-4,5);g.closePath();
+  g.fillStyle='#ffd77b';g.fill();
+  g.strokeStyle='#221b22';g.lineWidth=1.5;g.lineJoin='miter';g.stroke();
+  g.restore();
+}
+const matchesTarget=(o,targets)=>targets?.includes(o.id)||targets?.includes(o.name);
+const markerY=(Y,art)=>Y-Math.max(37,art.image.height+5);
+const intersects=(x,y,width,height,w,h)=>x+width>0&&x<w&&y+height>0&&y<h;
+
 const level=o=>o.id==='bridge'?1:o.deck?2:0;
 const byHeight=(a,b)=>level(a)-level(b)||a.y-b.y;
 const present=(o,s)=>!o.hidden&&!s.removed.has(o.uid)&&(o.id!=='slice'||s.passage===order.seal);
@@ -131,8 +151,19 @@ export function* sceneSteps(canvas,map) {
       }
     }
     const {targets}=objective(s);
-    for(const {o,art,X,Y} of visible){
-      if((targets?.includes(o.id)||targets?.includes(o.name)))marker(g,X,Y-Math.max(37,art.image.height+5),activeTarget(s,o));
+    const arrows=[];
+    if(targets?.length)for(const o of world){
+      if(!matchesTarget(o,targets)||!present(o,s))continue;
+      const entry=visible.find(e=>e.o===o);
+      if(entry){
+        const {art,X,Y}=entry,{image}=art;
+        const y=markerY(Y,art);
+        marker(g,X,y,activeTarget(s,o));
+        if(intersects(X-(image.width>>1),Y-image.height,image.width,image.height,w,h)||
+           intersects(X-5,y-5,11,11,w,h))continue;
+      }
+      const [x,y]=project(o.x,o.y);
+      arrows.push([x,y-(o.lift||0)-18]);
     }
     if(s.passage===order.funeral&&t%7<3.5){
       const c=visible.find(e=>e.o.id==='coffin');
@@ -158,6 +189,7 @@ export function* sceneSteps(canvas,map) {
         g.fillRect(x+sign*8,y-1,1,2);
       }
     }
+    for(const [x,y] of arrows)edgeArrow(g,x,y,w,h);
   }
   function overview(target,s) {
     target.width=ground.width;
@@ -171,7 +203,7 @@ export function* sceneSteps(canvas,map) {
     }
     const {targets}=objective(s);
     for(const o of map.objects){
-      if((targets?.includes(o.id)||targets?.includes(o.name)))marker(g,Math.round(o.x*tile),Math.round(o.y*tile)-Math.max(37,library(o,s,0).image.height+5),activeTarget(s,o));
+      if(matchesTarget(o,targets)&&present(o,s))marker(g,Math.round(o.x*tile),markerY(Math.round(o.y*tile),library(o,s,0)),activeTarget(s,o));
     }
     const x=Math.round(s.player.x*tile),y=Math.round(s.player.y*tile);
     for(let i=-18;i<=18;i++){

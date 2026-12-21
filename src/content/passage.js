@@ -64,15 +64,15 @@ export const scenes=[
   ],'Ask what he read',['Agnes','He spent days reading the old account of the passage. It’s open on my desk. If you can save any of it, please do. The moths got to it last night.']],
   ['moths',down,'folio','Preserve the writing on the library desk.',[['The account of the passage','The paper is intact. The ink is vanishing under the wings of a pale blue moth. In the margin you recognise the peculiar backward curl of your father’s handwriting.']],'Preserve the ink',['Underlined three times','“The entrance may only be opened by agreement between those who dwell above and those who dwell below.”\n\nAgnes sighs. “You’d better see Beatrice, then. We’re at war.”']],
   ['war',down,'Beatrice','Ask Beatrice at Lantern Quay about the war.',[
-    ['Beatrice','Eleven years ago, a mango came up through the paving stones in Market Hollow. It grew for a week. Then it stopped. It’s been there ever since.'],
+    ['Beatrice','Eleven years ago, a mango came up through the old road between the library and Blue Cap Terrace. It grew for a week. Then it stopped. It’s been there ever since.'],
     ['You','Why does Oswald think it belongs to him?'],
-    ['Beatrice','He says it grew in his village. My mother was the one who dug it out of the paving. I was there.'],
+    ['Beatrice','He says it grew in his village. My mother was the one who dug it out of the ground. I was there.'],
     ['Beatrice','I have absolutely no interest in that wretched mango. What I am interested in is an admission, in writing, that it was ours.']
-  ],'Ask to see it',['Beatrice','Go to Market Hollow. You’ll see where my mother caught the skin with her spade.']],
-  ['roots',down,'mango','Examine the mango in Market Hollow.',[
-    ['Market Hollow','The rounded tip of an enormous mango protrudes from the ground. A pale scar runs down one side and disappears into the soil.']
-  ],'Brush away the soil',['Market Hollow','Even a hand’s breadth below the surface, the fruit is still getting wider. Turn over here to see what lies on the other side.']],
-  ['bark',up,'mango','Inspect the mango near Adaria.',[
+  ],'Ask to see it',['Beatrice','Follow the road from the library towards Blue Cap Terrace. You’ll see where my mother caught the skin with her spade.']],
+  ['roots',down,'mango','Find the mango between the library and Blue Cap Terrace.',[
+    ['Underhaven','The rounded tip of an enormous mango protrudes from the ground. A pale scar runs down one side and disappears into the soil.']
+  ],'Brush away the soil',['Underhaven','Even a hand’s breadth below the surface, the fruit is still getting wider. Turn over here to see what lies on the other side.']],
+  ['bark',up,'mango','Inspect the other half of the mango in the jungle.',[
     ['Crescent Bay','A short stem and a pair of leaves grow from the top of the fruit. Near the ground you can just make out a pale line. The moment you touch it, it fades.']
   ],'Trace the scar',['Crescent Bay','The cut from the spade continues here. You’ve been looking at opposite ends of the same mango.']],
   ['ownership',up,'Oswald','Tell Oswald what you found on the other side.',[

@@ -1,4 +1,4 @@
-import {crescent,passageSite,mangoSite} from './crescent.js';
+import {crescent,passageSite,mangoSite,mangoClearing} from './crescent.js';
 import {cave} from './underhaven-style.js';
 import {opposite} from '../../game/correspondence.js';
 import {plantSpaced} from '../../game/growth.js';
@@ -35,7 +35,7 @@ export const underhaven={
     put('mango',fruit.x,fruit.y,1);
     put('hollow',42,63);
     put('colonel',96,40);
-    const reserved=(x,y)=>[[fruit.x,fruit.y],[42,63],[96,40],[82,95],[door.x,door.y]].some(([u,v])=>Math.abs(x-u)<6&&y>v-4&&y<v+10);
+    const reserved=(x,y)=>mangoClearing(x,y,fruit)||[[42,63],[96,40],[82,95],[door.x,door.y]].some(([u,v])=>Math.abs(x-u)<6&&y>v-4&&y<v+10);
     const random=rng(54091),homes=[],patrols=[];
     const land=(x,y)=>depth(x,y)>1.5&&underhaven.cliff(x,y)>1.5;
     let n=0;
@@ -51,7 +51,7 @@ export const underhaven={
       for(let j=0;j<count;j++){
         const a=(j/count)*Math.PI*2,dx=Math.cos(a)*4.4,dy=Math.sin(a)*4.4;
         const px=c.x+dx,py=c.y+dy;
-        // Keep the quay dwelling and the mango clear of foot traffic.
+        // Keep the quay dwelling and market approaches clear of foot traffic.
         const direction=(i===0&&j===1)||(i===1&&j===5)?-1:1;
         const end=[px-Math.sin(a)*2*direction,py+Math.cos(a)*2*direction];
         if(!land(px,py)||!land(...end))continue;
@@ -71,7 +71,7 @@ export const underhaven={
     const {crowded}=plantSpaced(12500,()=>{
       const x=4+random()*(underhaven.width-8),y=4+random()*(underhaven.height-8);
       if(reserved(x,y)||Math.hypot(x-door.x,y-door.y)<5||!land(x,y)||path(x,y)<2.7||clearing(x,y)||nearHome(x,y,7)||nearPatrol(x,y))return;
-      return {x,y,gap:6.9+texture(x/7,y/7)*1.1};
+      return {x,y,gap:7.8+texture(x/7,y/7)*1.1};
     },(x,y)=>put('rootSpire',x,y,Math.floor(random()*12)));
     for(let y=3;y<underhaven.height-3;y+=2)for(let x=3;x<underhaven.width-3;x+=2){
       const u=x+(random()-.5)*1.8,v=y+(random()-.5)*1.8;

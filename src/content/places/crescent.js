@@ -12,7 +12,11 @@ function cliff(x,y){
 }
 let gy=4;
 while(cliff(gateX,gy)<.75)gy+=.25;
-export const mangoSite={x:96,y:68};
+export const mangoSite={x:136,y:37};
+// Both halves need clear ground and enough space in front for the tallest
+// foreground canopy (236 pixels, or just under 15 ground tiles).
+export const mangoClearing=(x,y,site=mangoSite)=>
+  Math.abs(x-site.x)<10&&y>site.y-5&&y<site.y+16;
 export const passageSite={x:gateX,y:gy+1.3};
 const clusters=[
   [[38,76],[52,81]],
@@ -103,7 +107,7 @@ export const crescent={
     // Extend each clearing towards the camera by the height of a canopy.
     const protectedSites=[[76,65,16,9],[98,63,8,5],[151,61,10,6],[150,69,7,4],[44,81,12,6],[117,gate.y,7,4]];
     function land(x,y){
-      if(protectedSites.some(([a,b,w,h])=>Math.abs(x-a)<w&&y>b-h&&y<b+h+10))return false;
+      if(mangoClearing(x,y)||protectedSites.some(([a,b,w,h])=>Math.abs(x-a)<w&&y>b-h&&y<b+h+10))return false;
       return cliff(x,y)>1.4 && depth(x,y)>1.8 && Math.hypot(x-gate.x,y-gate.y)>5;
     }
     // Seeded canopy placement, with density changing gradually across the map.
