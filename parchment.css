@@ -94,3 +94,8 @@ code{color:#713821}
   #statement h2{font-size:15px}
 }
 @media(max-height:550px){#desk{position:relative;top:auto}}
+
+#arithmetic{display:grid;grid-template-columns:1fr;gap:5px}
+#arithmetic button{padding-inline:4px}
+#choices button.choice-formula{width:100%;font:17px/1.3 'Cambria Math','DejaVu Serif',Georgia,serif;text-align:left;padding:7px;overflow-wrap:anywhere}
+label select{display:block;width:100%;margin-top:6px}

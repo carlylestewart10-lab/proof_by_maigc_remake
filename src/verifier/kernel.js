@@ -1,9 +1,10 @@
-import {language,parse,binary,same,specialise} from './formula.js';
+import {language,parse,binary,same,specialise,instances} from './formula.js';
+import {isReflexive,validDefinition,validRewrite} from './rewrite.js';
 
 // The trusted exercise supplies objects, premises and target. Only rechecked
 // lines can serve as evidence. All references are 1-based proof line numbers.
 export function inspect(problem,lines){
-  const lang=language(problem.objects),givens=problem.givens.map(g=>parse(g,lang));
+  const lang=language(problem.objects,problem.theory),givens=problem.givens.map(g=>parse(g,lang));
   const target=parse(problem.goal,lang);
   const facts=new Map(),scopes=[];
   let last;
@@ -37,7 +38,10 @@ export function inspect(problem,lines){
       case '→E':require(a?.op==='→'&&same(a.left,b)&&same(a.right,f));break;
       case '∧I':require(f.op==='∧'&&same(a,f.left)&&same(b,f.right));break;
       case '∧E':require(a?.op==='∧'&&(same(a.left,f)||same(a.right,f)));break;
-      case '∀E':require(a?.op==='∀'&&lang.objects.includes(object)&&same(specialise(a,object),f));break;
+      case 'refl':require(refs.length===0&&isReflexive(f),'The two terms must be identical.');break;
+      case 'def':require(refs.length===1&&validDefinition(a,f,lang),'No such definition applies.');break;
+      case 'rewrite':require(refs.length===2&&validRewrite(b,f,a),'The cited equality does not justify this replacement.');break;
+      case '∀E':require(a?.op==='∀'&&instances(lang).includes(object)&&same(specialise(a,object),f));break;
       default:throw Error('Unknown inference on line '+n+'.');
     }
     if(f)facts.set(n,f);

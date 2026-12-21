@@ -4,6 +4,7 @@ import {exercises} from '../src/parchment/exercises.js';
 import {start,step} from '../src/verifier/editor.js';
 import {verify,inspect} from '../src/verifier/kernel.js';
 import {print,same,parse,language,specialise} from '../src/verifier/formula.js';
+import {definitionChoices,rewriteChoices} from '../src/verifier/rewrite.js';
 
 const intro={type:'intro'},match={type:'match'};
 const given=index=>({type:'given',index});
@@ -12,6 +13,8 @@ const split=r=>use('split',r),copy=r=>use('copy',r),apply=r=>use('apply',r);
 const instance=(r,object)=>({...use('specialise',r),object});
 const pair=(a,b)=>use('pair',a,b),mp=(a,b)=>use('mp',a,b);
 const solve=(problem,...steps)=>steps.reduce((s,action)=>step(problem,s,action),start(problem));
+const def=text=>({type:'def',goal:true,text});
+const refl={type:'refl'};
 const solutions=[
   [given(0),instance(1,'b'),given(1),mp(2,3)],
   [intro],
@@ -29,7 +32,14 @@ const solutions=[
   [given(0),intro,{type:'switch',index:0},instance(1,'c'),match,instance(1,'a')],
   [given(0),instance(1,'b'),instance(2,'a')],
   [intro,given(0),instance(2,'u'),apply(3),given(1),instance(4,'u')],
-  [intro,intro,split(2),pair(4,3)]
+  [intro,intro,split(2),pair(4,3)],
+  [refl],
+  [def('a = a'),refl],
+  [def('S(a + 0) = S(a)'),def('S(a) = S(a)'),refl],
+  [def('1 + S(0) = 2'),def('S(1 + 0) = 2'),def('S(1) = 2'),def('2 = 2'),refl],
+  [def('0 = 0'),refl],
+  [given(0),given(1),{type:'rewrite',refs:[1,2],text:'b + 0 = c'},{type:'def',refs:[3],text:'b = c'}],
+  [intro,def('u = u'),refl]
 ];
 assert.equal(solutions.length,exercises.length);
 for(const [i,p] of exercises.entries()){
@@ -150,4 +160,56 @@ test('matching a shared last fact writes independent evidence in each conjunct',
   assert.ok(done.done);
   assert.deepEqual(done.lines.map(l=>l.rule),['given','copy','copy','∧I']);
   assert.deepEqual(done.lines.at(-1).refs,[2,3]);
+});
+
+
+test('arithmetical terms round trip, including nesting and bound variables',()=>{
+  const lang=language(['a'],'peano');
+  const f=parse('∀x ∀y (P(S(x),y + a) → (x * (y + 1) = S(a)))',lang);
+  assert.ok(same(f,parse(print(f),lang)));
+  const specialised=specialise(f,'1');
+  assert.ok(same(specialised,parse('∀y (P(S(1),y + a) → (1 * (y + 1) = S(a)))',lang)));
+  assert.throws(()=>parse('a + 0 = a',language(['a'])));
+  assert.throws(()=>parse('a + b = a',lang),/available object/);
+});
+
+test('a rewrite changes exactly one occurrence and avoids capture under quantifiers',()=>{
+  const lang=language(['a','b'],'peano');
+  const eq=parse('a = b',lang),fact=parse('∀b P(a,b,a)',lang);
+  const choices=rewriteChoices(fact,eq).map(m=>print(m.formula));
+  assert.deepEqual(choices,['∀b1 P(b, b1, a)','∀b1 P(a, b1, b)']);
+  const p={theory:'peano',objects:['a','b'],givens:['a = b','P(a,a)'],goal:'P(b,b)'};
+  const ready=solve(p,given(0),given(1));
+  assert.throws(()=>step(p,ready,{type:'rewrite',refs:[1,2],text:'P(b, b)'}),/available replacements/);
+  assert.equal(verify(p,[...ready.lines,{rule:'rewrite',refs:[1,2],text:'P(b,b)'}]).accepted,false);
+});
+
+test('backward rewriting uses the equality in reverse when discharging the goal',()=>{
+  const p={theory:'peano',objects:['a','b'],givens:['a = b'],goal:'S(a) = S(b)'};
+  const s=solve(p,given(0),{type:'rewrite',goal:true,refs:[1],text:'S(b) = S(b)'},refl,match);
+  assert.ok(s.done);
+  assert.equal(s.lines.at(-1).rule,'rewrite');
+  assert.deepEqual(s.lines.at(-1).refs,[1,2]);
+  assert.ok(verify(p,s.lines).accepted);
+});
+
+test('definitions are local and theory-specific; arithmetic equality is never automatic',()=>{
+  const lang=language(['a'],'peano');
+  const f=parse('∀x (x + 0 = a + 0)',lang);
+  assert.deepEqual(definitionChoices(f,lang).map(m=>print(m.formula)),['∀x x = a + 0','∀x x + 0 = a']);
+  const p={theory:'peano',objects:['a'],givens:[],goal:'a + 0 = a'};
+  assert.throws(()=>step(p,start(p),refl),/identical/);
+  const done=solve(p,def('a = a'),refl,match);
+  assert.ok(done.done);
+  assert.ok(!verify({...p,goal:'a + 0 = 0'},[...done.lines.slice(0,-1),{rule:'def',refs:[1],text:'a + 0 = 0'}]).accepted);
+  const q={objects:['a'],givens:['a = a'],goal:'a = a'};
+  assert.throws(()=>step(q,solve(q,given(0)),{type:'def',refs:[1],text:'a = a'}),/available replacements/);
+  const u={theory:'peano',objects:[],givens:['∀x (x + 0 = x)'],goal:'2 + 0 = 2'};
+  assert.ok(solve(u,given(0),instance(1,'2'),match).done);
+});
+
+test('multiplication by a successor requires the actual recursive definition',()=>{
+  const p={theory:'peano',objects:['a'],givens:[],goal:'a * S(0) = 0 + a'};
+  const s=solve(p,def('(a · 0) + a = 0 + a'),def('0 + a = 0 + a'),refl,match);
+  assert.ok(s.done);
 });

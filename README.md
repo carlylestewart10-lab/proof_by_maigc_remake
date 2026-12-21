@@ -47,9 +47,9 @@ Arrive at the boat landing without a prescribed objective. Speak to any two boat
 
 ## Test the proof engine
 
-Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. Select an exercise or choose **New exercise**. The first exercise lets you specialise a universal statement at any of three named objects. Click the first given, press ∀ and choose an object. To try a split proof, choose **6. Pairing**, press → twice, then press ∧. Each part opens in its own tab. To repeat a fact, select it and press **Restate**. When the final fact agrees with the current goal, press **Match** to join them. Click **?** for the other controls.
+Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. Select an exercise or choose **New exercise**. The first exercise lets you specialise a universal statement at any of three named objects. Click the first given, press ∀ and choose an object. To try a split proof, choose **6. Pairing**, press → twice, then press ∧. Each part opens in its own tab. To repeat a fact, select it and press **Restate**. When the final fact agrees with the current goal, press **Match** to join them. Click **?** for the other controls. Exercises 18–24 introduce Peano arithmetic. Choose **Definition** on a fact or goal, then choose one replacement. Use **Rewrite** with an equality, and **=** to establish an equality of identical terms before matching.
 
-[The engine](docs/guide.md#proof-engine) supports implication, conjunction and universal quantification. The adventure still uses practice mode. The test page has no access to game saves.
+[The engine](docs/guide.md#proof-engine) supports implication, conjunction, universal quantification, equality and the elementary recursive definitions of Peano arithmetic. The adventure still uses practice mode. The test page has no access to game saves.
 
 ## Architecture
 
@@ -115,7 +115,7 @@ flowchart TD
 | Item descriptions, recipes, resource collection and rewards | [Inventory](src/game/inventory.js) · [Catalogue](src/content/entities.js) · [Item icons](src/art/icons.js) |
 | Vertices, weights, prerequisites and recording | [Proficiency](src/content/proficiencies.js) · [Submissions](src/game/spells.js) |
 | Parchment prototype | [Interface](src/parchment/main.js) · [Exercises](src/parchment/exercises.js) · [Proof editing](src/verifier/editor.js) |
-| Mathematical proof checking | [Kernel](src/verifier/kernel.js) · [Formula syntax](src/verifier/formula.js) |
+| Mathematical proof checking | [Kernel](src/verifier/kernel.js) · [Formula syntax](src/verifier/formula.js) · [Terms](src/verifier/terms.js) · [Rewrites](src/verifier/rewrite.js) · [Peano definitions](src/verifier/peano.js) |
 | Game practice mode | [Temporary checker](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |
 | World graphics and animation | [Scene](src/art/scene.js) · [Sprites](src/art/sprites.js) · [Water](src/art/water.js) · [Light](src/art/light.js) |

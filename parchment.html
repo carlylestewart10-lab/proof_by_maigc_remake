@@ -32,6 +32,11 @@
           <button id="and" class="spell" title="Conjunction" aria-label="Conjunction">∧</button>
           <button id="all" class="spell" title="Universal quantifier" aria-label="Universal quantifier">∀</button>
         </div>
+        <div id="arithmetic" hidden>
+          <button id="equal" title="Equality of identical terms">=</button>
+          <button id="definition">Definition</button>
+          <button id="rewrite">Rewrite</button>
+        </div>
         <div id="choices" hidden></div>
         <button id="copy">Restate</button>
         <button id="match">Match</button>
@@ -53,6 +58,7 @@
   <p><b>→ &nbsp; Implication</b><br>Select an implication and its premise, then press →. To work backwards, select the implication and the goal instead. Press → on an implication goal to start a bracket.</p>
   <p><b>∧ &nbsp; Conjunction</b><br>Select one conjunction to split it or two facts to join in click order. Split a goal to open two tabs. You can switch between them at any time. Once both parts are proved, they appear together in the finished proof.</p>
   <p><b>∀ &nbsp; For every object</b><br>Select a universal fact and press ∀. Choose any offered object. On a universal goal, ∀ introduces a fresh arbitrary object inside a bracket.</p>
+  <p><b>Arithmetic</b> In Peano exercises, Definition unfolds one arithmetic definition in a selected fact or the goal. Rewrite uses a selected equality to replace one occurrence in another fact or the goal. Press = when both terms of the goal are identical, then Match.</p>
   <p><b>Match</b> joins the last fact with the current goal when they agree. The gap folds away and the grey lines become established facts. Each part of a split goal needs its own match.</p>
   <p>Select a fact and press Restate to write it again on the last line. Click a selection twice to clear it, or press Esc. Use Undo to try a different approach.</p>
   <form method="dialog"><button>Back to the parchment</button></form>
@@ -60,11 +66,12 @@
 <dialog id="custom" class="parchment-surface">
   <form id="create">
     <h2>New exercise</h2>
+    <label>Theory<select id="theory"><option value="logic">Logic</option><option value="peano">Peano arithmetic</option></select></label>
     <label>Objects, separated by commas<input id="names" value="a, b, c" maxlength="100"></label>
     <label>Givens, one per line<textarea id="premises" rows="4" maxlength="1200">forall x. P(x) -> Q(x)
 P(a)</textarea></label>
     <label>Goal<input id="target" value="Q(a)" required maxlength="180"></label>
-    <p>Use capital letters for statements and predicates. Write <code>&amp;</code> for ∧, <code>-&gt;</code> for → and <code>forall x.</code> for ∀x.</p>
+    <p>Use capital letters for statements and predicates. Write <code>&amp;</code> for ∧, <code>-&gt;</code> for → and <code>forall x.</code> for ∀x. In Peano arithmetic, use 0, 1, 2, S(x), +, * and =.</p>
     <p id="error" role="alert"></p>
     <button type="button" id="cancel">Cancel</button> <button>Begin proof</button>
   </form>

@@ -41,6 +41,7 @@ export function drawProof(area,tabs,s,ui){
   function finishBracket(){
     const start=stack.pop();
     const bar=make('i','branch');
+    bar.setAttribute('data-start',start);
     bar.style.gridRow=start+' / '+(rows+1);
     bar.style.marginLeft='calc(var(--margin) + var(--indent) * '+stack.length+')';
     area.append(bar);
@@ -117,4 +118,44 @@ export function animateMatch(area,n){
     {textShadow:'none'}
   ],options);
   return Promise.allSettled([closeGap.finished,closeRow.finished,overlap.finished,light.finished]);
+}
+
+
+// Actual row heights are animated so all enclosing brackets follow. The
+// animation has no lasting inline styles and never changes proof state.
+export function animateEdit(area,tabs,before,after,type){
+  if(!area.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+  const options={duration:240,easing:'ease-out'};
+  const motions=[];
+  const play=(node,frames)=>{if(node?.animate)motions.push(node.animate(frames,options).finished);};
+  const unfold=node=>{
+    if(!node?.animate)return;
+    const css=getComputedStyle(node),height=node.getBoundingClientRect().height+'px';
+    play(node,[
+      {height:'0px',minHeight:'0px',paddingBlock:'0px',borderBlockWidth:'0px',overflow:'hidden',opacity:0},
+      {height,minHeight:'0px',paddingBlock:css.paddingBlock,borderBlockWidth:css.borderBlockWidth,overflow:'hidden',opacity:1}
+    ]);
+  };
+  if(type==='switch'||type==='match'){
+    if(type==='switch'||after.goal)play(area,[{opacity:.35},{opacity:1}]);
+  }else{
+    const opening=after.lines.length>before.lines.length&&
+      ['assume','let'].includes(after.lines.at(-1).rule);
+    const splitting=type==='intro'&&after.pending.at(-1)?.kind==='∧I';
+    if(opening||splitting)options.duration=440;
+    if(splitting){
+      unfold(tabs.lastElementChild);
+      unfold(area.querySelector('.goal'));
+    }else if(after.pending.length>before.pending.length){
+      unfold(area.querySelector('.goal'));
+    }
+    for(let n=before.lines.length+1;n<=after.lines.length;n++)
+      unfold(area.querySelector('[data-line="'+n+'"]'));
+    if(opening){
+      const bar=area.querySelector('[data-start="'+after.lines.length+'"]');
+      play(bar,[{opacity:0,transform:'scaleY(.12)',transformOrigin:'top'},
+        {opacity:1,transform:'scaleY(1)',transformOrigin:'top'}]);
+    }
+  }
+  return motions.length?Promise.allSettled(motions):null;
 }

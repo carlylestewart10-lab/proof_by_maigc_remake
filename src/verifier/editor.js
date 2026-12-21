@@ -1,5 +1,6 @@
-import {parse,print,same,binary,specialise} from './formula.js';
+import {parse,print,same,binary,specialise,instances} from './formula.js';
 import {inspect,verify} from './kernel.js';
+import {isReflexive,definitionChoices,rewriteChoices} from './rewrite.js';
 import {conjunction,switchPart,joinParts} from './conjunction.js';
 
 // Editor snapshots are plain data. Frames record how the lower half of the
@@ -37,6 +38,23 @@ export function step(problem,previous,action){
     case 'copy':
       if(!a)throw Error('Choose an available fact.');
       add('copy',a,{refs});break;
+    case 'refl':
+      requireGoal();
+      if(!isReflexive(goal))throw Error('The two sides must be identical.');
+      add('refl',goal);break;
+    case 'def':
+    case 'rewrite':{
+      const rewriting=action.type==='rewrite',back=action.goal===true;
+      if(back)requireGoal();
+      if(refs.length!==(rewriting?(back?1:2):(back?0:1)))throw Error('Select the statement to change.');
+      const source=back?goal:rewriting?b:a;
+      const choices=rewriting?rewriteChoices(source,a):definitionChoices(source,lang);
+      const chosen=choices.find(m=>print(m.formula)===action.text);
+      if(!chosen)throw Error('Choose one of the available replacements.');
+      if(back)plan(action.type,chosen.formula,rewriting?{eq:refs[0]}:{});
+      else add(action.type,chosen.formula,{refs});
+      break;
+    }
     case 'match':{
       requireGoal();
       if(!same(facts.get(lines.length),goal))throw Error('The last line must match the current goal.');
@@ -71,7 +89,7 @@ export function step(problem,previous,action){
       if(!a||!b)throw Error('Choose two facts to combine.');
       add('∧I',binary('∧',a,b),{refs});break;
     case 'specialise':
-      if(!lang.objects.includes(action.object))throw Error('Choose an object available in this bracket.');
+      if(!instances(lang).includes(action.object))throw Error('Choose an object available in this bracket.');
       if(a?.op!=='∀')throw Error('Choose a universal fact.');
       add('∀E',specialise(a,action.object),{object:action.object,refs});break;
     case 'mp':{
@@ -104,6 +122,8 @@ export function step(problem,previous,action){
       const refs=joinParts(lines,t);
       add('∧I',result,{refs});
     }else if(t.kind==='→E')add('→E',result,{refs:[t.imp,lines.length]});
+    else if(t.kind==='rewrite')add('rewrite',result,{refs:[t.eq,lines.length]});
+    else if(t.kind==='def')add('def',result,{refs:[lines.length]});
     else {
       add(t.kind,result,{start:t.start});
       if(t.kind==='∀I')lang.objects.pop();

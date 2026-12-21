@@ -18,3 +18,14 @@ export const exercises=[
   ['Arbitrary objects',['∀x (P(x) → Q(x))','∀x P(x)'],'∀x Q(x)',['a','b']],
   ['Universal exchange',[],'∀x ((P(x) ∧ Q(x)) → (Q(x) ∧ P(x)))',['a','b']]
 ].map(([name,givens,goal,objects=['a','b','c']])=>({name,givens,goal,objects}));
+
+// These exercises use the Peano arithmetic definition rules explicitly.
+exercises.push(...[
+  ['Peano · Identical terms',[],'a = a'],
+  ['Peano · Add zero',[],'a + 0 = a'],
+  ['Peano · Add a successor',[],'a + S(0) = S(a)'],
+  ['Peano · One plus one',[],'1 + 1 = 2'],
+  ['Peano · Multiply by zero',[],'a * 0 = 0'],
+  ['Peano · Rewrite an equality',['a = b','a + 0 = c'],'b = c'],
+  ['Peano · All natural numbers',[],'∀x (x + 0 = x)']
+].map(([name,givens,goal])=>({name,givens,goal,objects:['a','b','c'],theory:'peano'})));
