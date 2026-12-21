@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {obscures,opacityCap,occlusionPass} from '../src/art/occlusion.js';
+import {obscures,opacityCap,occlusionPass,opacityAt} from '../src/art/occlusion.js';
 
 const art=(w,h,opaque=true)=>({image:{width:w,height:h},mask:new Uint8Array(w*h*4).fill(opaque?255:0)});
 const hero={o:{id:'player'},X:80,Y:80,art:art(25,34)};
@@ -33,17 +33,23 @@ function pixelCanvas(){
 test('a stack of foliage has the same opacity as one tree, and obeys opaque sprite order',()=>{
   const leaf={pixel:0,alpha:1},person={pixel:1,alpha:1};
   for(const count of [1,2,10,80]){
-    const g=pixelCanvas(),cover=pixelCanvas(),pass=occlusionPass(g,cover);
+    const g=pixelCanvas(),cover=pixelCanvas(),pass=occlusionPass(g,cover,{alpha:1-opacityCap},hero);
     pass.sprite(person,0,0,false);
     for(let i=0;i<count;i++)pass.sprite(leaf,0,0,true);
     pass.finish();
     assert.equal(g.canvas.pixel,1-opacityCap);
     assert.equal(g.canvas.alpha,1);
   }
-  const g=pixelCanvas(),cover=pixelCanvas(),pass=occlusionPass(g,cover);
+  const g=pixelCanvas(),cover=pixelCanvas(),pass=occlusionPass(g,cover,{alpha:1-opacityCap},hero);
   pass.sprite(leaf,0,0,true);
   pass.sprite(person,0,0,false);
   pass.finish();
   assert.equal(g.canvas.pixel,1);
   assert.equal(g.canvas.alpha,1);
+});
+
+test('the cutaway fades smoothly from the player to unchanged scenery',()=>{
+  assert.equal(opacityAt(17),opacityCap);
+  for(let i=1;i<=60;i++)assert.ok(opacityAt(i)>=opacityAt(i-1)&&opacityAt(i)-opacityAt(i-1)<.05);
+  assert.equal(opacityAt(56),1);
 });

@@ -60,6 +60,7 @@ export function panels(s,map,scene,actions) {
       if(voice.reveal())return;
       if(next){
         const page=next();
+        if(page.destination){close();return actions.visit(page.destination);}
         sync();
         if(page.spotlight||map.exploring)scene.draw(s,performance.now()/1000);
         actions.save();
@@ -76,8 +77,8 @@ export function panels(s,map,scene,actions) {
   }
   function sync() {
     el('location').textContent=map.name;
-    el('gravity-turn').hidden=!map.exploring||!!s.bay&&!bootsOn(s);
-    el('visit').textContent=map.id==='underhaven'?'Return to Crescent Bay':s.exploring?'Return to Greyhaven':'Explore Crescent Bay';
+    el('gravity-turn').hidden=s.cave||!map.exploring||!!s.bay&&!bootsOn(s);
+    el('visit').textContent=s.cave||map.id==='underhaven'?'Return to Crescent Bay':s.exploring?'Return to Greyhaven':'Explore Crescent Bay';
     el('visit').hidden=map.id==='underhaven'&&s.passage!=null;
 
     const strip=el('objective'),text=lead(s);
@@ -121,12 +122,12 @@ export function panels(s,map,scene,actions) {
   prompt.onclick=actions.use;
   const settings=()=>show('settings','Settings');
   el('settings-button').onclick=el('back-settings').onclick=el('cancel-reset').onclick=settings;
-  el('visit').onclick=()=>actions.visit(map.id==='underhaven'?'crescent':s.exploring?'greyhaven':'crescent');
+  el('visit').onclick=()=>{close();actions.visit(s.cave||map.id==='underhaven'?'crescent':s.exploring?'greyhaven':'crescent');};
   el('help').onclick=help;
   const bay=map.exploring;
   if(bay){
     el('clear-progress').textContent='Restart Crescent Bay';
-    el('reset-description').textContent='Reset Crescent Bay and Underhaven together, including the passage story. Greyhaven stays untouched.';
+    el('reset-description').textContent='Reset Crescent Bay, Underhaven and the cave together, including the passage story. Greyhaven stays untouched.';
   }
   el('clear-progress').onclick=()=>{
     el('reset-error').hidden=true;

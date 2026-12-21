@@ -1,5 +1,5 @@
 import {order} from '../content/passage.js';
-import {occlusionLayer,obscures} from './occlusion.js';
+import {occlusionLayer,obscures,opacityAt,bubbleY} from './occlusion.js';
 import {sameLevel,ladderPoint} from '../game/platforms.js';
 import {objective} from '../game/journey.js';
 import {taskSpeaker} from '../game/tasks.js';
@@ -50,6 +50,7 @@ export function* sceneSteps(canvas,map) {
   function hit(x,y) {
     const p=screenPoint(x,y);
     let blocked=false,plant;
+    const hero=visible.find(e=>e.o.id==='player');
     for(let i=visible.length-1;i>=0;i--){
       const {o,art,X,Y,faded}=visible[i];
       if(o.id==='player')continue;
@@ -64,7 +65,7 @@ export function* sceneSteps(canvas,map) {
         if(!type.scenery){
           // A faint canopy should not steal clicks from the visible person
           // behind it. It remains harvestable when no other target is hit.
-          if(faded&&(type.choppable||type.gatherable)){plant??=o;continue;}
+          if(faded&&(type.choppable||type.gatherable)&&opacityAt(Math.hypot(p.x*tile-left-hero.X,p.y*tile-top-bubbleY(hero)))<.5){plant??=o;continue;}
           return {object:o};
         }
         // Keep looking for a resident behind the roof. A bare roof ignores clicks.
@@ -79,7 +80,7 @@ export function* sceneSteps(canvas,map) {
     const player=s.player;
     deck=s.deck;
     left=Math.max(0,Math.min(ground.width-w,Math.round(player.x*tile-w/2)));
-    top=Math.max(0,Math.min(ground.height-h,Math.round(player.y*tile-h/2-Math.min(29,h*.1))));
+    top=Math.max(0,Math.min(ground.height-h,Math.round((style.interior&&h>=260?ground.height/2:player.y*tile-Math.min(29,h*.1))-h/2)));
     g.imageSmoothingEnabled=false;
     g.drawImage(ground,left,top,w,h,0,0,w,h);
     water(g,left,top,w,h,t);
@@ -103,16 +104,17 @@ export function* sceneSteps(canvas,map) {
       }
     }
     g.globalAlpha=1;
-    const hero=visible.find(({o})=>o.id==='player'),pass=beginOcclusion(g);
+    const hero=visible.find(({o})=>o.id==='player'),pass=beginOcclusion(g,hero);
     let foreground=false;
     for(const entry of visible) {
       const {o,art,X,Y}=entry,{image}=art;
       entry.faded=foreground&&obscures(hero,entry);
-      emit(g,entry,t,'back');
+      const target=pass.target(entry.faded);
+      emit(target,entry,t,'back');
       if(o.id==='player' && map.water(o.x,o.y))g.drawImage(boat,X-19,Y-15);
       pass.sprite(image,X-(image.width>>1),Y-image.height,entry.faded);
       if(o.id==='player')foreground=true;
-      emit(g,entry,t,'front');
+      emit(target,entry,t,'front');
     }
     pass.finish();
     dusk(g,w,h);

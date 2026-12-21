@@ -9,6 +9,7 @@ import {collect} from './inventory.js';
 
 export function verb(o,s) {
   const t = types[o.id];
+  if(o.id==='caveExit')return 'Climb';
   if(o.id==='monkey')return 'Catch';
   if (t.talkative) return 'Speak to';
   if (t.choppable) return s.inventory.axe?'Chop':'Examine';

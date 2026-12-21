@@ -49,6 +49,10 @@ Arrive at the boat landing without a prescribed objective. Speak to any two boat
 
 Underhaven is a full-sized, 192 × 132 underside of Crescent Bay with seven settlements, glowing roots, mushrooms, dark waterways, 29 dwellings and 38 wandering residents. Open the offline build with `node tools/pack.mjs --underhaven`, or press **G** / **↻** in Crescent Bay while standing on solid ground to turn over. The same control returns you to Crescent Bay. Equipment and proofs travel with you; local scenery and story progress stay with their island. Help Bartholomew and stabilise his boots inside the hollow tree. The other side prepares in the background, so subsequent turns need no page reload. The new chapter uses dialogue actions with no new proofs or proficiency rewards. Restarting Crescent Bay resets both sides together. Build the standalone story preview with `node tools/pack.mjs --story` to open with Adaria’s invitation after her lessons. This preview has a separate save. The monkey and chicken ride on your shoulders until the conference.
 
+## Visit the master
+
+Enter the passage after the final exchange at the stone door. Walk up to the master by the fire and press **E** to speak. Inspect the drawings and desk, then use the southern stairs to return to the cliff. The game keeps both scenes in memory. For a separate preview starting inside, run `node tools/pack.mjs --cave`.
+
 ## Explore the two groves
 
 Open [the rendering study](grove.html) from the local server or use the offline build `dist/Proof-by-Magic-Groves.html`. Click to walk or use WASD. Press Space or choose **Turn over** to see the corresponding point on the other side. This small pair of maps is separate from the adventure and never reads or writes saves. [Rendering guide](docs/guide.md#rendering-a-paired-destination)
@@ -134,6 +138,7 @@ flowchart TD
 | Mathematical proof checking | [Kernel](src/verifier/kernel.js) · [Formula syntax](src/verifier/formula.js) · [Terms](src/verifier/terms.js) · [Rewrites](src/verifier/rewrite.js) · [Peano definitions](src/verifier/peano.js) |
 | In-game lessons and tutorials | [Lesson catalogue](src/content/lessons.js) · [Shared editor](src/parchment/view.js) · [Submission verifier](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |
+| Master’s cave | [Layout](src/content/places/cave.js) · [Interior art](src/art/cave.js) |
 | Passage story and interactions | [Scenes](src/content/passage.js) · [Progress](src/game/passage.js) · [Props](src/art/passage.js) |
 | Underhaven, settlement layout and gravity travel | [Map](src/content/places/underhaven.js) · [Cave palette](src/content/places/underhaven-style.js) · [Travel](src/game/gravity.js) |
 | Two-sided rendering study | [Maps](src/content/places/grove.js) · [Camera turn](src/art/turn.js) · [Paired sites](src/game/correspondence.js) · [Plant spacing](src/game/growth.js) · [Roots](src/art/roots.js) · [Particles](src/art/air.js) |

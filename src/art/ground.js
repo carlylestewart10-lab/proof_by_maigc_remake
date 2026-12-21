@@ -1,3 +1,4 @@
+import {caveFloor} from './cave.js';
 import {surface} from './pixels.js';
 import {rng,noise} from '../random.js';
 
@@ -83,6 +84,7 @@ function furrows(g,{x,y,width,height},r) {
 }
 
 export function* groundSteps(map) {
+  if(map.environment?.interior)return caveFloor(map,tile);
   const w=map.width*tile,h=map.height*tile;
   const g=surface(w,h),r=rng(1290);
   const image=g.createImageData(w,h);

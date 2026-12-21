@@ -85,6 +85,7 @@ export function controls(canvas,map,scene,s,ui,{handle,save,use,gravity,locked=(
 
   const down=(...names)=>Number(names.some(name=>keys.has(name)));
   return {
+    changePlace(){keys.clear();clearHover();resize();},
     read() {
       if(ui.mode){keys.clear();if(focus)clearHover();return;}
       return [down('d','arrowright')-down('a','arrowleft'),down('s','arrowdown')-down('w','arrowup'),down('shift')];

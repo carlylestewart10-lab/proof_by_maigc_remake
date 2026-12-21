@@ -1,3 +1,4 @@
+import {scenes} from './content/passage.js';
 import {positionMonkey} from './game/monkey.js';
 import {stageActors} from './game/procession.js';
 import {bootsOn,passageInteraction} from './game/passage.js';
@@ -6,7 +7,8 @@ import {updateEncounter} from './game/encounter.js';
 import {routines} from './game/routines.js';
 import {gravityDestination,cross,snapshot,animateArrival} from './game/gravity.js';
 import {underhaven} from './content/places/underhaven.js';
-import {crescent} from './content/places/crescent.js';
+import {cave} from './content/places/cave.js';
+import {crescent,passageSite} from './content/places/crescent.js';
 import {greyhaven} from './content/places/greyhaven.js';
 import {renderer,sceneSteps} from './art/scene.js';
 import {makeMap,mapSteps} from './game/terrain.js';
@@ -19,7 +21,7 @@ import {controls} from './ui/controls.js';
 import {sound,toggleSound} from './ui/sound.js';
 
 const canvas=document.getElementById('world');
-const places={greyhaven,crescent,underhaven};
+const places={greyhaven,crescent,underhaven,cave};
 const requested=window.location?.hash?.slice(1);
 const selected=Object.hasOwn(places,requested)?places[requested]:places[document.body?.dataset.start]||greyhaven;
 const first=makeMap(selected);
@@ -49,19 +51,21 @@ function replace(target,value){
   Object.assign(target,value);
 }
 function visit(id){
+  if(id==='cave'||s.cave&&id==='crescent')return throughDoor(id);
   save();
   window.location.hash=id;
   window.location.reload();
 }
 const preview=document.body.dataset.story==='yes';
-const keyFor=place=>(preview?'story2.':'')+saveKey(place);
+const cavePreview=preview&&document.body.dataset.start==='cave';
+const keyFor=place=>(cavePreview?'cave-preview.':preview?'story2.':'')+saveKey(place);
 let key=keyFor(map);
 let s,storage=true;
 try {
   const origin=map.id==='underhaven'&&localStorage.getItem(saveKey(crescent))?crescent:greyhaven;
   s=preview?loadGame(localStorage.getItem(key),map):loadDestination(localStorage,map,origin);
   // Opening the original file again may start on the opposite side.
-  if(map.exploring){
+  if(map.exploring&&!s.cave){
     const other=map.id==='crescent'?underhaven:crescent;
     const saved=JSON.parse(localStorage.getItem(keyFor(other))||'null');
     const stage=saved?.passageVersion===2?saved.passage:undefined;
@@ -70,6 +74,10 @@ try {
 }
 catch {s=newGame(map);storage=false;}
 
+if(cavePreview&&s.cave&&s.passage==null){
+  s.passage=scenes.length;
+  Object.assign(s.inventory,{boots:1,seal:1});
+}
 const freshPreview=preview&&s.bay&&s.bay.phase==='unseen';
 if(freshPreview){
   s.bay.phase='healed';
@@ -78,7 +86,48 @@ if(freshPreview){
 }
 let turning=false;
 const other=gravityDestination(map);
-const warming=other?warm(places[other]):null;
+let warming=other?warm(places[other]):null;
+// Return visits reuse the same terrain, sprite caches and local NPC state.
+const surfaceReady=s.cave?warm(crescent):null;
+function switchTo(id,land){
+  const next=sides.get(id);
+  let state=next.state;
+  if(!state){
+    try{state=loadGame(localStorage.getItem(keyFor(next.map)),next.map);}
+    catch{state=newGame(next.map);}
+  }
+  sides.get(map.id).state={...s};
+  land(next.map,state,s);
+  replace(map,next.map);replace(scene,next.scene);replace(s,state);
+  key=keyFor(map);
+  window.location.hash=id;
+  stageActors(map,s);positionMonkey(map,s);
+  ui.sync();ui.hint(null);save();
+}
+async function throughDoor(id){
+  if(turning)return;
+  stop(s);save();
+  if(id==='cave'&&!sides.has(id)){
+    const room=makeMap(cave);
+    sides.set(id,{map:room,scene:renderer(canvas,room)});
+  }
+  if(!sides.has(id)){
+    turning=true;
+    try{await surfaceReady;}finally{turning=false;}
+  }
+  switchTo(id,(destination,state,source)=>{
+    const {inventory,proofs,drafts,name,passage}=source;
+    if(passage!=null)Object.assign(state,{inventory,proofs,drafts,name,passage});
+    state.deck=null;state.climb=null;
+    stop(state);
+    if(state.bay&&passage>=scenes.length&&state.bay.phase==='unseen')state.bay.phase='healed';
+    const start=id==='cave'?destination.spawn:{x:passageSite.x,y:passageSite.y+1,face:'down'};
+    Object.assign(state.player,start,{moving:false});
+  });
+  if(id==='crescent'&&!warming)warming=warm(underhaven);
+  input.changePlace();
+  scene.draw(s,performance.now()/1000);
+}
 async function gravity(){
   if(turning||ui.mode||s.flight||!gravityDestination(map))return;
   if(s.bay&&!bootsOn(s)){ui.toast('You need the inventor’s boots and a stable crossing.');return;}
@@ -88,18 +137,7 @@ async function gravity(){
     stop(s);save();
     const id=gravityDestination(map),from=snapshot(canvas);
     if(!sides.has(id)){ui.toast('The roots are stirring…');await warming;}
-    const next=sides.get(id);
-    let state=next.state;
-    if(!state){
-      try{state=loadGame(localStorage.getItem(keyFor(next.map)),next.map);}
-      catch{state=newGame(next.map);}
-    }
-    sides.get(map.id).state={...s};
-    cross(next.map,state,s);
-    replace(map,next.map);replace(scene,next.scene);replace(s,state);
-    key=keyFor(map);
-    window.location.hash=id;
-    stageActors(map,s);positionMonkey(map,s);ui.sync();save();
+    switchTo(id,cross);
     scene.draw(s,performance.now()/1000);
     await animateArrival(canvas,from,map.id==='underhaven'?1:-1);
   }finally{turning=false;}
@@ -113,12 +151,12 @@ function save() {
 function restart() {
   try {
     localStorage.removeItem(key);
-    if(map.exploring) localStorage.removeItem(keyFor(map.id==='crescent'?underhaven:crescent));
+    if(map.exploring)for(const place of [crescent,underhaven,cave])localStorage.removeItem(keyFor(place));
   }
   catch {if(storage)return false;}
   // Reload fires blur, visibilitychange and pagehide. None may restore the old save.
   storage=false;
-  if(map.id==='underhaven')window.location.hash='crescent';
+  if(map.id==='underhaven'||s.cave)window.location.hash='crescent';
   window.location.reload();
   return true;
 }
@@ -149,7 +187,6 @@ const ui=panels(s,map,scene,{
   visit,save,restart,sound,toggleSound,use,travel:point=>handle(walkTo(map,s,point))
 });
 const gravityButton=document.getElementById('gravity-turn');
-gravityButton.hidden=!gravityDestination(map)||(!!s.bay&&!bootsOn(s));
 gravityButton.onclick=gravity;
 const input=controls(canvas,map,scene,s,ui,{handle,save,use,gravity,locked:()=>turning});
 stageActors(map,s);positionMonkey(map,s);scene.draw(s,0);

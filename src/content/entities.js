@@ -7,6 +7,7 @@ const flags = {
 
 export const groups = {
   characters: {
+    master:{name:'The master',solid:true,talkative:true},
     islander:{solid:true, name:'Islander',talkative:true,speed:.85},
     healer:{solid:true,name:'Adaria',talkative:true},
     boatman:{solid:true, name:'Boatman',talkative:true},
@@ -43,6 +44,11 @@ export const groups = {
     barley: {name: 'Barley', gatherable: true, yields: 'grain'}
   },
   structures: {
+    caveExit:{name:'Stairs to Crescent Bay'},
+    sketches:{name:'Charcoal drawings',solid:true,size:[4,.4]},
+    study:{name:'Writing table',solid:true,size:[3.6,1.4]},
+    shelf:{name:'Bookshelf',solid:true,size:[3,.65]},
+    cot:{name:'Cot',solid:true,size:[3.8,1.4]},
     rootHome:{name:'Root dwelling',solid:true,scenery:true,size:[4.5,2.15]},
     treehouse:{name:'Treehouse',solid:true,scenery:true,size:[2,1]},
     boatgear:{name:'Fishing gear',scenery:true},

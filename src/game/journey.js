@@ -32,7 +32,7 @@ function bayObjective(s){
   return {text:bay?.shore.length>=2?'Explore the jungle.':''};
 }
 export function objective(s) {
-  if(s.exploring && s.passage!=null)return passageObjective(s);
+  if(s.cave||s.exploring && s.passage!=null)return passageObjective(s);
   if(s.bay)return bayObjective(s);
   if(s.exploring)return {text:''};
   const bag=s.inventory;

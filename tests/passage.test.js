@@ -44,11 +44,24 @@ test('each passage target is unique and reachable, and the ending grants no proo
       if(key==='bait')assert.equal(positionMonkey(map,s,2),'arrived');
       assert.equal(loadGame(packSave(s),map).passage,i+1);
       if(i===scenes.length-1){
-        while(reply.next)reply=reply.next();
-        assert.match(reply.text,/Forty-seven/);
+        assert.equal(reply.next().destination,'cave');
       }
     }
     assert.ok(doorOpen(s));
     assert.deepEqual(s.proofs,{});
   }
+});
+
+test('the cave has a walkable entrance, an inspectable room and a return to the open gate',async()=>{
+  const {cave}=await import('../src/content/places/cave.js');
+  const map=makeMap(cave),s=newGame(map);
+  s.passage=scenes.length;
+  assert.deepEqual(objective(s).targets,['master']);
+  for(const o of map.objects)assert.ok(routeTo(map,s,o,true),o.id);
+  const see=id=>passageInteraction(s,map.objects.find(o=>o.id===id));
+  assert.match(see('sketches').text,/father/);
+  assert.match(see('master').next().next().text,/Forty-seven/);
+  assert.equal(see('caveExit').destination,'crescent');
+  assert.equal(objective(loadGame(packSave(s),map)).text,'');
+  assert.equal(passageInteraction({...s,cave:false,bay:{}},{id:'gate'}).destination,'cave');
 });

@@ -53,9 +53,9 @@ export function atmosphere({tint='#17213719',edge=[8,16,31],shade=.38,lights={}}
     }
   }
   return {
-    emit(g,{o,X,Y,faded},time,layer){
+    emit(g,{o,X,Y},time,layer){
       const emitters=sources[layer][o.id];
-      if(faded||!emitters)return;
+      if(!emitters)return;
       for(const f of emitters){
         const x=X+(f.x||0),y=Y+(f.y||0),t=time+(f.stagger?o.x:0);
         if(f.smoke){smoke(g,x,y,t);continue;}

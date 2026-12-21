@@ -1,3 +1,4 @@
+import {master,study,shelf,cot,caveExit,sketches} from './cave.js';
 import {delegation,coffin,grave,inventor,folio,monkey,perch,ambassador,plumb,mirror,basket,lilies,colonel,hollow} from './passage.js';
 import {mango} from './mango.js';
 import {order} from '../content/passage.js';
@@ -24,6 +25,7 @@ export const sprites = {
   treehouse,banyan,kapok,palm,fern,broadleaf,bridge,canoe,gate,boatgear,
   snake,
   ...Object.fromEntries(Object.keys(groups.characters).map(id=>[id,characterSprite])),
+  master,study,shelf,cot,caveExit,sketches,
   hen:(_,n)=>hen(n),
   cow:(o,n)=>cow(n,o.variant),
   oak:o=>tree(o.id,o.variant),

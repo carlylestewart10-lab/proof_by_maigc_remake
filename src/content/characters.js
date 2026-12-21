@@ -38,6 +38,7 @@ export function character(parts){
 }
 
 export const cast={
+  master:character({gender:'male',...village,shape:'long',hair:['#a69a89','#eee2c5'],beard:'long',outfit:'robe',coat:['#262337','#50415c','#b58a52'],height:2}),
   player:character({gender:'male',...village,outfit:'traveller',coat:coats.player,style:'tousled'}),
   elder:character({gender:'male',...village,hair:['#968777','#d7cfb5'],beard:'long',outfit:'robe',coat:coats.elder,tool:'cane'}),
   woodcutter:character({gender:'male',...village,hat:'cap',background:'#47232a',outfit:'work',coat:coats.woodcutter,tool:'axe'}),

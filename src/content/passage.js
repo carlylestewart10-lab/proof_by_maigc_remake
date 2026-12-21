@@ -3,7 +3,7 @@
 const up='crescent',down='underhaven';
 export const voices={
   Oswald:106,Bartholomew:107,Agnes:82,Beatrice:60,Physician:98,Gravedigger:99,
-  Reader:97,Adaria:'healer',Silas:61,Master:'elder',You:'player'
+  Reader:97,Adaria:'healer',Silas:61,Master:'master',You:'player'
 };
 export const scenes=[
   ['invitation',up,'healer','Ask Adaria about the sealed passage.',[
@@ -93,6 +93,11 @@ export const scenes=[
     ['???','Go away.'],['Oswald','Master?'],['???','Particularly you, Oswald.'],
     ['You','I’m looking for my father.'],['???','What’s your name?'],['You','{name}'],['???','…'],['???','How old are you?'],
     ['You','I’ve only just come of age.'],['???','No. That can’t be right.\n\nPut your hand on the stone. If it lets you through, you may come in.']
-  ],'Lay your hand on the stone',['Inside the cave','The jungle falls silent. An old man sits beside a dying fire. Two yellowed drawings hang behind him. One is your father. The other is unmistakably you.'],['Master','Your father told me you would come.'],['You','When?'],['Master','Forty-seven years ago.']]
+  ],'Lay your hand on the stone',['The passage','The stone slides aside. A flight of steps leads down into the cliff.']]
+];
+export const revelation=[
+  ['Master','Your father told me you would come.'],
+  ['You','When?'],
+  ['Master','Forty-seven years ago.']
 ];
 export const order=Object.fromEntries(scenes.map(([key],i)=>[key,i]));

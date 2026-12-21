@@ -28,9 +28,9 @@ export const clearDestination = (storage,map) => storage.removeItem(saveKey(map)
 
 export function newGame(map) {
   return {
-    player:{...map.spawn, face:'down', moving:false},
+    player:{face:'down',...map.spawn,moving:false},
     inventory:{}, removed:new Set(), fed:new Set(),
-    bay:map.id==='crescent'?{phase:'unseen',shore:[],poisoned:false,chatterSeen:[]}:undefined,
+    cave:map.id==='cave',bay:map.id==='crescent'?{phase:'unseen',shore:[],poisoned:false,chatterSeen:[]}:undefined,
     exploring:!!map.exploring,started:!!map.exploring, name:'', task:null, visits:{}, reacted:[], sailing:false, departed:false, drafts:{}, proofs:{}, route:[], target:null
   };
 }

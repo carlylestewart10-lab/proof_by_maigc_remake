@@ -1,10 +1,12 @@
+import {types} from '../content/entities.js';
 import {attempt} from './monkey.js';
-import {scenes,voices,order} from '../content/passage.js';
+import {scenes,voices,order,revelation} from '../content/passage.js';
 
 export const bootsOn=s=>s.passage>order.trunk;
 export const doorOpen=s=>s.passage>=(s.bay?scenes.length:order.upper);
 export function passageObjective(s){
   const step=scenes[s.passage];
+  if(s.cave)return s.visits.master?{text:''}:{text:'Speak to the old man beside the fire.',targets:['master']};
   if(!step)return {text:''};
   if(s.flight)return {text:s.flight.lured?'Wait for the monkey beside the cage.':'Follow the monkey.'};
   if(s.passage===order.bait&&s.bay?.monkeyFled)return {text:'Lay a trail of banana slices from the basket.',targets:['basket']};
@@ -32,6 +34,21 @@ const asides={
   'Mourner':'Do you think he knows we can hear him?'
 };
 export function passageInteraction(s,o){
+  if(s.cave){
+    if(o.id==='caveExit')return {destination:'crescent'};
+    if(o.id==='master'){
+      s.visits.master=1;
+      return sequence(s,revelation);
+    }
+    const notes={
+      sketches:'Two charcoal drawings hang side by side. The first is of your father. The other is of you, just as you look today. Both sheets have yellowed with age.',
+      study:'A shallow groove runs across the desk where the old man rests his wrist. There’s still wet ink on the nib.',
+      shelf:'The bindings are brittle. Several volumes bear the stamp of the municipal library in Underhaven.',
+      cot:'A woollen blanket lies folded over a narrow bed.',
+      fire:'The last log has burned down to embers.'
+    };
+    if(notes[o.id])return {title:types[o.id].name,text:notes[o.id]};
+  }
   const i=s.passage,step=scenes[i];
   if(step && passageObjective(s).targets?.includes(o.name||o.id)){
     const [key,,,,lines,action,...result]=step;
@@ -44,6 +61,7 @@ export function passageInteraction(s,o){
       if(key==='bait')attempt(s);
       if(key==='release'){s.inventory.boots=1;s.fallTime=0;}
       if(key==='seal')s.inventory.seal=1;
+      if(key==='voice')return sequence(s,result,{action:'Enter the cave',next:()=>({destination:'cave'})});
       return sequence(s,result,{note:passageObjective(s).text});
     }
     if(key==='treaty'){
@@ -65,7 +83,7 @@ export function passageInteraction(s,o){
     s.visits.downstairs=1;
     return sequence(s,[['Adaria','Ah, you’ve been downstairs. Did you see my sister?'],['You','Which one was she?'],['Adaria','Me.']]);
   }
-  if(o.id==='gate'&&doorOpen(s))return s.bay?sequence(s,scenes.at(-1).slice(5)):{title:'The lower door',text:'The lower half of the seal shines in the stone.'};
+  if(o.id==='gate'&&doorOpen(s))return s.bay?{destination:'cave'}:{title:'The lower door',text:'The lower half of the seal shines in the stone.'};
   const hints={coffin:'The empty coffin lies beside the grave.',grave:'A ladder leads down between the roots.',inventor:'Mind the plumb bob.',folio:'A moth sleeps on the index.',mango:'The skin is warm to the touch. The rest of the fruit is buried in the earth.',hollow:'The trunk hums under your fingers.',basket:'A basket of ripe bananas.',plumb:'The weight points upwards.',mirror:'The writing runs backwards.',colonel:'The Colonel inspects the guard.'};
   if(hints[o.id])return {title:o.name||({mango:'The mango',inventor:'Bartholomew'}[o.id])||(s.bay?'Crescent Bay':'Underhaven'),text:hints[o.id]};
 }

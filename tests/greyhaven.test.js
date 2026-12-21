@@ -1,3 +1,4 @@
+import {cave} from '../src/content/places/cave.js';
 import {lowerGrove} from "../src/content/places/grove.js";
 import {solveLesson} from './lesson-proofs.js';
 import {underhaven} from '../src/content/places/underhaven.js';
@@ -40,7 +41,7 @@ function start() {
 
 test('every entity has consistent flags and every world object has art',()=>{
   const flags=Object.keys(types.player).filter(k=>typeof types.player[k]==='boolean');
-  const active=new Set(['player',...[...map.objects,...makeMap(crescent).objects,...makeMap(lowerGrove).objects,...makeMap(underhaven).objects].map(o=>o.id)]);
+  const active=new Set(['player',...[...map.objects,...makeMap(crescent).objects,...makeMap(lowerGrove).objects,...makeMap(underhaven).objects,...makeMap(cave).objects].map(o=>o.id)]);
   for(const t of Object.values(types)){
     for(const key of flags)assert.equal(typeof t[key],'boolean',t.id+' '+key);
     if(t.gatherable)assert.ok(types[t.yields].portable);
