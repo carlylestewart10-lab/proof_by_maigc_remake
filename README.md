@@ -47,7 +47,7 @@ Arrive at the boat landing without a prescribed objective. Speak to any two boat
 
 ## Test the proof engine
 
-Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. Select an exercise or choose **New exercise**. The first exercise lets you specialise a universal statement at any of three named objects. Click the first given, press ∀ and choose an object. To try a split proof, choose **6. Pairing**, press → twice, then press ∧. Each part opens in its own tab. When the final fact agrees with the current goal, press **Match** to join them. Click **?** for the other controls.
+Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. Select an exercise or choose **New exercise**. The first exercise lets you specialise a universal statement at any of three named objects. Click the first given, press ∀ and choose an object. To try a split proof, choose **6. Pairing**, press → twice, then press ∧. Each part opens in its own tab. To repeat a fact, select it and press **Restate**. When the final fact agrees with the current goal, press **Match** to join them. Click **?** for the other controls.
 
 [The engine](docs/guide.md#proof-engine) supports implication, conjunction and universal quantification. The adventure still uses practice mode. The test page has no access to game saves.
 

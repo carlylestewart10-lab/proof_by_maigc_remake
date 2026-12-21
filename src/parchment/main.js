@@ -46,14 +46,15 @@ function help(){
   if(b)return (a.op==='→'&&same(a.left,b)||b.op==='→'&&same(b.left,a))?
     'Press → to deduce the conclusion, or ∧ to join these facts.':'Press ∧ to join the two facts in the order selected.';
   if(a){
+    if(same(a,goal))return 'Press Restate to write the selected fact on the last line.';
     if(a.op==='∀')return 'Press ∀ to choose an object for '+a.variable+'.';
     if(onGoal&&a.op==='→')return 'Press → to work backwards using the selected implication.';
     if(a.op==='→'&&same(a.right,goal))return 'Select the goal and press → to work backwards, or select the premise to work forwards.';
     if(a.op==='→')return 'Select a fact matching '+print(a.left)+' and press →.';
     if(a.op==='∧')return 'Press ∧ to split this fact, or select another fact to make a pair.';
-    return 'Select another fact to use with this one, or click again to deselect.';
+    return 'Press Restate to repeat this fact, or select another fact.';
   }
-  if([...context.facts.values()].some(f=>same(f,goal)))return 'Click the matching fact to restate it.';
+  if([...context.facts.values()].some(f=>same(f,goal)))return 'Select the matching fact and press Restate.';
   if(goal.op==='→')return 'Press → to assume '+print(goal.left)+' and open a bracket.';
   if(goal.op==='∧')return 'Press ∧ to open a proof tab for each part.';
   if(goal.op==='∀')return 'Press ∀ to introduce an arbitrary object.';
@@ -98,7 +99,6 @@ function run(type,fields={}){
 function selectLine(n){
   el('choices').hidden=true;
   if(selected.includes(n))selected=selected.filter(k=>k!==n);
-  else if(!selected.length&&n!==s.lines.length&&same(context.facts.get(n),active()))return run('copy',{refs:[n]});
   else{
     if(selected.length>=2)selected=[];
     selected.push(n);

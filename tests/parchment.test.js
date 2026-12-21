@@ -29,24 +29,93 @@ test('the Composition bracket spans the fact, gap and plain goal in one stroke',
   assert.equal(rows[1].children[0].textContent,'');
 });
 
-test('the match animation moves the goal to the last fact and flashes the letters',async t=>{
+test('all brackets use the same capped stroke while pending and after a match',t=>{
+  globalThis.document={createElement:element};
+  t.after(()=>{delete globalThis.document;});
+  const problem=exercises.find(x=>x.name==='Keep a premise');
+  const intro={type:'intro'};
+  const ready=[intro,intro,{type:'copy',refs:[1]}].reduce((s,a)=>step(problem,s,a),start(problem));
+  const area=element(),tabs=element();
+  const draw=s=>{
+    drawProof(area,tabs,s,{selected:[],available:()=>true});
+    return area.children.filter(x=>x.className==='branch').map(x=>x.style.gridRow);
+  };
+  assert.deepEqual(draw(ready),['2 / 6','1 / 7']);
+  assert.deepEqual(draw(step(problem,ready,{type:'match'})),['2 / 4','1 / 5']);
+});
+
+test('matching contracts the grid rows before the formulas overlap and flash',async t=>{
   globalThis.window={matchMedia:()=>({matches:false})};
   t.after(()=>{delete globalThis.window;});
   const effects=[];
-  function math(top){
+  function node(name,top,height){
     return {
-      getBoundingClientRect(){return {left:40,top};},
-      animate(frames,options){effects.push({frames,options});return {finished:Promise.resolve()};}
+      style:{},clientLeft:1,
+      getBoundingClientRect(){return {left:40,top,height,width:100};},
+      animate(frames,options){effects.push({name,frames,options});return {finished:Promise.resolve()};}
     };
   }
-  const fact=math(30),goal=math(155);
-  const area={querySelector:selector=>selector.startsWith('[data-line=')?fact:goal};
+  const fact=node('fact',30,29),goal=node('goal',155,29);
+  const row=node('row',149,39),gap=node('gap',63,86);
+  const area={querySelector:selector=>({
+    '[data-line="1"] .math':fact,'.goal .math':goal,'.goal':row,'.gap':gap
+  })[selector]};
   await animateMatch(area,1);
-  assert.equal(effects.length,2);
-  assert.equal(effects[0].frames.at(-1).transform,'translate(0px,-125px)');
-  assert.equal(effects[0].frames.at(-1).opacity,0);
-  assert.match(effects[1].frames[2].textShadow,/#fff9dc/);
+  assert.equal(effects.length,4);
+  const [fold,contract,overlap,light]=effects;
+  assert.equal(fold.name,'gap');
+  assert.equal(fold.frames[0].height,'86px');
+  assert.equal(fold.frames.at(-1).height,'0px');
+  assert.equal(contract.name,'row');
+  assert.equal(contract.frames.at(-1).height,'0px');
+  assert.equal(contract.frames[1].offset,fold.frames[1].offset);
+  assert.equal(goal.style.position,'absolute');
+  assert.equal(row.style.minHeight,'0');
+  assert.equal(overlap.frames[1].transform,'none');
+  assert.equal(overlap.frames.at(-1).transform,'translate(0px,-39px)');
+  assert.equal(overlap.frames.at(-1).opacity,0);
+  assert.match(light.frames[2].textShadow,/#fff9dc/);
+  assert.ok(effects.every(e=>e.options.duration===900));
   window.matchMedia=()=>({matches:true});
   assert.equal(animateMatch(area,1),null);
-  assert.equal(effects.length,2);
+  assert.equal(effects.length,4);
+});
+
+test('a click on an earlier matching atom selects it without adding a line',async t=>{
+  const nodes=new Map();
+  function node(){
+    return Object.assign(element(),{
+      style:{setProperty(){}},value:'',
+      add(child){this.append(child);},
+      querySelector(){return null;},
+      getContext(){return {fillRect(){},createLinearGradient(){return {addColorStop(){}}}};},
+      scrollIntoView(){}
+    });
+  }
+  const el=id=>{
+    if(!nodes.has(id))nodes.set(id,node());
+    return nodes.get(id);
+  };
+  const globals={
+    document:{getElementById:el,createElement:node},
+    window:{addEventListener(){}},Option:node,innerWidth:1000,innerHeight:700
+  };
+  Object.assign(globalThis,globals);
+  t.after(()=>{for(const name of Object.keys(globals))delete globalThis[name];});
+  await import('../src/parchment/main.js');
+  const index=exercises.findIndex(x=>x.name==='Keep a premise');
+  el('lesson').onchange({target:{value:index}});
+  el('imp').onclick();el('imp').onclick();
+  const facts=()=>el('proof').children.filter(x=>x['data-line']);
+  assert.equal(facts().length,2);
+  facts()[0].onclick();
+  assert.equal(facts().length,2);
+  assert.equal(facts()[0].className,'line selected');
+  assert.equal(el('copy').disabled,false);
+  assert.equal(el('match').disabled,true);
+  el('copy').onclick();
+  assert.equal(facts().length,3);
+  assert.equal(el('match').disabled,false);
+  el('match').onclick();
+  assert.equal(el('next').hidden,false);
 });

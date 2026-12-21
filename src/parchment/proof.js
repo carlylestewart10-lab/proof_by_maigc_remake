@@ -38,9 +38,9 @@ export function drawProof(area,tabs,s,ui){
     node.style.gridRow=String(++rows);
     area.append(node);
   }
-  function finishBracket(closed){
+  function finishBracket(){
     const start=stack.pop();
-    const bar=make('i','branch'+(closed?' closed':''));
+    const bar=make('i','branch');
     bar.style.gridRow=start+' / '+(rows+1);
     bar.style.marginLeft='calc(var(--margin) + var(--indent) * '+stack.length+')';
     area.append(bar);
@@ -57,7 +57,7 @@ export function drawProof(area,tabs,s,ui){
   }
   s.lines.forEach((l,i)=>{
     const n=i+1;
-    if(l.start)finishBracket(true);
+    if(l.start)finishBracket();
     if(l.rule==='assume'||l.rule==='let')stack.push(rows+1);
     const live=ui.available(n);
     const past=!live&&!s.done&&!s.pending.at(-1)?.complete&&l.rule!=='let';
@@ -70,32 +70,57 @@ export function drawProof(area,tabs,s,ui){
     gap.append(space);place(gap);
     if(s.goal)row('goal'+(ui.onGoal?' selected':''),s.goal,'',ui.selectGoal);
     for(const frame of [...s.pending].reverse()){
-      if(frame.start)finishBracket(false);
+      if(frame.start)finishBracket();
       row('future',frame.result,'');
     }
   }
   // A completed part can be reviewed inside a still-open outer scope.
-  while(stack.length)finishBracket(false);
+  while(stack.length)finishBracket();
 }
 
 
-// Glide the active goal up to the final fact before committing the editor
-// snapshot. The flash belongs to the letters and never covers the parchment.
+// Collapse the actual grid rows. Every line and bracket below the gap
+// follows the changing layout. Only the final overlap moves the letters
+// independently, after the empty space has already folded away.
 export function animateMatch(area,n){
   const fact=area.querySelector('[data-line="'+n+'"] .math');
   const goal=area.querySelector('.goal .math');
-  if(!fact?.animate||!goal?.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+  const row=area.querySelector('.goal');
+  const gap=area.querySelector('.gap');
+  if(!fact?.animate||!goal?.animate||!row?.animate||!gap?.animate||
+     window.matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
   const a=fact.getBoundingClientRect(),b=goal.getBoundingClientRect();
-  const travel=goal.animate([
-    {transform:'translate(0,0)',opacity:1},
-    {transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)',opacity:.85,offset:.66},
-    {transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)',opacity:0}
-  ],{duration:370,easing:'cubic-bezier(.35,0,.2,1)',fill:'forwards'});
+  const r=row.getBoundingClientRect(),h=gap.getBoundingClientRect().height;
+  const height=r.height+'px',space=h+'px';
+  // Keep the goal's text in its original place while its grid row contracts.
+  // It will overlay the conclusion precisely when the two rows come together.
+  Object.assign(goal.style,{
+    position:'absolute',left:(b.left-r.left-row.clientLeft)+'px',
+    top:(b.top-r.top)+'px',width:b.width+'px'
+  });
+  Object.assign(row.style,{height,minHeight:'0',paddingBlock:'0',borderBlockWidth:'0',overflow:'visible'});
+  const duration=900,fold=.70,merge=.90;
+  const options={duration,fill:'forwards'};
+  const closeGap=gap.animate([
+    {height:space,easing:'ease-in-out'},
+    {height:'0px',offset:fold},{height:'0px'}
+  ],options);
+  const closeRow=row.animate([
+    {height},{height,offset:fold,easing:'ease-in-out'},
+    {height:'0px',offset:merge},{height:'0px'}
+  ],options);
+  const offset='translate('+(a.left-b.left)+'px,'+(a.top-b.top+h)+'px)';
+  const overlap=goal.animate([
+    {transform:'none',opacity:1},
+    {transform:'none',opacity:1,offset:fold,easing:'ease-in-out'},
+    {transform:offset,opacity:1,offset:merge},
+    {transform:offset,opacity:0}
+  ],options);
   const light=fact.animate([
     {textShadow:'none'},
-    {textShadow:'none',offset:.55},
-    {textShadow:'0 0 3px #fff9dc, 0 0 9px #fff3a6',color:'#a36c2a',offset:.78},
+    {textShadow:'none',offset:.83},
+    {textShadow:'0 0 3px #fff9dc, 0 0 9px #fff3a6',color:'#a36c2a',offset:merge},
     {textShadow:'none'}
-  ],{duration:370});
-  return Promise.allSettled([travel.finished,light.finished]);
+  ],options);
+  return Promise.allSettled([closeGap.finished,closeRow.finished,overlap.finished,light.finished]);
 }
