@@ -2,10 +2,11 @@ import {tile} from '../art/ground.js';
 import {types} from '../content/entities.js';
 import {stop,verb,walkTo} from '../game/play.js';
 
-export function controls(canvas,map,scene,s,ui,{handle,save,use}) {
+export function controls(canvas,map,scene,s,ui,{handle,save,use,gravity,locked=()=>false}) {
   const keys=new Set();
   let zoom=1,focus;
   function resize() {
+    if(locked())return;
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const scale=Math.max(Math.max(1.45,Math.min(w/512,h/289))*zoom,
       w/map.width/tile,h/map.height/tile);
@@ -30,13 +31,13 @@ export function controls(canvas,map,scene,s,ui,{handle,save,use}) {
     ui.tooltip(null);
   }
   canvas.onpointermove=e=>{
-    if(e.pointerType==='touch' || ui.mode)return;
+    if(locked()||e.pointerType==='touch' || ui.mode)return;
     focus=scene.hit(e.clientX,e.clientY).object;
     ui.tooltip(focus,e.clientX,e.clientY);
   };
   canvas.onpointerleave=clearHover;
   canvas.onclick=e=>{
-    if(ui.mode)return;
+    if(locked()||ui.mode)return;
     const {object,blocked,point}=scene.hit(e.clientX,e.clientY);
     clearHover();
     if(!blocked || s.deck)handle(walkTo(map,s,point||scene.screenPoint(e.clientX,e.clientY),object));
@@ -48,7 +49,7 @@ export function controls(canvas,map,scene,s,ui,{handle,save,use}) {
   };
 
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey || e.metaKey || e.altKey)return;
+    if(locked()||e.ctrlKey || e.metaKey || e.altKey)return;
     const k=e.key.toLowerCase();
     if(ui.mode) {
       if(ui.mode==='speech' && e.target.tagName!=='INPUT' && k==='e'){
@@ -70,6 +71,7 @@ export function controls(canvas,map,scene,s,ui,{handle,save,use}) {
     if(k==='m')ui.openMap();
     if(k==='p')ui.tree();
     if(k==='h'||k==='?')ui.help();
+    if(k==='g')gravity?.();
     if(k==='escape'){stop(s);clearHover();}
     if(k==='e'||k===' ')use();
     if(k==='='||k==='+')zoomBy(1.12);

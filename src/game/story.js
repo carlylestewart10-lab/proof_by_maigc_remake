@@ -24,6 +24,12 @@ export function conversation(s,id,title,voiceName,person) {
     const leadIn=s.bay.shore.length>=2 && s.bay.phase==='unseen';
     return {title,speaker:{id,variant:person?.variant||0},text:(seen?lines.again:lines.first)+(leadIn?'\n\n'+lines.lead:'')};
   }
+  if(id==='islander'&&!s.bay){
+    const lines=['Mind the roots. They grow where they please.','The caps are particularly bright today.','I prefer the quiet parts of the village.','Good evening. Or morning. Hard to tell down here.','I was just on my way to the market.','The damp gets into everything.'];
+    const key=person?.uid||title,index=s.visits[key]||0;
+    s.visits[key]=index+1;
+    return {title,speaker:{id,variant:person?.variant||0},text:lines[(index+(person?.variant||0))%lines.length]};
+  }
   if(id==='islander'){
     const seen=new Set(s.bay.chatterSeen);
     const choices=Object.keys(islandChatter).filter(key=>!seen.has(key));

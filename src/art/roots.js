@@ -82,6 +82,14 @@ function home(p,variant){
   }
   box(-11,-19,22,2,bark[1]);box(-11,-8,22,2,bark[1]);
   box(5,-14,3,3,'#ffd57e');
+  if(variant>=12){
+    for(const x of [-30,30]){
+      box(x-12,-55,25,10,bark[0]);box(x-10,-53,21,6,'#da9d50');
+      for(let j=-8;j<=8;j+=4)box(x+j,-52,2,5,bark[2]);
+      box(x-13,-56,27,2,bark[4]);
+    }
+    box(-18,-48,37,5,bark[0]);box(-16,-47,33,3,'#b98d62');
+  }
   if(variant%2){
     box(-10,-15,21,1,'#2b1626');
     box(-1,-24,2,22,'#301e32');

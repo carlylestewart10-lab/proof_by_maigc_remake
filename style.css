@@ -250,3 +250,5 @@ dialog button:not(#close):not(#graph button):not(.proof-editor button){
   dialog:has(#scroll:not([hidden])){padding:14px 10px}
   .lesson-page{padding:18px;font-size:16px}
 }
+
+#gravity-turn{font-size:26px;color:var(--gold);justify-content:center}

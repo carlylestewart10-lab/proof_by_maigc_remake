@@ -106,14 +106,15 @@ export function panels(s,map,scene,actions) {
   prompt.onclick=actions.use;
   const settings=()=>show('settings','Settings');
   el('settings-button').onclick=el('back-settings').onclick=el('cancel-reset').onclick=settings;
-  el('visit').textContent=s.exploring?'Return to Greyhaven':'Explore Crescent Bay';
-  el('visit').onclick=()=>actions.visit(s.exploring?'greyhaven':'crescent');
+  el('visit').textContent=map.id==='underhaven'?'Return to Crescent Bay':s.exploring?'Return to Greyhaven':'Explore Crescent Bay';
+  el('visit').onclick=()=>actions.visit(map.id==='underhaven'?'crescent':s.exploring?'greyhaven':'crescent');
   el('help').onclick=help;
   // Both islands already save independently. Expose the local restart
   // explicitly, especially once the second island contains story progress.
   const bay=map.id==='crescent';
+  if(map.id==='underhaven')el('clear-progress').textContent='Restart Underhaven';
   if(bay)el('clear-progress').textContent='Restart Crescent Bay';
-  el('reset-description').textContent=bay
+  el('reset-description').textContent=map.id==='underhaven'?'Reset this destination’s local save. Crescent Bay and Greyhaven remain untouched.':bay
     ? 'Return to the landing and reset the Crescent Bay story, tasks and proofs. Your Greyhaven save stays untouched. If you sailed here, your Greyhaven equipment and spells will be restored, except for the biscuits eaten on the crossing.'
     : 'This will erase your Greyhaven save in this browser, including your inventory, favours, proofs and drafts. You’ll start again at the introduction. Crescent Bay is saved separately.';
   el('clear-progress').onclick=()=>{

@@ -1,6 +1,8 @@
 import {intro} from './content/dialogue.js';
 import {updateEncounter} from './game/encounter.js';
 import {routines} from './game/routines.js';
+import {gravityDestination,writeGravityTransfer,takeGravityTransfer,applyGravityTransfer,animateArrival} from './game/gravity.js';
+import {underhaven} from './content/places/underhaven.js';
 import {crescent} from './content/places/crescent.js';
 import {greyhaven} from './content/places/greyhaven.js';
 import {renderer} from './art/scene.js';
@@ -14,7 +16,7 @@ import {controls} from './ui/controls.js';
 import {sound,toggleSound} from './ui/sound.js';
 
 const canvas=document.getElementById('world');
-const places={greyhaven,crescent};
+const places={greyhaven,crescent,underhaven};
 const requested=window.location?.hash?.slice(1);
 const selected=Object.hasOwn(places,requested)?places[requested]:places[document.body?.dataset.start]||greyhaven;
 const map=makeMap(selected),scene=renderer(canvas,map);
@@ -26,9 +28,25 @@ function visit(id){
 const key=saveKey(map);
 let s,storage=true;
 try {
-  s=loadDestination(localStorage,map,greyhaven);
+  s=loadDestination(localStorage,map,map.id==='underhaven'&&localStorage.getItem(saveKey(crescent))?crescent:greyhaven);
 }
 catch {s=newGame(map);storage=false;}
+
+let transfer=null,turning=false;
+try{
+  transfer=takeGravityTransfer(sessionStorage,map);
+  if(transfer)applyGravityTransfer(map,s,transfer);
+}catch{transfer=null;}
+function gravity(){
+  if(turning||ui.mode||!gravityDestination(map))return;
+  if(s.deck||s.climb||map.water(s.player.x,s.player.y)){ui.toast('Stand on solid ground before turning over.');return;}
+  try{
+    stop(s);
+    const destination=writeGravityTransfer(sessionStorage,map,s,canvas);
+    turning=true;
+    visit(destination);
+  }catch{ui.toast('Gravity travel needs browser session storage.');}
+}
 
 function save() {
   if(!storage)return;
@@ -69,8 +87,17 @@ function use() {
 const ui=panels(s,map,scene,{
   visit,save,restart,sound,toggleSound,use,travel:point=>handle(walkTo(map,s,point))
 });
-const input=controls(canvas,map,scene,s,ui,{handle,save,use});
+const gravityButton=document.getElementById('gravity-turn');
+gravityButton.hidden=!gravityDestination(map);
+gravityButton.onclick=gravity;
+const input=controls(canvas,map,scene,s,ui,{handle,save,use,gravity,locked:()=>turning});
 scene.draw(s,0);
+if(transfer){
+  turning=true;
+  animateArrival(canvas,transfer,map.id==='underhaven'?1:-1).finally(()=>{
+    turning=false;scene.draw(s,performance.now()/1000);save();
+  });
+}
 if(!s.started)ui.dialog(intro);
 if(!storage)ui.toast('Could not open local storage. This session is temporary.');
 
@@ -78,7 +105,7 @@ let last=performance.now(),checkpoint=last;
 function frame(now) {
   const dt=Math.min((now-last)/1000,.05);
   last=now;
-  const keys=input.read();
+  const keys=turning?null:input.read();
   if(keys) {
     const [x,y,run]=keys;
     routines(map,s,dt);

@@ -20,9 +20,9 @@ async function embed(file,parents=[]) {
 }
 const reachable=new Set();
 await mkdir('dist',{recursive:true});
-const preview=process.argv.includes('--crescent');
+const preview=process.argv.includes('--underhaven')?'underhaven':process.argv.includes('--crescent')?'crescent':null;
 for(const [entry,html,cssFile,out] of [
-  ['src/main.js','index.html','style.css',preview?'Proof-by-Magic-Crescent':'Proof-by-Magic'],
+  ['src/main.js','index.html','style.css',preview?'Proof-by-Magic-'+(preview==='underhaven'?'Underhaven':'Crescent'):'Proof-by-Magic'],
   ['src/grove.js','grove.html','grove.css','Proof-by-Magic-Groves'],
   ['src/parchment/main.js','parchment.html','parchment.css','Proof-Parchment']
 ]){
@@ -33,7 +33,7 @@ for(const [entry,html,cssFile,out] of [
   const paper=await readFile('paper.css','utf8');
   const editorStyle=await readFile('proof-editor.css','utf8');
   const page=(await readFile(html,'utf8'))
-    .replace('<body>',preview&&html==='index.html'?'<body data-start="crescent">':'<body>')
+    .replace('<body>',preview&&html==='index.html'?'<body data-start="'+preview+'">':'<body>')
     .replace(`<link rel="stylesheet" href="${cssFile}">`,()=>'<style>'+css+'</style>')
     .replace('<link rel="stylesheet" href="paper.css">',()=>'<style>'+paper+'</style>')
     .replace('<link rel="stylesheet" href="proof-editor.css">',()=>'<style>'+editorStyle+'</style>')

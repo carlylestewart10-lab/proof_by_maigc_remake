@@ -19,7 +19,7 @@ export function loadDestination(storage,map,originMap) {
   const state=loadGame(storage.getItem(saveKey(map)),map);
   if(map.exploring && !state.inventory.book && originMap){
     const origin=JSON.parse(storage.getItem(saveKey(originMap)) || 'null');
-    if(origin?.departed)Object.assign(state,{name:origin.name,inventory:arrivalInventory(map,origin.inventory),proofs:origin.proofs,drafts:origin.drafts});
+    if(origin && (origin.departed || originMap.id==='crescent' && map.id==='underhaven'))Object.assign(state,{name:origin.name,inventory:arrivalInventory(map,origin.inventory),proofs:origin.proofs,drafts:origin.drafts});
   }
   return state;
 }
@@ -58,7 +58,7 @@ export function loadGame(text,map) {
     state.drafts = drafts;
     state.proofs = proofs;
     // Earlier v3 saves earned page one from Bram and later pages at the raft.
-    if(proofs.p1 && (!state.bay || !proofs.p1.villager))proofs.p1.villager='woodcutter';
+    if(proofs.p1 && (!state.exploring || !proofs.p1.villager))proofs.p1.villager='woodcutter';
     if(task && canHelp(state,task))state.task=task;
   }
   // A rebuilt exploration map relocates old saves to the new shore, preserving items.

@@ -45,6 +45,10 @@ Use your carried raft to sail around the bay by walking into the water, or click
 
 Arrive at the boat landing without a prescribed objective. Speak to any two boatsmen for a hint to explore the jungle, or venture inland independently. The jungle encounter leads to Adaria and two new Propositional Logic proofs: extracting venom and learning a protective spell. At a ladder, hold **W** (or ↑) to climb and **S** (or ↓) to descend; releasing the key stops you. Cross the rope bridges using normal movement. Ordinary villagers draw from 100 unique conversations that never repeat within a chapter, even after reload. Adaria reveals where the master lives. The rootbound passage in the northern cliff stays locked until a later chapter.
 
+## Explore Underhaven
+
+Underhaven is a full-sized, 192 × 132 underside of Crescent Bay with seven settlements, glowing roots, mushrooms, dark waterways, 29 dwellings and 38 wandering residents. Open the offline build with `node tools/pack.mjs --underhaven`, or press **G** / **↻** in Crescent Bay while standing on solid ground to turn over. The same control returns you to Crescent Bay. Equipment and proofs travel with you; local scenery and story progress stay with their island. Gravity travel is temporarily free for testing; there is no Underhaven storyline or new proof yet.
+
 ## Explore the two groves
 
 Open [the rendering study](grove.html) from the local server or use the offline build `dist/Proof-by-Magic-Groves.html`. Click to walk or use WASD. Press Space or choose **Turn over** to see the corresponding point on the other side. This small pair of maps is separate from the adventure and never reads or writes saves. [Rendering guide](docs/guide.md#rendering-a-paired-destination)
@@ -63,6 +67,8 @@ Open [the separate parchment](parchment.html) from a static server, or open the 
 flowchart TD
   subgraph A["Part A · Game"]
     Load["Select island on reload"] --> Place
+    Gravity["Gravity transfer and half turn"] --> Load
+    State --> Gravity
     Place["Destination and catalogue"] --> Map["Terrain and objects"]
     Map --> Routines["Resident routines"]
     Routines --> Scene
@@ -128,6 +134,7 @@ flowchart TD
 | Mathematical proof checking | [Kernel](src/verifier/kernel.js) · [Formula syntax](src/verifier/formula.js) · [Terms](src/verifier/terms.js) · [Rewrites](src/verifier/rewrite.js) · [Peano definitions](src/verifier/peano.js) |
 | In-game lessons and tutorials | [Lesson catalogue](src/content/lessons.js) · [Shared editor](src/parchment/view.js) · [Submission verifier](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |
+| Underhaven, settlement layout and gravity travel | [Map](src/content/places/underhaven.js) · [Cave palette](src/content/places/underhaven-style.js) · [Travel](src/game/gravity.js) |
 | Two-sided rendering study | [Maps](src/content/places/grove.js) · [Camera turn](src/art/turn.js) · [Paired sites](src/game/correspondence.js) · [Plant spacing](src/game/growth.js) · [Roots](src/art/roots.js) · [Particles](src/art/air.js) |
 | World graphics and animation | [Scene](src/art/scene.js) · [Sprites](src/art/sprites.js) · [Water](src/art/water.js) · [Light](src/art/light.js) |
 | Controls, panels, inventory and scroll | [Controls](src/ui/controls.js) · [Panels](src/ui/panels.js) · [Pack](src/ui/pack.js) · [Tree](src/ui/tree.js) |

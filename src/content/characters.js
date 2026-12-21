@@ -78,6 +78,47 @@ export const boatCrew=[
   {name:'Soren',gender:'male',variant:56},{name:'Ilya',gender:'female',variant:57},{name:'Tala',gender:'female',variant:58}
 ];
 
+export const underhavenResidents=[
+  {name:'Agnes',gender:'female',variant:59},
+  {name:'Beatrice',gender:'female',variant:60},
+  {name:'Silas',gender:'male',variant:61},
+  {name:'Una',gender:'female',variant:62},
+  {name:'Orla',gender:'female',variant:63},
+  {name:'Hector',gender:'male',variant:64},
+  {name:'Mabel',gender:'female',variant:65},
+  {name:'Idris',gender:'male',variant:66},
+  {name:'Moss',gender:'male',variant:67},
+  {name:'Nellie',gender:'male',variant:68},
+  {name:'Opal',gender:'female',variant:69},
+  {name:'Cyril',gender:'male',variant:70},
+  {name:'Rowan',gender:'male',variant:71},
+  {name:'Petra',gender:'female',variant:72},
+  {name:'Fenn',gender:'male',variant:73},
+  {name:'Iona',gender:'female',variant:74},
+  {name:'Bramwell',gender:'male',variant:75},
+  {name:'Vesper',gender:'female',variant:76},
+  {name:'Jasper',gender:'male',variant:77},
+  {name:'Mavis',gender:'female',variant:78},
+  {name:'Cora',gender:'female',variant:79},
+  {name:'Sable',gender:'female',variant:80},
+  {name:'Alden',gender:'male',variant:81},
+  {name:'Elspeth',gender:'female',variant:82},
+  {name:'Ivolette',gender:'female',variant:83},
+  {name:'Rufus',gender:'male',variant:84},
+  {name:'Astrid',gender:'female',variant:85},
+  {name:'Fenna',gender:'female',variant:86},
+  {name:'Cedric',gender:'male',variant:87},
+  {name:'Nessa',gender:'female',variant:88},
+  {name:'Edda',gender:'female',variant:89},
+  {name:'Horace',gender:'male',variant:90},
+  {name:'Iris',gender:'female',variant:91},
+  {name:'Ada',gender:'female',variant:92},
+  {name:'Caspar',gender:'male',variant:93},
+  {name:'Elowen',gender:'female',variant:94},
+  {name:'Ivor',gender:'male',variant:95},
+  {name:'Maeve',gender:'female',variant:96}
+];
+
 const styles=['bun','crop','curls','crop','braids','crop','crop','knot','crop','crop','flowers','crest'];
 const hats=[null,'straw',null,'wrap',null,null,'scarf',null,'hood',null,null,null];
 const looseStyles=['waves','ponytail','braids','curls','waves','bun'];
@@ -101,7 +142,7 @@ export function appearance(speaker){
   const {id,variant=0}=typeof speaker==='string'?{id:speaker}:speaker;
   if(Object.hasOwn(cast,id))return cast[id];
   if(id==='islander'||id==='boatman'){
-    const member=id==='islander'?islanders[variant]:boatCrew.find(o=>o.variant===variant);
+    const member=id==='islander'?(islanders[variant]||underhavenResidents.find(o=>o.variant===variant)):boatCrew.find(o=>o.variant===variant);
     return residents[id][variant]??=resident(variant,member?.gender??'male');
   }
   throw Error('Missing character appearance: '+id);
