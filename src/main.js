@@ -1,13 +1,14 @@
-import {bootsOn} from './game/passage.js';
+import {stageActors} from './game/procession.js';
+import {bootsOn,passageInteraction} from './game/passage.js';
 import {intro} from './content/dialogue.js';
 import {updateEncounter} from './game/encounter.js';
 import {routines} from './game/routines.js';
-import {gravityDestination,writeGravityTransfer,takeGravityTransfer,applyGravityTransfer,animateArrival} from './game/gravity.js';
+import {gravityDestination,cross,snapshot,animateArrival} from './game/gravity.js';
 import {underhaven} from './content/places/underhaven.js';
 import {crescent} from './content/places/crescent.js';
 import {greyhaven} from './content/places/greyhaven.js';
-import {renderer} from './art/scene.js';
-import {makeMap} from './game/terrain.js';
+import {renderer,sceneSteps} from './art/scene.js';
+import {makeMap,mapSteps} from './game/terrain.js';
 import {closest} from './game/navigation.js';
 import {nearLadder} from './game/platforms.js';
 import {newGame,loadDestination,loadGame,packSave,saveKey} from './game/state.js';
@@ -20,15 +21,40 @@ const canvas=document.getElementById('world');
 const places={greyhaven,crescent,underhaven};
 const requested=window.location?.hash?.slice(1);
 const selected=Object.hasOwn(places,requested)?places[requested]:places[document.body?.dataset.start]||greyhaven;
-const map=makeMap(selected),scene=renderer(canvas,map);
+const first=makeMap(selected);
+const map={...first},scene=renderer(canvas,first);
+const sides=new Map([[first.id,{map:first,scene:{...scene}}]]);
+// Yield between strips so preparing the far side never requires a page reload.
+function* prepare(place){
+  const map=yield* mapSteps(place);
+  const scene=yield* sceneSteps(canvas,map);
+  sides.set(place.id,{map,scene});
+}
+function warm(place){
+  const steps=prepare(place);
+  return new Promise((resolve,reject)=>{
+    function slice(){
+      try{
+        const end=performance.now()+(turning?14:5);
+        do {if(steps.next().done){resolve();return;}}while(performance.now()<end);
+        setTimeout(slice,4);
+      }catch(error){reject(error);}
+    }
+    setTimeout(slice,40);
+  });
+}
+function replace(target,value){
+  for(const k of Object.keys(target))if(!(k in value))delete target[k];
+  Object.assign(target,value);
+}
 function visit(id){
   save();
   window.location.hash=id;
   window.location.reload();
 }
 const preview=document.body.dataset.story==='yes';
-const keyFor=place=>(preview?'preview.':'')+saveKey(place);
-const key=keyFor(map);
+const keyFor=place=>(preview?'story2.':'')+saveKey(place);
+let key=keyFor(map);
 let s,storage=true;
 try {
   const origin=map.id==='underhaven'&&localStorage.getItem(saveKey(crescent))?crescent:greyhaven;
@@ -36,32 +62,46 @@ try {
   // Opening the original file again may start on the opposite side.
   if(map.exploring){
     const other=map.id==='crescent'?underhaven:crescent;
-    const stage=JSON.parse(localStorage.getItem(keyFor(other))||'null')?.passage;
+    const saved=JSON.parse(localStorage.getItem(keyFor(other))||'null');
+    const stage=saved?.passageVersion===2?saved.passage:undefined;
     if(stage!=null && stage>(s.passage??-1))s.passage=stage;
   }
 }
 catch {s=newGame(map);storage=false;}
 
-if(preview&&s.bay&&s.bay.phase==='unseen'){
+const freshPreview=preview&&s.bay&&s.bay.phase==='unseen';
+if(freshPreview){
   s.bay.phase='healed';
   s.passage??=0;
   Object.assign(s.player,{x:98,y:64});
 }
-let transfer=null,turning=false;
-try{
-  transfer=takeGravityTransfer(sessionStorage,map);
-  if(transfer)applyGravityTransfer(map,s,transfer);
-}catch{transfer=null;}
-function gravity(){
+let turning=false;
+const other=gravityDestination(map);
+const warming=other?warm(places[other]):null;
+async function gravity(){
   if(turning||ui.mode||!gravityDestination(map))return;
-  if(s.bay&&!bootsOn(s)){ui.toast('You need gravity boots.');return;}
+  if(s.bay&&!bootsOn(s)){ui.toast('You need the inventor’s boots and a stable crossing.');return;}
   if(s.deck||s.climb||map.water(s.player.x,s.player.y)){ui.toast('Stand on solid ground before turning over.');return;}
+  turning=true;
   try{
-    stop(s);
-    const destination=writeGravityTransfer(sessionStorage,map,s,canvas);
-    turning=true;
-    visit(destination);
-  }catch{ui.toast('Gravity travel needs browser session storage.');}
+    stop(s);save();
+    const id=gravityDestination(map),from=snapshot(canvas);
+    if(!sides.has(id)){ui.toast('The roots are stirring…');await warming;}
+    const next=sides.get(id);
+    let state=next.state;
+    if(!state){
+      try{state=loadGame(localStorage.getItem(keyFor(next.map)),next.map);}
+      catch{state=newGame(next.map);}
+    }
+    sides.get(map.id).state={...s};
+    cross(next.map,state,s);
+    replace(map,next.map);replace(scene,next.scene);replace(s,state);
+    key=keyFor(map);
+    window.location.hash=id;
+    stageActors(map,s);ui.sync();save();
+    scene.draw(s,performance.now()/1000);
+    await animateArrival(canvas,from,map.id==='underhaven'?1:-1);
+  }finally{turning=false;}
 }
 
 function save() {
@@ -111,13 +151,8 @@ const gravityButton=document.getElementById('gravity-turn');
 gravityButton.hidden=!gravityDestination(map)||(!!s.bay&&!bootsOn(s));
 gravityButton.onclick=gravity;
 const input=controls(canvas,map,scene,s,ui,{handle,save,use,gravity,locked:()=>turning});
-scene.draw(s,0);
-if(transfer){
-  turning=true;
-  animateArrival(canvas,transfer,map.id==='underhaven'?1:-1).finally(()=>{
-    turning=false;scene.draw(s,performance.now()/1000);save();
-  });
-}
+stageActors(map,s);scene.draw(s,0);
+if(freshPreview&&s.passage===0)handle(passageInteraction(s,{id:'healer'}));
 if(!s.started)ui.dialog(intro);
 if(!storage)ui.toast('Could not open local storage. This session is temporary.');
 
@@ -128,6 +163,7 @@ function frame(now) {
   const keys=turning?null:input.read();
   if(keys) {
     const [x,y,run]=keys;
+    stageActors(map,s,dt);
     routines(map,s,dt);
     handle(advance(map,s,x,y,dt,run));
     if(!ui.mode)handle(updateEncounter(map,s,dt,scene.viewport()));

@@ -1,9 +1,10 @@
+import {order} from '../content/passage.js';
 import {occlusionLayer,obscures} from './occlusion.js';
 import {sameLevel,ladderPoint} from '../game/platforms.js';
 import {objective} from '../game/journey.js';
 import {taskSpeaker} from '../game/tasks.js';
 import {types} from '../content/entities.js';
-import {paintGround,tile} from './ground.js';
+import {groundSteps,tile} from './ground.js';
 import {waterLight} from './water.js';
 import {airLayer} from './air.js';
 import {castShadow,atmosphere} from './light.js';
@@ -23,12 +24,30 @@ function marker(g,x,y,active) {
 
 const level=o=>o.id==='bridge'?1:o.deck?2:0;
 const byHeight=(a,b)=>level(a)-level(b)||a.y-b.y;
-function layers(objects,player) {
-  return [...objects,player].sort(byHeight);
+// The same paint order also drives pointer hit testing. Scenery can never
+// intercept a villager, story object or the traveller carrying the delegates.
+function layer(o){
+  const type=types[o.id];
+  if(o.id==='player')return 5;
+  if(o.funeral||o.name==='Beatrice'||o.name==='Agnes'||o.id==='healer')return 4;
+  if(type.group==='characters')return 2;
+  if(!type.scenery&&!type.choppable&&!type.gatherable)return 3;
+  return o.id==='bridge'?1:0;
+}
+const clearView=(a,b)=>layer(a)-layer(b)||byHeight(a,b);
+function layers(objects,player,exploring) {
+  return [...objects,player].sort(exploring?clearView:byHeight);
 }
 
 export function renderer(canvas,map) {
-  const ground=paintGround(map), water=waterLight(map,tile);
+  const build=sceneSteps(canvas,map);
+  let part;
+  do part=build.next();while(!part.done);
+  return part.value;
+}
+export function* sceneSteps(canvas,map) {
+  const ground=yield* groundSteps(map);
+  const water=waterLight(map,tile);
   const style=map.environment||{};
   const air=(style.air||[]).map(layer=>({front:layer.front,paint:airLayer(ground.width,ground.height,layer)}));
   const library=spriteLibrary(), {emit,dusk}=atmosphere(style), boat=raft(), beginOcclusion=occlusionLayer();
@@ -77,12 +96,13 @@ export function renderer(canvas,map) {
     for(const layer of air)if(!layer.front)layer.paint(g,left,top,w,h,t);
 
     const world=s.bay?.hunter?[...map.objects,s.bay.hunter]:map.objects;
-    const objects=world.filter(o=>!s.removed.has(o.uid) &&
+    const objects=world.filter(o=>!o.hidden&&!s.removed.has(o.uid) &&
       o.x*tile>left-120 && o.x*tile<left+w+115 && o.y*tile>top-55 && o.y*tile<top+h+270);
-    visible=layers(objects,{...player,id:'player',deck:s.deck||s.climb}).map(o=>{
+    visible=layers(objects,{...player,id:'player',deck:s.deck||s.climb},map.exploring).map(o=>{
       const art=library(o,s,t);
       const [X,Y]=project(o.x,o.y);
-      return {o,art,X,Y};
+      const shake=o.id==='coffin'&&s.passage===order.funeral&&t%4<.8;
+      return {o,art,X:shake?X+Math.round(2*Math.sin(t*43)):X,Y};
     });
     if(style.lights)for(const entry of visible)emit(g,entry,t,'ground');
     g.globalAlpha=style.shadow??1;
@@ -122,6 +142,17 @@ export function renderer(canvas,map) {
     for(const {o,art,X,Y} of visible){
       if((targets?.includes(o.id)||targets?.includes(o.name)))marker(g,X,Y-Math.max(37,art.image.height+5),taskSpeaker(s.task)===o.id);
     }
+    if(s.passage===order.funeral&&t%7<3.5){
+      const c=visible.find(e=>e.o.id==='coffin');
+      if(c&&Math.hypot(c.o.x-player.x,c.o.y-player.y)<11){
+        const x=Math.max(91,Math.min(w-91,c.X)),y=Math.max(24,c.Y-86);
+        g.save();g.fillStyle='#301e25';g.fillRect(x-90,y-15,180,30);
+        g.fillStyle='#fff0be';g.fillRect(x-88,y-13,176,26);
+        g.fillStyle='#372124';g.font='bold 10px monospace';g.textAlign='center';
+        g.fillText('Would somebody PLEASE',x,y-2);g.fillText('explain what’s going on?',x,y+9);
+        g.restore();
+      }
+    }
     const dest=s.route[s.route.length-1];
     if(dest) {
       const [x,y]=project(dest.x,dest.y);
@@ -141,8 +172,8 @@ export function renderer(canvas,map) {
     target.height=ground.height;
     const g=target.getContext('2d');
     g.drawImage(ground,0,0);
-    for(const o of [...map.objects].sort(byHeight)){
-      if(s.removed.has(o.uid))continue;
+    for(const o of [...map.objects].sort(map.exploring?clearView:byHeight)){
+      if(o.hidden||s.removed.has(o.uid))continue;
       const {image}=library(o,s,0);
       g.drawImage(image,Math.round(o.x*tile)-(image.width>>1),Math.round(o.y*tile)-image.height);
     }

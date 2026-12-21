@@ -1,6 +1,6 @@
 import {onDeck,sameLevel} from './platforms.js';
 import {types} from '../content/entities.js';
-import {canSail} from './journey.js';
+import {canSail,objective} from './journey.js';
 
 function footprint(o) {
   const [w,h] = types[o.id].size || [.83,.46];
@@ -38,12 +38,13 @@ export const withinReach=(p,o)=>distance(p,o)<=1.52;
 export function closest(map,s) {
   if(s.climb)return;
   let best,dist=1.52,priority=-1;
+  const targets=s.passage!=null?objective(s).targets:null;
   for(const o of map.near(s.player.x,s.player.y,6)){
     if (!sameLevel(s.deck,o.deck))continue;
     if (s.removed.has(o.uid) || types[o.id].scenery || ['fence','rock'].includes(o.id)) continue;
     const d=distance(s.player,o);
     // Nearby conversation takes priority over harvesting dense vegetation.
-    const rank=types[o.id].talkative?1:0;
+    const rank=targets?.includes(o.name||o.id)?2:types[o.id].talkative?1:0;
     if(d<=1.52 && (rank>priority || rank===priority && d<=dist)){
       best=o;dist=d;priority=rank;
     }

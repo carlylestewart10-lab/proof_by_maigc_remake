@@ -23,6 +23,12 @@ function distance(edges, x, y, closed) {
 }
 
 export function makeMap(place) {
+  const build=mapSteps(place);
+  let part;
+  do part=build.next();while(!part.done);
+  return part.value;
+}
+export function* mapSteps(place) {
   const {width, height, coast, paths} = place;
   const outline = segments([[...coast, coast[0]]]);
   const roads = segments(paths);
@@ -30,6 +36,7 @@ export function makeMap(place) {
   const depthField = new Float32Array(cols*(height*scale+1));
   const pathField = new Float32Array(depthField.length);
   for (let i=0; i<depthField.length; i++) {
+    if(!(i%8192))yield;
     const u=i%cols/scale,v=Math.floor(i/cols)/scale;
     const x=place.inverted?width-u:u,y=place.inverted?height-v:v;
     const bend = Math.sin(x*1.3+y)*.18 + Math.cos(y*2.2-x*.69)*.16 + Math.sin(x*5+y*3)*.09;
@@ -77,7 +84,7 @@ export function makeMap(place) {
     for(let j=Math.floor((y-r)/cell);j<=Math.floor((y+r)/cell);j++)
       for(let i=Math.floor((x-r)/cell);i<=Math.floor((x+r)/cell);i++)
         candidates.push(...(cells.get(i+','+j)||[]));
-    return candidates.filter(o=>Math.abs(x-o.x)<=r && Math.abs(y-o.y)<=r);
+    return candidates.filter(o=>!o.hidden&&Math.abs(x-o.x)<=r && Math.abs(y-o.y)<=r);
   }
-  return {...place, objects, residents, near, depth, path, water:(x,y)=>depth(x,y)<0};
+  return {...place, objects, ceremony:objects.filter(o=>o.ceremony), residents, near, depth, path, water:(x,y)=>depth(x,y)<0};
 }

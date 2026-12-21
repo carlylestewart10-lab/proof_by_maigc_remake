@@ -40,7 +40,7 @@ export function packSave(state) {
   // Preserve the exact rung when a player pauses or exits mid-climb.
   const {x,y,face}=player;
   return JSON.stringify({version:3,layout:state.exploring?2:undefined, player:{x,y,face:face||'down'},deck:state.deck?.uid,ladder:state.climb?.uid, inventory,
-    passage:state.passage,bay:state.bay,removed:[...removed], fed:[...fed], started,name,task,visits,reacted,sailing,departed, drafts, proofs});
+    passageVersion:2,passage:state.passage,bay:state.bay,removed:[...removed], fed:[...fed], started,name,task,visits,reacted,sailing,departed, drafts, proofs});
 }
 
 export function loadGame(text,map) {
@@ -53,7 +53,7 @@ export function loadGame(text,map) {
   state.removed = new Set(removed);
   state.fed = new Set(fed);
   Object.assign(state,{started,sailing:!!sailing,departed,name:name || '',visits:visits || {},reacted:reacted || []});
-  if(map.exploring)state.passage=saved.passage??(state.bay&&Object.values(proofs||{}).some(p=>p.villager==='venomWard')?0:undefined);
+  if(map.exploring)state.passage=(saved.passageVersion===2?saved.passage:[0,3,4,5,6,11,12,13,14,16,17,20,22,23,26][saved.passage])??(state.bay&&Object.values(proofs||{}).some(p=>p.villager==='venomWard')?0:undefined);
   if(state.bay && saved.bay)state.bay={...state.bay,...saved.bay};
   if (inventory.book) {
     state.drafts = drafts;

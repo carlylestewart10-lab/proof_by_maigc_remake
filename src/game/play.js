@@ -18,7 +18,7 @@ export function verb(o,s) {
 export function interact(s,o) {
   if(s.climb)return;
   if(o && !sameLevel(s.deck,o.deck))return;
-  if (!o || types[o.id].scenery || s.removed.has(o.uid) || !withinReach(s.player,o)) return;
+  if (!o || o.hidden || types[o.id].scenery || s.removed.has(o.uid) || !withinReach(s.player,o)) return;
   const t = types[o.id];
   const story=passageInteraction(s,o);
   if(story)return story;

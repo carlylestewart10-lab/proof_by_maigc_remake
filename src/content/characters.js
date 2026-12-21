@@ -72,7 +72,13 @@ export const islanders=[
   {name:'Tova',gender:'female'},{name:'Esha',gender:'female'},{name:'Rami',gender:'male'},
   {name:'Tari',gender:'female'},{name:'Nira',gender:'female'},{name:'Rika',gender:'female'},
   {name:'Ansel',gender:'male'},{name:'Milo',gender:'male'},{name:'Esra',gender:'female'},
-  {name:'Vani',gender:'female'},{name:'Kavi',gender:'male'}
+  {name:'Vani',gender:'female'},{name:'Kavi',gender:'male'},
+  {name:'Reader',gender:'male',variant:97},{name:'Physician',gender:'male',variant:98},
+  {name:'Gravedigger',gender:'male',variant:99},{name:'Aunt Ida',gender:'female',variant:100},
+  {name:'Pallbearer',gender:'male',variant:101},{name:'Florist',gender:'female',variant:102},
+  {name:'Old friend',gender:'male',variant:103},{name:'Neighbour',gender:'female',variant:104},
+  {name:'Mourner',gender:'female',variant:105},{name:'Oswald',gender:'male',variant:106},
+  {name:'Bartholomew',gender:'male',variant:107}
 ];
 export const boatCrew=[
   {name:'Soren',gender:'male',variant:56},{name:'Ilya',gender:'female',variant:57},{name:'Tala',gender:'female',variant:58}
@@ -142,7 +148,7 @@ export function appearance(speaker){
   const {id,variant=0}=typeof speaker==='string'?{id:speaker}:speaker;
   if(Object.hasOwn(cast,id))return cast[id];
   if(id==='islander'||id==='boatman'){
-    const member=id==='islander'?(islanders[variant]||underhavenResidents.find(o=>o.variant===variant)):boatCrew.find(o=>o.variant===variant);
+    const member=id==='islander'?(variant<56?islanders[variant]:variant>=97?islanders.find(o=>o.variant===variant):underhavenResidents.find(o=>o.variant===variant)):boatCrew.find(o=>o.variant===variant);
     return residents[id][variant]??=resident(variant,member?.gender??'male');
   }
   throw Error('Missing character appearance: '+id);

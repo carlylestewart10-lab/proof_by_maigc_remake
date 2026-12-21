@@ -1,3 +1,4 @@
+import {funeral} from '../../game/procession.js';
 import {plantSpaced} from '../../game/growth.js';
 import {islanders,boatCrew} from '../characters.js';
 import {rng,noise} from '../../random.js';
@@ -21,6 +22,7 @@ const clusters=[
 ];
 const clearings=[[44,79,14,9],[43,45,22,11],[98,63,24,10],[112,37,17,10],[153,52,17,10],[152,91,17,10],[94,92,16,9]];
 const paths=[
+  [[98,63],[88,66],[76,65],[67,65]],[[153,52],[151,61],[150,69]],
   [[94,96],[93,86],[87,78],[91,70],[98,63],[95,49],[103,40],[112,37],[117,22]],
   [[91,70],[77,76],[64,82],[44,79],[34,70],[35,57],[43,45],[61,47],[76,43],[95,49]],
   [[98,63],[117,72],[132,79],[152,91],[165,77],[162,64],[153,52],[139,40],[128,40],[112,37]],
@@ -96,15 +98,18 @@ export const crescent={
     function open(x,y){
       return clearing(x,y)||depth(x,y)<8||y>87+8*growth(x/14,y/16);
     }
+    // Extend each clearing towards the camera by the height of a canopy.
+    const protectedSites=[[76,65,16,9],[98,63,8,5],[151,61,10,6],[150,69,7,4],[44,81,12,6],[117,gate.y,7,4]];
     function land(x,y){
+      if(protectedSites.some(([a,b,w,h])=>Math.abs(x-a)<w&&y>b-h&&y<b+h+10))return false;
       return cliff(x,y)>1.4 && depth(x,y)>1.8 && Math.hypot(x-gate.x,y-gate.y)>5;
     }
     // Seeded canopy placement, with density changing gradually across the map.
-    const {plants:trees,crowded}=plantSpaced(14000,()=>{
+    const {plants:trees,crowded}=plantSpaced(10000,()=>{
       const x=5+r()*182,y=8+r()*117;
       if(!land(x,y)||path(x,y)<1.9||nearPatrol(x,y,1.65)||open(x,y))return;
       if(homes.some(([a,b])=>Math.abs(x-a)<4.8 && y>b-7 && y<b+4))return;
-      return {x,y,gap:2.85+growth(x/12,y/12)*.45};
+      return {x,y,gap:3.75+growth(x/12,y/12)*.45};
     },(x,y)=>{
       const f=r(),id=f<.39?'banyan':f<.71?'kapok':'palm';
       return put(id,x,y,Math.floor(r()*12));
@@ -126,12 +131,19 @@ export const crescent={
       const distance=o=>Math.hypot(o.x-x,o.y-y);
       monkeyTrees.reduce((a,b)=>distance(a)<distance(b)?a:b).monkey=true;
     }
-    put('coffin',90,64);
-    put('grave',86,65);
-    put('inventor',153,54);
-    put('ambassador',44,80);
+    put('coffin',76,65);
+    put('grave',71.6,64.8);
+    funeral(put);
+    for(const o of objects)if(['coffin','grave','lilies'].includes(o.id))o.ceremony=true;
+    put('inventor',151,61);
+    put('plumb',147,62);
+    put('mirror',155,62);
+    put('hollow',150,69);
+    put('mango',98,66);
+    put('ambassador',42,81);
+    put('basket',48,86);
     for(const o of objects){
-      if(o.id==='islander')o.name=islanders[o.variant].name;
+      if(o.id==='islander'&&!o.funeral)o.name=islanders[o.variant].name;
       if(o.routine)o.routine.time+=o.variant*1.71;
     }
   }

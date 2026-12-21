@@ -3,8 +3,7 @@ import {canStand} from './navigation.js';
 import {paintTurn} from '../art/turn.js';
 import {surface} from '../art/pixels.js';
 
-// Temporary travel permission for exploration builds. Story can later
-// supply the condition here without changing the animation or destination.
+// The paired maps share equipment and keep separate local residents and scenery.
 export function gravityDestination(map){
   return map.id==='crescent'?'underhaven':map.id==='underhaven'?'crescent':null;
 }
@@ -19,45 +18,26 @@ export function gravityLanding(map,state,point){
   }
   return {...map.spawn};
 }
-const key='proof-by-magic.gravity-transfer';
-export function writeGravityTransfer(storage,map,state,canvas){
-  const destination=gravityDestination(map);
-  if(!destination)return null;
-  const {player,inventory,proofs,drafts,name}=state;
-  // Local story and harvested scenery stay with each map.
-  const transfer={passage:state.passage,destination,point:{x:player.x,y:player.y},inventory,proofs,drafts,name,snapshot:canvas.toDataURL('image/png')};
-  storage.setItem(key,JSON.stringify(transfer));
-  return destination;
+export function cross(map,state,source){
+  const {passage,inventory,proofs,drafts,name,player}=source;
+  Object.assign(state,{passage,inventory,proofs,drafts,name,deck:null,climb:null,route:[],target:null});
+  Object.assign(state.player,gravityLanding(map,state,player),{moving:false});
 }
-export function takeGravityTransfer(storage,map){
-  const raw=storage.getItem(key);
-  if(!raw)return null;
-  storage.removeItem(key);
-  const data=JSON.parse(raw);
-  return data.destination===map.id?data:null;
+export function snapshot(canvas){
+  const g=surface(canvas.width,canvas.height);
+  g.drawImage(canvas,0,0);
+  return g.canvas;
 }
-export function applyGravityTransfer(map,state,data){
-  Object.assign(state,{passage:data.passage??state.passage,inventory:data.inventory,proofs:{...state.proofs,...data.proofs},drafts:{...state.drafts,...data.drafts},name:data.name||state.name});
-  state.deck=null;state.climb=null;state.route=[];state.target=null;
-  Object.assign(state.player,gravityLanding(map,state,data.point),{moving:false});
-}
-export function animateArrival(canvas,data,direction){
-  const image=new Image();
-  // The image is captured by the game immediately before travel.
+export function animateArrival(canvas,from,direction){
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const g=canvas.getContext('2d'),after=surface(canvas.width,canvas.height);
-  after.putImageData(g.getImageData(0,0,canvas.width,canvas.height),0,0);
+  const g=canvas.getContext('2d'),after=snapshot(canvas);
+  const start=performance.now(),duration=reduced?140:720;
   return new Promise(resolve=>{
-    image.onerror=resolve;
-    image.onload=()=>{
-      const start=performance.now(),duration=reduced?220:1550;
-      function frame(now){
-        const p=Math.min(1,(now-start)/duration);
-        paintTurn(g,image,after.canvas,p,direction,reduced);
-        if(p<1)requestAnimationFrame(frame);else resolve();
-      }
-      requestAnimationFrame(frame);
-    };
-    image.src=data.snapshot;
+    function frame(now){
+      const p=Math.min(1,(now-start)/duration);
+      paintTurn(g,from,after,p,direction,reduced);
+      if(p<1)requestAnimationFrame(frame);else resolve();
+    }
+    requestAnimationFrame(frame);
   });
 }

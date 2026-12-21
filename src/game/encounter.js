@@ -58,7 +58,7 @@ function witness(map,s,dt){
   if(approaching&&(s.deck||s.climb||map.water(p.x,p.y)))return;
   let aid=s.bayAid;
   if(!aid&&approaching){
-    const options=map.residents.filter(o=>o.id==='islander'&&!o.deck)
+    const options=map.residents.filter(o=>o.id==='islander'&&!o.deck&&!o.funeral)
       .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
     for(const o of options.slice(0,8)){
       const route=routeTo(map,actorState(s,o),{...p,id:'player'},true);

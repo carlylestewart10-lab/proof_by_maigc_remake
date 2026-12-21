@@ -8,11 +8,11 @@ import {underhavenResidents} from '../characters.js';
 // Settlement anchors written in the upper island's coordinates. The
 // underside has its own homes and roads within the same reflected coast.
 const districts=[
-  {name:'Lantern Quay',at:[96,91],homes:[[-10,-7],[2,-7],[13,-3],[-14,2]],patrols:5},
+  {name:'Lantern Quay',at:[96,91],homes:[[-10,-7],[8,-9],[13,-3],[-14,2]],patrols:5},
   {name:'Market Hollow',at:[98,63],homes:[[-11,-8],[0,-9],[12,-5],[-12,5],[9,6]],patrols:7},
   {name:'Mothwood',at:[44,79],homes:[[-9,-6],[5,-8],[10,5],[-8,5]],patrols:5},
   {name:'West Root',at:[43,45],homes:[[-9,-6],[5,-7],[12,4],[-10,5]],patrols:5},
-  {name:'The Library',at:[112,37],homes:[[-9,-5],[3,-7],[13,3],[-8,5]],patrols:6},
+  {name:'The Library',at:[112,37],homes:[[-9,-5],[8,-9],[13,3],[-8,5]],patrols:6},
   {name:'Blue Cap Terrace',at:[153,52],homes:[[-12,-5],[0,-8],[11,4],[-8,6]],patrols:5},
   {name:'The Quiet Pools',at:[152,91],homes:[[-10,-7],[3,-8],[10,4],[-9,5]],patrols:5}
 ];
@@ -31,7 +31,10 @@ export const underhaven={
     const door=reflect(passageSite.x,passageSite.y);
     put('gate',door.x,door.y);
     put('folio',82,95);
-    put('mango',94,71);
+    put('mango',94,66);
+    put('hollow',42,63);
+    put('colonel',96,40);
+    const reserved=(x,y)=>[[94,66],[42,63],[96,40],[82,95],[door.x,door.y]].some(([u,v])=>Math.abs(x-u)<6&&y>v-4&&y<v+10);
     const random=rng(54091),homes=[],patrols=[];
     const land=(x,y)=>depth(x,y)>1.5&&underhaven.cliff(x,y)>1.5;
     let n=0;
@@ -58,7 +61,7 @@ export const underhaven={
       }
       for(let j=0;j<5;j++){
         const a=j*2.4+i,p={x:c.x+Math.cos(a)*7,y:c.y+Math.sin(a)*7};
-        if(land(p.x,p.y))put('glowcaps',p.x,p.y,(i+j)%12);
+        if(!reserved(p.x,p.y)&&land(p.x,p.y))put('glowcaps',p.x,p.y,(i+j)%12);
       }
     }
     const nearHome=(x,y,gap)=>homes.some(o=>Math.hypot(x-o.x,y-o.y)<gap);
@@ -66,12 +69,12 @@ export const underhaven={
     const clearing=(x,y)=>districts.some(({at})=>{const c=reflect(...at);return Math.hypot((x-c.x)/15,(y-c.y)/11)<1;});
     const {crowded}=plantSpaced(12500,()=>{
       const x=4+random()*(underhaven.width-8),y=4+random()*(underhaven.height-8);
-      if(Math.hypot(x-door.x,y-door.y)<5||!land(x,y)||path(x,y)<2.7||clearing(x,y)||nearHome(x,y,7)||nearPatrol(x,y))return;
-      return {x,y,gap:5.2+texture(x/7,y/7)*1.1};
+      if(reserved(x,y)||Math.hypot(x-door.x,y-door.y)<5||!land(x,y)||path(x,y)<2.7||clearing(x,y)||nearHome(x,y,7)||nearPatrol(x,y))return;
+      return {x,y,gap:6.9+texture(x/7,y/7)*1.1};
     },(x,y)=>put('rootSpire',x,y,Math.floor(random()*12)));
     for(let y=3;y<underhaven.height-3;y+=2)for(let x=3;x<underhaven.width-3;x+=2){
       const u=x+(random()-.5)*1.8,v=y+(random()-.5)*1.8;
-      if(!land(u,v)||path(u,v)<1.35||nearHome(u,v,2.4)||crowded(u,v,.8)||nearPatrol(u,v))continue;
+      if(reserved(u,v)||!land(u,v)||path(u,v)<1.35||nearHome(u,v,2.4)||crowded(u,v,.8)||nearPatrol(u,v))continue;
       if(random()<(clearing(u,v)?.81:.27))continue;
       put(random()<.28?'glowcaps':'plume',u,v,Math.floor(random()*12));
     }

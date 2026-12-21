@@ -1,5 +1,6 @@
-import {coffin,grave,inventor,folio,mango,ambassador} from './passage.js';
-import {bootsOn,doorOpen} from '../game/passage.js';
+import {delegation,coffin,grave,inventor,folio,mango,ambassador,plumb,mirror,basket,lilies,colonel,hollow} from './passage.js';
+import {order} from '../content/passage.js';
+import {doorOpen} from '../game/passage.js';
 import {spire,caps,plume} from './roots.js';
 import {bridge,canoe,gate,boatgear} from './jungle.js';
 import {snake} from './wildlife.js';
@@ -14,7 +15,7 @@ import {well, fence, hearth} from './buildings.js';
 import {sprite,surface} from './pixels.js';
 
 export const sprites = {
-  coffin,grave,inventor,folio,mango,ambassador,
+  coffin,grave,inventor,folio,mango,ambassador,plumb,mirror,basket,lilies,colonel,hollow,
   rootHome:spire,rootSpire:spire,glowcaps:caps,plume,
   treehouse,banyan,kapok,palm,fern,broadleaf,bridge,canoe,gate,boatgear,
   snake,
@@ -38,12 +39,14 @@ export const sprites = {
 function frame(o,t,s) {
   const step=s.passage??-1;
   switch(o.id){
-    case 'coffin':return step>=9&&step<10?2:Number(step>=1);
-    case 'grave':return Number(step>=3);
-    case 'inventor':return Number(bootsOn(s));
-    case 'folio':return Number(step>=7);
-    case 'mango':return step>=12?2:Number(step>=9);
-    case 'ambassador':return Number(step>=9&&step<11);
+    case 'coffin':return Number(step>order.funeral);
+    case 'grave':return Number(step>=order.cups);
+    case 'inventor':return step>order.release?Math.min(18,Math.floor((s.fallTime??2)*10)):0;
+    case 'folio':return Number(step>order.moths);
+    case 'mango':return Number(step>order.roots);
+    case 'ambassador':return Number(step===order.chase||step===order.seal);
+    case 'basket':return Number(step===order.bait);
+    case 'colonel':return Number(step>order.colonel);
     case 'gate':return Number(doorOpen(s));
   }
   if(o.id==='snake')return Math.floor(t*(o.moving?7:1.5)+o.variant)%8;
@@ -63,7 +66,8 @@ export function spriteLibrary() {
   const cache=new Map();
   return (o,s,t) => {
     const n=o.repair?Number(helped(s,o.repair)):frame(o,t,s);
-    const key=[o.id,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book].join('/');
+    const pets=o.id==='player'&&(s.passage>=order.parade&&s.passage<=order.colonel?1:s.passage===order.treaty?2:0);
+    const key=[pets,o.id,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book].join('/');
     if (!cache.has(key)) {
       let image=sprites[o.id](o,n,s);
       // Mirror once so hit tests, the map and shadows share the same pixels.
@@ -74,6 +78,12 @@ export function spriteLibrary() {
         g.drawImage(image,0,0);
         image=g.canvas;
       }
+      if(o.name==='Reader'&&o.face==='down'){
+        const g=image.getContext('2d'),x=image.width/2,y=image.height-12;
+        g.fillStyle='#412320';g.fillRect(x-7,y-1,14,8);
+        g.fillStyle='#f5d99c';g.fillRect(x-6,y,5,5);g.fillRect(x+1,y,5,5);
+      }
+      if(pets)image=delegation(image,pets===2);
       const mask=image.getContext('2d').getImageData(0,0,image.width,image.height).data;
       cache.set(key,{image,mask});
     }

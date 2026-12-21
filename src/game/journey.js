@@ -27,7 +27,6 @@ export function bayTask(s){
 function bayObjective(s){
   const bay=s.bay;
   if(bayTask(s))return {text:bayTask(s)==='extractVenom'?'Find Adaria, the village healer.':'Learn the protection spell from Adaria.',targets:['healer']};
-  if(helped(s,'venomWard'))return {text:'The master lives beyond the sealed passage.'};
   if(bay?.phase==='aid')return {text:'You have been bitten.'};
   if(bay?.phase==='pursuit')return {text:''};
   return {text:bay?.shore.length>=2?'Explore the jungle.':''};

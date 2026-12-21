@@ -1,38 +1,64 @@
-import {passage} from '../content/passage.js';
+import {scenes,voices,order} from '../content/passage.js';
 
-export const bootsOn=s=>s.passage>=5;
-export const doorOpen=s=>s.passage>=(s.bay?passage.length:passage.length-1);
+export const bootsOn=s=>s.passage>order.trunk;
+export const doorOpen=s=>s.passage>=(s.bay?scenes.length:order.upper);
 export function passageObjective(s){
-  const step=passage[s.passage];
+  const step=scenes[s.passage];
   if(!step)return {text:''};
-  const [side,target,text]=step;
-  const here=side===(s.bay?'crescent':'underhaven');
-  return here?{text,targets:[target]}:{text:'G / ↻ · Turn over to '+(s.bay?'Underhaven':'Crescent Bay')+'.'};
+  const [,side,target,text]=step;
+  return side===(s.bay?'crescent':'underhaven')?{text,targets:[target]}:
+    {text:'G / ↻ · Turn over to '+(s.bay?'Underhaven':'Crescent Bay')+'.'};
 }
-function line([title,variant],text){
-  return {title,text,speaker:variant===undefined?undefined:{id:'islander',variant}};
+function speech(s,[title,text]){
+  const v=voices[title];
+  return {title,text:text.replace('{name}',s.name||'I’m from Greyhaven. Georg sent me.'),speaker:typeof v==='number'?{id:'islander',variant:v}:v};
 }
+function sequence(s,lines,end={}){
+  const [first,...rest]=lines;
+  return {...speech(s,first),...(rest.length?{next:()=>sequence(s,rest,end)}:end)};
+}
+const asides={
+  Physician:'If he were alive, I should be the first to know.',
+  Reader:'I was told there would be no interruptions.',
+  Gravedigger:'Six feet. Measured twice.',
+  'Aunt Ida':'He always said he wanted a small funeral. I should have asked him this morning.',
+  'Pallbearer':'He’s been shifting his weight all the way here.',
+  'Florist':'He picked those lilies himself on Tuesday.',
+  'Old friend':'I owed him three silver pieces. A difficult afternoon for me.',
+  'Neighbour':'I could swear I heard him ask for a pillow.',
+  'Mourner':'Do you think he knows we can hear him?'
+};
 export function passageInteraction(s,o){
-  const i=s.passage,step=passage[i];
+  const i=s.passage,step=scenes[i];
   if(step && passageObjective(s).targets?.includes(o.name||o.id)){
-    const [,,,voice,text,action,result,last,ending]=step;
-    return {...line(voice,text),action,next(){
+    const [key,,,,lines,action,...result]=step;
+    const room=key==='hole'?'grave':key==='treaty'?'trunk':undefined;
+    function finish(){
       s.passage=i+1;
-      const reply=line(voice,result);
-      if(last)return {...reply,next:()=>line(last,ending)};
-      return {...reply,note:passageObjective(s).text};
-    }};
+      if(key==='release'){s.inventory.boots=1;s.fallTime=0;}
+      if(key==='seal')s.inventory.seal=1;
+      return {...sequence(s,result,{note:passageObjective(s).text}),room:key==='voice'?'cave':room};
+    }
+    if(key==='treaty'){
+      const choices=[
+        ['Sign together','Beatrice','One pen each. On the count of three.'],
+        ['Turn the treaty sideways','Oswald','Neither of us is above the other. That’s scandalously sensible.'],
+        ['Award the island to the chicken','Beatrice','She’s already eaten the first draft. Try again.']
+      ];
+      const negotiate=()=>({...speech(s,lines[2]),choices:choices.map(([label,who,text],j)=>({
+        label,next:()=>({...speech(s,[who,text]),action:j===2?'Try again':action,next:j===2?negotiate:finish})
+      }))});
+      return {...sequence(s,lines.slice(0,2),{next:negotiate}),room};
+    }
+    return {...sequence(s,lines,{action,next:finish}),room};
   }
-  if(o.id==='gate'&&doorOpen(s)){
-    const [,,,,,,,last,ending]=passage.at(-1);
-    return s.bay?line(last,ending):{title:'The lower door',text:'The lower half of the seal shines in the stone.'};
+  if(o.funeral && asides[o.name])return {title:o.name,speaker:{id:'islander',variant:o.variant},text:asides[o.name]};
+  if(o.name==='Oswald')return speech(s,['Oswald',i>=order.treaty?'I’ve been practising my signature.':'If the doctor comes back, tell him I’ve made a full recovery.']);
+  if(o.id==='healer'&&i>=order.library&&!s.visits.downstairs){
+    s.visits.downstairs=1;
+    return sequence(s,[['Adaria','Ah, you’ve been downstairs. Did you see my sister?'],['You','Which one was she?'],['Adaria','Me.']]);
   }
-  switch(o.id){
-    case 'coffin':return line(['Oswald',0],i>=10?'I miss the clucking.':'Shh. They’re getting to the good bit about me.');
-    case 'grave':return {title:'Fresh earth',text:'A faint smell of fried onions rises from the hole.'};
-    case 'inventor':return line(['Bartholomew',2],bootsOn(s)?'I’m going to invent a chair next. A nice low one.':'If my wife asks, I’m fixing the roof.');
-    case 'folio':return {title:'Reading desk',text:'A moth is making short work of the index.'};
-    case 'mango':return {title:'The mango',text:i>=12?'Two little flags fly over a freshly planted stone.':'Someone has drawn a border in the peel.'};
-    case 'ambassador':return {title:'Diplomatic post',text:'A row of leaves bears the same official stamp.'};
-  }
+  if(o.id==='gate'&&doorOpen(s))return s.bay?sequence(s,scenes.at(-1).slice(5)):{title:'The lower door',text:'The lower half of the seal shines in the stone.'};
+  const hints={coffin:'The lid is off. Someone has left half a sandwich inside.',grave:'A faint smell of fried onions rises from the hole.',inventor:'Mind the plumb bob.',folio:'A moth sleeps on the index.',mango:'A carving of a golden mango marks the two trunks.',ambassador:'The lock is on the inside.',hollow:'The trunk hums under your fingers.',basket:'A basket of ripe bananas.',plumb:'The weight points upwards.',mirror:'The writing runs backwards.',colonel:'The Colonel inspects the guard.'};
+  if(hints[o.id])return {title:o.name||'Crescent Bay',text:hints[o.id]};
 }

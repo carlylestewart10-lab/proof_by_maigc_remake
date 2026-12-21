@@ -31,13 +31,14 @@ function colour(map,x,y,r) {
   return band(palette?.turf||turf,tone);
 }
 
-function undergrowth(g,map,w,h,r) {
+function* undergrowth(g,map,w,h,r) {
   const colours=map.environment?.ground;
   function b(x,y,a,l,c) {
     g.fillStyle=c;
     g.fillRect(Math.round(x),Math.round(y),a,l);
   }
   for(let i=0;i<w*h/28;i++) {
+    if(!(i%4096))yield;
     const x=Math.floor(r()*w),y=Math.floor(r()*h);
     const d=map.depth(x/tile,y/tile),a=map.path(x/tile,y/tile);
     if(map.cliff?.(x/tile,y/tile)<=0 || d<-.26) continue;
@@ -81,11 +82,12 @@ function furrows(g,{x,y,width,height},r) {
   }
 }
 
-export function paintGround(map) {
+export function* groundSteps(map) {
   const w=map.width*tile,h=map.height*tile;
   const g=surface(w,h),r=rng(1290);
   const image=g.createImageData(w,h);
   for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
+    if(!x&&!(y%6))yield;
     const rgb=parseInt(colour(map,x,y,r).slice(1),16);
     const p=(y*w+x)*4;
     image.data[p]=rgb>>16;
@@ -94,7 +96,7 @@ export function paintGround(map) {
     image.data[p+3]=255;
   }
   g.putImageData(image,0,0);
-  undergrowth(g,map,w,h,r);
+  yield* undergrowth(g,map,w,h,r);
   if(map.garden) furrows(g,map.garden,r);
   return g.canvas;
 }

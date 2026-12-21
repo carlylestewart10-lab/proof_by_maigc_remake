@@ -55,10 +55,12 @@
       <canvas id="portrait" width="40" height="40" aria-hidden="true" hidden></canvas>
       <h1 id="panel-title"></h1><button id="close" title="Close · Esc" aria-label="Close">×</button></header>
     <section id="speech" hidden>
+      <canvas id="interior" width="200" height="70" hidden></canvas>
       <p id="transcript" aria-live="polite"></p>
       <p id="line" aria-hidden="true"><span id="words"></span><span id="remaining"></span></p>
       <p id="note" class="note"></p>
       <label id="name-field" hidden>Your name <input id="player-name" maxlength="24" placeholder="Optional" autocomplete="off"></label>
+      <div id="choices"></div>
       <div id="responses">
         <button id="later" hidden>Maybe later</button>
         <button id="continue" class="primary">&gt;&gt;</button>

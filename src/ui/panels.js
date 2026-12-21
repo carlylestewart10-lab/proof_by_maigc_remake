@@ -1,3 +1,4 @@
+import {interior} from '../art/interiors.js';
 import {bootsOn} from '../game/passage.js';
 import {speech} from './speech.js';
 import {types} from '../content/entities.js';
@@ -46,13 +47,23 @@ export function panels(s,map,scene,actions) {
     el('note').textContent=note || '';
     el('later').hidden=!accept || s.task==='woodcutter';
     const button=el('continue');
+    interior(el('interior'),message.room);
     voice.play(message);
+    const options=el('choices');
+    options.replaceChildren();
+    button.hidden=!!message.choices;
+    for(const choice of message.choices||[]){
+      const option=document.createElement('button');
+      option.textContent=choice.label;
+      option.onclick=()=>dialog(choice.next());
+      options.append(option);
+    }
     button.onclick=()=>{
       if(voice.reveal())return;
       if(next){
         const page=next();
         sync();
-        if(page.spotlight)scene.draw(s,performance.now()/1000);
+        if(page.spotlight||map.exploring)scene.draw(s,performance.now()/1000);
         actions.save();
         return dialog(page);
       }
@@ -66,7 +77,11 @@ export function panels(s,map,scene,actions) {
     button.focus({preventScroll:true});
   }
   function sync() {
-    if(s.bay)el('gravity-turn').hidden=!bootsOn(s);
+    el('location').textContent=map.name;
+    el('gravity-turn').hidden=!map.exploring||!!s.bay&&!bootsOn(s);
+    el('visit').textContent=map.id==='underhaven'?'Return to Crescent Bay':s.exploring?'Return to Greyhaven':'Explore Crescent Bay';
+    el('visit').hidden=map.id==='underhaven'&&s.passage!=null;
+
     const strip=el('objective'),text=lead(s);
     if(strip.textContent!==text)strip.textContent=text;
     strip.hidden=!text;
@@ -108,8 +123,6 @@ export function panels(s,map,scene,actions) {
   prompt.onclick=actions.use;
   const settings=()=>show('settings','Settings');
   el('settings-button').onclick=el('back-settings').onclick=el('cancel-reset').onclick=settings;
-  el('visit').textContent=map.id==='underhaven'?'Return to Crescent Bay':s.exploring?'Return to Greyhaven':'Explore Crescent Bay';
-  el('visit').hidden=map.id==='underhaven'&&s.passage!=null;
   el('visit').onclick=()=>actions.visit(map.id==='underhaven'?'crescent':s.exploring?'greyhaven':'crescent');
   el('help').onclick=help;
   const bay=map.exploring;

@@ -6,7 +6,7 @@ import {makeMap} from '../src/game/terrain.js';
 import {opposite} from '../src/game/correspondence.js';
 import {canStand,routeTo} from '../src/game/navigation.js';
 import {newGame} from '../src/game/state.js';
-import {gravityDestination,gravityLanding,writeGravityTransfer,takeGravityTransfer,applyGravityTransfer} from '../src/game/gravity.js';
+import {gravityDestination,gravityLanding,cross} from '../src/game/gravity.js';
 
 const map=makeMap(underhaven);
 test('Underhaven is the full reflected coast with distinct homes and reachable resident patrols',()=>{
@@ -29,17 +29,14 @@ test('gravity travel carries equipment and proofs, with no change to local story
   const surface=makeMap(crescent),a=newGame(surface),b=newGame(map);
   const point=opposite(surface,map.spawn);
   Object.assign(a.player,point);a.inventory={book:1,raft:1};a.proofs={p1:{villager:'woodcutter'}};
-  const data=new Map(),storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k),removeItem:k=>data.delete(k)};
   assert.equal(gravityDestination(surface),'underhaven');
   assert.equal(gravityDestination(map),'crescent');
-  assert.equal(writeGravityTransfer(storage,surface,a,{toDataURL:()=> 'image'}),'underhaven');
-  const transfer=takeGravityTransfer(storage,map);
-  applyGravityTransfer(map,b,transfer);
+  cross(map,b,a);
   assert.deepEqual(b.inventory,a.inventory);
   assert.deepEqual(b.proofs,a.proofs);
   assert.deepEqual(b.player, {...map.spawn,face:'down',moving:false});
   assert.equal(b.bay,undefined);
   const returnPoint=gravityLanding(surface,a,b.player);
   assert.ok(canStand(surface,a,returnPoint.x,returnPoint.y));
-  assert.equal(takeGravityTransfer(storage,map),null);
+
 });
