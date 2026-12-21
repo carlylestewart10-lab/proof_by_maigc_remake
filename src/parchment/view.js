@@ -43,6 +43,7 @@ const canMatch=()=>!manual()&&same(context.facts.get(s.lines.length),active());
 function help(){
   if(s.done)return 'Complete.';
   if(current()?.complete)return 'This part is proved. Select the unfinished tab to continue.';
+  if(problem.openingHints)return problem.openingHints[session.actions.length]??'';
   if(canMatch())return problem.actions&&!problem.level&&!problem.remindMatch?'The two statements agree.':'Press Match to join the two expressions.';
   const [a,b]=selected.map(r=>context.facts.get(r)),goal=active();
   if(problem.level){

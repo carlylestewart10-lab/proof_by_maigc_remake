@@ -1,5 +1,7 @@
 // Each run of pages belongs to one interaction. The viewer and adventure
 // read the same problems, in the same order, starting after Greyhaven.
+// A string keeps continuous guidance. An array supplies only the opening
+// prompts, one per successful editor action, with no ongoing solution hints.
 export const logic=[
   ['extractVenom',['P'],'P ∨ Q','either',
     'P ∨ Q means “P or Q”. It is true if at least one of the two statements is true. You already know P, so you have enough.',
@@ -29,38 +31,43 @@ export const logic=[
     'Select ¬P below the gap and press ¬. Use P and P → Q to get Q. Write ¬Q and combine it with Q.'],
   ['release',['S → T','¬T'],'¬S','intro apply mp',
     'Try the same argument with different letters. What would happen if S were true?',
-    'This time, work backwards. After assuming S, write ¬T. Select it together with the goal ⊥ and press ¬. It now suffices to prove T.'],
+    ['Open the negated goal by assuming S.','Write ¬T and use it to work backwards from ⊥.']],
 
   ['trunk',['P','¬P'],'Q','explode mp',
     'From a contradiction you can deduce any statement. Even Q, which has nothing to do with P. This rule is sometimes called explosion.',
-    'Select Q below the gap and press ⊥. Now it is enough to derive a contradiction from P and ¬P.'],
+    ['Select Q below the gap and press ⊥.']],
   ['moths',['P ∨ Q','¬P'],'Q','cases explode mp',
     'One of your cases is impossible. You still need to prove Q in that tab. This is where the previous rule helps.',
-    'Open cases on P ∨ Q. In the P case, select the goal and press ⊥. In the Q case, you already have what you need.'],
+    ['Write P ∨ Q and open cases.','Use ⊥ in the impossible case.']],
 
   ['bark',['¬P','¬Q'],'¬(P ∨ Q)','intro cases mp',
     'This time you want to rule out a whole statement. Suppose P ∨ Q is true. You need to show that either possibility leads to a contradiction.',
-    'Select the goal and press ¬. Open cases on the new line P ∨ Q. Each case contradicts one of the assumptions.'],
+    ['Open the negated goal.','Consider the two cases in your new assumption.']],
   ['bark',['¬P ∧ ¬Q'],'¬(P ∨ Q)','split intro cases mp',
     'You have the same information as before, now written on a single line. Can you separate it before opening the cases?',
-    'Write ¬P ∧ ¬Q. Select it and press ∧. Both facts will be available in both cases.'],
+    ['Separate the conjunction before opening cases.','Both facts will be available in either case.']],
 
   ['seal',['P','¬(P ∧ Q)'],'¬Q','intro pair mp',
     'You know P. You also know that P and Q cannot both be true. To show that Q is false, start by assuming Q.',
-    'Select ¬Q and press ¬. Write P. Select P first and then Q, and press ∧. What contradicts P ∧ Q?'],
+    ['Start by assuming Q.','What would contradict ¬(P ∧ Q)?']],
   ['seal',['Q','¬(P ∧ Q)'],'¬P','intro pair mp',
     'The roles have switched. Which statement must you temporarily assume this time?',
-    'Open the negated goal. When you join the two facts, keep P first so the result contradicts ¬(P ∧ Q).'],
+    ['Open the negated goal.','Keep P first if you join the two facts.']],
   ['treaty',['¬(P ∧ Q)'],'P → ¬Q','intro pair mp',
     'Previously you were given P. Now the implication lets you assume it. Inside that bracket, how can you prove that Q is false?',
-    'Select the goal and press →. Then select ¬Q and press ¬. You can use both temporary assumptions inside the smaller bracket.'],
+    ['Open the implication.','How can you rule out Q?']],
   ['lower',['P','¬(P ∧ Q)'],'P ∧ ¬Q','intro pair mp',
     'A negation can be just one part of a larger goal. Prove each part separately. The first is given. The second is a problem you have solved before.',
-    'Split the goal with ∧. In the ¬Q tab, suppose Q is true. You can write P from the assumptions again.'],
+    ['Split the goal into its two parts.']],
   ['upper',['P ∨ Q','¬(P ∧ Q)'],'(P ∧ ¬Q) ∨ (Q ∧ ¬P)','cases choose intro pair mp',
     'At least one of P and Q is true, and they cannot both be true. Show that exactly one is true.',
-    'Start with cases on P ∨ Q. In each case, choose the half of the goal that starts with your case assumption. Split that half with ∧. How did you prove its second part at the lower door?']
-].map(([task,givens,goal,method,idea,tip],i)=>({
-  task,level:i+8,givens,goal,info:[idea,tip],tip,objects:[],
-  actions:['given','copy','match','switch',...method.split(' ')]
-}));
+    ['Start with the disjunction in your assumptions.','Open cases before choosing a side of the goal.']]
+].map(([task,givens,goal,method,idea,guidance],i)=>{
+  const openingHints=Array.isArray(guidance)?guidance:null;
+  const tip=openingHints?openingHints.join(' '):guidance;
+  return {
+    task,level:i+8,givens,goal,info:[idea,...(openingHints||[tip])],tip,objects:[],
+    ...(openingHints?{openingHints}:{}),
+    actions:['given','copy','match','switch',...method.split(' ')]
+  };
+});

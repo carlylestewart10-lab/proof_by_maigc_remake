@@ -142,3 +142,27 @@ test('every island lesson is solvable with the controls on its parchment',async 
     assert.ok(editor.snapshot.done,'Page '+p.level);
   }
 });
+
+
+test('opening hints taper off after level fifteen and resume on undo',async t=>{
+  const {logic}=await import('../src/content/logic.js');
+  const el=fixture(t),editor=proofEditor(el('editor'));
+  const goal=()=>el('proof').children.find(e=>e.className==='line goal').onclick();
+  const hint=()=>el('hint').textContent;
+  const given=i=>el('givens').children[i].onclick();
+  const level=n=>logic.find(p=>p.level===n);
+  editor.open(level(15));assert.ok(hint());
+  goal();el('not').onclick();given(0);assert.ok(hint());
+  const late=level(16);
+  editor.open(late);assert.equal(hint(),late.openingHints[0]);
+  goal();el('not').onclick();assert.equal(hint(),late.openingHints[1]);
+  given(1);assert.equal(hint(),'');
+  el('not').onclick();assert.equal(el('hint').className,'bad');
+  editor.undo();assert.equal(hint(),late.openingHints[1]);
+  editor.undo(true);assert.equal(hint(),'');
+  const single=level(17);
+  editor.open(single);assert.equal(hint(),single.openingHints[0]);
+  goal();el('bottom').onclick();assert.equal(hint(),'');
+  editor.open(late,makeSession(late,[{type:'intro'},{type:'given',index:1}]));
+  assert.equal(hint(),'');
+});

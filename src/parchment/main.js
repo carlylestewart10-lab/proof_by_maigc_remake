@@ -41,5 +41,5 @@ window.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();editor.undo(e.shiftKey);}
 });
-load(listOfProblems.indexOf(logic[0]));
+load(listOfProblems.indexOf(logic.find(p=>p.openingHints)||logic[0]));
 night();
