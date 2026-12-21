@@ -38,7 +38,7 @@ export const scenes=[
     ['You','How do you tell which village anybody means?'],
     ['Oswald','For clarity, I usually call them the idiots.\n\nThe master used to settle our disputes. Then he shut himself in the cliff. Eleven years since we last spoke.'],
     ['Oswald','Try the apparatus by the grave. An exceptionally sophisticated piece of sorcery.']
-  ],'Take the tin cup',['You','Isn’t it just a piece of string?\n\nOswald looks genuinely hurt. “That’s precisely what makes it so sophisticated.”']],
+  ],'Take the tin cup',['You','Isn’t it just a piece of string?'],['Oswald','That’s precisely what makes it so sophisticated.']],
   ['cups',up,'grave','Tie the two ends of the string together at the grave.',[
     ['Tin cup','You draw the string tight. A teaspoon rattles against a saucer somewhere beneath your feet.'],
     ['Beatrice','Hello? Is that Oswald?'],
