@@ -5,7 +5,8 @@ import {appearance,cast,character,islanders,boatCrew} from '../src/content/chara
 import {crescent} from '../src/content/places/crescent.js';
 import {makeMap} from '../src/game/terrain.js';
 import {portrait} from '../src/art/portraits.js';
-import {characterSprite} from '../src/art/islanders.js';
+import {characterSprite,compose,eyeHeight} from '../src/art/islanders.js';
+import {shapes} from '../src/art/heads.js';
 
 // Integer raster for the two operations used by character art. Check final
 // visible pixels, including crop, overdraw and the order of facial features.
@@ -100,5 +101,23 @@ test('gender and expression stay consistent from the roster to dialogue',()=>{
   for(const id of ['farmer','herder','weaver']){
     assert.equal(cast[id].gender,'female');
     assert.notDeepEqual(portrait(id).pixels,portrait(id,{talk:true}).pixels);
+  }
+});
+
+test('resting mouths have no raised smile corners in the world or portrait source',()=>{
+  const crowd=makeMap(crescent).residents.filter(o=>['islander','boatman'].includes(o.id));
+  for(const who of [...Object.keys(cast),...crowd]){
+    const look=appearance(who);
+    if(!look.feminine||look.shape==='oval')continue;
+    for(const face of ['down','right'])for(const expression of [undefined,{}]){
+      const c=compose(look,face,0,{},expression);
+      const lip=c.height-eyeHeight(look)+shapes[look.shape].mouth;
+      const x=c.width/2+(face==='right'?2:0);
+      const at=(x,y)=>c.pixels[y*c.width+x];
+      const colour=0x713938ff;
+      assert.equal(at(x,lip),colour,JSON.stringify(who));
+      for(const dx of [-2,-1,0,1,2])
+        assert.notEqual(at(x+dx,lip-1),colour,JSON.stringify(who));
+    }
   }
 });

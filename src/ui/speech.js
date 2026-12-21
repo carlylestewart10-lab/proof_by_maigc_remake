@@ -29,7 +29,7 @@ export function speech() {
   }
   el('line').onclick=canvas.onclick=reveal;
 
-  function play({speaker,text,pleased,action}) {
+  function play({speaker,text,action}) {
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const pace={woodcutter:19,fisher:26,elder:24,farmer:17,healer:27}[speaker?.id||speaker] || 21;
     const frames=new Map();
@@ -39,7 +39,7 @@ export function speech() {
       const key=Number(talk)+2*Number(blink);
       if(previous===key)return;
       previous=key;
-      if(!frames.has(key))frames.set(key,portrait(speaker,{talk,blink,pleased}));
+      if(!frames.has(key))frames.set(key,portrait(speaker,{talk,blink}));
       canvas.getContext('2d').drawImage(frames.get(key),0,0);
     }
 

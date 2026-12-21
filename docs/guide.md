@@ -37,16 +37,16 @@ The [cast](../src/content/characters.js) is the single source for world sprites 
 
 ```js
 courier:character({
-  gender:'female', mood:'wry', shape:'long', skin:skins[1], hair:hair[4], style:'braids',
+  gender:'female', shape:'long', skin:skins[1], hair:hair[4], style:'braids',
   hat:'wrap', hatColor:dyes[2], outfit:'satchel', coat:dyes[0], height:1
 }),
 ```
 
-Set `gender` in the cast or the island roster. The female preset adds a softer jaw, lashes and a gentle expression. Set `feminine` explicitly to override that default. Choose `warm`, `wry` or `gentle` for the resting expression. Hair, clothing and tools remain independent. The original oval template keeps its own expression strokes.
+Set `gender` in the cast or the island roster. The female preset adds a softer jaw and lashes. Set `feminine` explicitly to override that default. Resting faces have neutral mouths across both islands. Hair, clothing and tools remain independent. The original oval template keeps its own expression strokes.
 
 Place the character with `put('courier', x, y)` and pass `speaker:'courier'` in their dialogue. Give a new speaking role its own conversation rule. For an ordinary resident, reuse `put('islander', x, y, variant)` and pass the same ID and variant to speech. The variant selects a stable combination without changing when the character moves.
 
-- [Faces](../src/art/heads.js) define the eye spacing, jaw and mouth offset for compact, round, broad, long and oval heads. The compact preset preserves Greyhaven’s original narrow eyes and hairline in the world. Its portrait lifts the fringe and leaves more room for the mouth. Side views keep a skin-coloured gap between the eyes. Hair, beards, earrings and hats are separate layers. The oval template retains Adaria’s original fine expression strokes.
+- [Faces](../src/art/heads.js) define the eye spacing, jaw and mouth offset for compact, round, broad, long and oval heads. The compact preset preserves the traveller’s and Greyhaven men’s original narrow eyes and hairline in the world. Compact portraits lift the fringe and leave more room for the mouth. Greyhaven women use the same round, broad and long templates as Crescent Bay’s residents. Side views keep a skin-coloured gap between the eyes. Hair, beards, earrings and hats are separate layers. The oval template retains Adaria’s original fine expression strokes.
 - [Composition](../src/art/islanders.js) combines the outfit, head and equipment. Clothing and skin palettes use shadow, base and highlight colours. Hat colour defaults to the coat palette. Hair uses a base and highlight.
 - [Portraits](../src/art/portraits.js) frame the same front-facing sprite around the eye row. Expressions are drawn relative to that row. The feather crown gets extra space above the eyes.
 
@@ -58,7 +58,7 @@ Write each character’s phrasing in [dialogue](../src/content/dialogue.js), inc
 
 A dialogue’s `next()` returns the following page when the player advances. Georg grants the primer in this step so closing his greeting early keeps his diamond and introductory lesson available. The lesson uses `spotlight: 'proficiency'` to highlight the bar until the player continues or closes the panel.
 
-[Speech](../src/ui/speech.js) handles pacing, punctuation, skipping and reduced motion. [Portraits](../src/art/portraits.js) use flat backgrounds and coarse native pixels, matching the Crescent Bay dialogue style. All are enlarged without smoothing into the shared 40-pixel dialogue canvas. The `pleased` flag changes the expression after a favour. Check the resting, speaking and blinking frames when adding a character.
+[Speech](../src/ui/speech.js) handles pacing, punctuation, skipping and reduced motion. [Portraits](../src/art/portraits.js) use flat backgrounds and coarse native pixels, matching the Crescent Bay dialogue style. All are enlarged without smoothing into the shared 40-pixel dialogue canvas. Speech animates the mouth and eyes; completed favours use the same neutral resting expression. Check the resting, speaking and blinking frames when adding a character.
 
 ## Change the proof journey
 

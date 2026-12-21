@@ -200,7 +200,6 @@ async function finish(s,id) {
   });
   assert.ok(result.accepted);
   assert.equal(result.dialog.speaker,id);
-  assert.ok(result.dialog.pleased);
   assert.match(result.dialog.note,/\+5%/);
   assert.equal(proficiency(s),(index+1)*5);
   assert.equal(s.proofs[page].villager,id);

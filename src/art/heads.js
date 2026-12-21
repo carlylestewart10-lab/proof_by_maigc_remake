@@ -92,13 +92,13 @@ function hatLayer(p,{hat,hatColor,hair},y,side){
 }
 
 // A directional pose controls the hairline, cheek and eye spacing together.
-// At world scale the compact face leaves its smile implied by the cheek.
+// All resting mouths are neutral; speech and blinking are transient.
 function face(p,look,{side,y},expression){
   const {box,oval,dot,poly}=p;
   const {shape,skin,beard,hair}=look;
   const [shade,mid,light]=skin,[root,shine]=hair;
   const {width:w,radius:r,eyes,mouth}=shapes[shape];
-  const {talk,blink,pleased}=expression||{};
+  const {talk,blink}=expression||{};
   const x=side?2:0;
   if(shape==='oval'){
     oval(x,y+1,w,r,shade);box(x-5,y-1,10,6,mid);box(x-4,y+1,8,3,light);
@@ -125,7 +125,6 @@ function face(p,look,{side,y},expression){
     box(x-2,y+5,5,1,light);
     if(!side){
       box(-5,y+2,2,1,mid);box(4,y+2,2,1,mid);
-      if(look.mood==='wry'){dot(-4,y+3,shade);dot(4,y+3,shade);}
     }
   }
   if(look.earring)box(x-w-1,y+4,2,2,gold);
@@ -140,7 +139,7 @@ function face(p,look,{side,y},expression){
       const outer=u===left?u-1:u+eyeWidth;
       dot(outer,y,eyeInk);
       if(expression&&!blink){
-        box(u,y-2-(look.mood==='wry'&&u===left?1:0),2,1,root);
+        box(u,y-2,2,1,root);
       }
     }
   }
@@ -157,8 +156,6 @@ function face(p,look,{side,y},expression){
       box(x-1,lip,3,2,ink);box(x,lip+1,2,1,'#c77364');
     }else{
       box(x-1,lip,3,1,colour);
-      if(pleased||look.mood==='warm')dot(x-2,lip-1,colour);
-      if(pleased||look.mood==='warm'||look.mood==='wry')dot(x+2,lip-1,colour);
     }
     return;
   }
@@ -166,7 +163,6 @@ function face(p,look,{side,y},expression){
     const lip=y+(beard==='short'?5:mouth);
     box(x-1,lip,talk||beard?3:2,talk?2:1,talk?ink:beard?'#655248':shade);
     if(talk&&beard==='short')box(x-1,lip+1,3,1,'#c67756');
-    if(pleased&&!talk){dot(x-2,lip-1,shade);dot(x+1,lip-1,shade);}
   }
 }
 

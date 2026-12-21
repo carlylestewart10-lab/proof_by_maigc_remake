@@ -29,6 +29,6 @@ export function taskResult(s,id,gain) {
   const reward=id==='fisher'?'Sailing learned':id==='extractVenom'?'Venom removed':id==='venomWard'?'Venom protection learned':giveReward(s,id);
   const note=[reward,gain && '+'+gain+'% Propositional Logic',proficiency(s)+'%'].filter(Boolean).join(' · ');
   return {title:id==='woodcutter'?'A steady hand':taskName(id),
-    speaker:id==='woodcutter'?null:taskSpeaker(id), pleased:true,text:tasks[id].done,note,
+    speaker:id==='woodcutter'?null:taskSpeaker(id),text:tasks[id].done,note,
     ...(id==='extractVenom'&&canHelp(s,'venomWard')?{next:()=>offer(s,'venomWard',taskName('venomWard'))}:{})};
 }

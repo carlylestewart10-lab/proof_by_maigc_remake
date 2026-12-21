@@ -31,7 +31,6 @@ const base={
 export function character(parts){
   const look={...base,...parts};
   look.feminine??=look.gender==='female';
-  look.mood??=look.feminine?'gentle':'neutral';
   look.hand??=look.skin[1];
   look.hatColor??=look.coat;
   look.background??=look.coat[0];
@@ -42,10 +41,10 @@ export const cast={
   player:character({gender:'male',...village,outfit:'traveller',coat:coats.player,style:'tousled'}),
   elder:character({gender:'male',...village,hair:['#968777','#d7cfb5'],beard:'long',outfit:'robe',coat:coats.elder,tool:'cane'}),
   woodcutter:character({gender:'male',...village,hat:'cap',background:'#47232a',outfit:'work',coat:coats.woodcutter,tool:'axe'}),
-  farmer:character({gender:'female',...village,hair:['#7e452d','#be7542'],style:'braids',mood:'wry',hat:'field',outfit:'work',coat:coats.farmer,tool:'grain'}),
-  herder:character({gender:'female',...village,style:'waves',hair:['#80502d','#d79a51'],mood:'warm',hat:'bonnet',coat:coats.herder,outfit:'work',tool:'crook'}),
+  farmer:character({gender:'female',...village,shape:'broad',hair:['#7e452d','#be7542'],style:'braids',hat:'field',outfit:'work',coat:coats.farmer,tool:'grain'}),
+  herder:character({gender:'female',...village,shape:'round',style:'waves',hair:['#80502d','#d79a51'],hat:'bonnet',coat:coats.herder,outfit:'work',tool:'crook'}),
   cook:character({gender:'male',...village,hat:'wool',coat:coats.cook,outfit:'work',tool:'pot'}),
-  weaver:character({gender:'female',...village,style:'ponytail',hair:['#392735','#844d58'],mood:'gentle',hat:'wrap',earring:true,coat:coats.weaver,outfit:'work',tool:'yarn'}),
+  weaver:character({gender:'female',...village,shape:'long',style:'ponytail',hair:['#392735','#844d58'],hat:'wrap',earring:true,coat:coats.weaver,outfit:'work',tool:'yarn'}),
   fisher:character({gender:'male',...village,hat:'patched',coat:coats.fisher,outfit:'work',tool:'rod'}),
   healer:character({gender:'female',
     shape:'oval',skin:['#975b43','#c38458','#e7ac78'],hair:['#57464d','#c8b4a0'],style:'silver',hairBase:'#74636a',jewel:'#e5ba69',
@@ -87,7 +86,7 @@ function resident(i,gender){
   const female=gender==='female';
   const style=female&&styles[j]==='crop'?looseStyles[Math.floor(i/2)%looseStyles.length]:styles[j];
   return character({
-    gender,mood:female?['warm','wry','gentle'][i%3]:'neutral',
+    gender,
     shape:['round','broad','long'][Math.floor(i/4)%3],skin:skins[(i*3)%skins.length],
     hair:hair[(i+Math.floor(i/12)*2)%hair.length],style,hat:hats[j],hatColor:hats[j]==='straw'?['#593028','#cf8536','#f9c459']:undefined,
     beard:!female&&j===5?'short':null,earring:i%2===0,
