@@ -1,4 +1,4 @@
-import {crescent,passageSite} from './crescent.js';
+import {crescent,passageSite,mangoSite} from './crescent.js';
 import {cave} from './underhaven-style.js';
 import {opposite} from '../../game/correspondence.js';
 import {plantSpaced} from '../../game/growth.js';
@@ -31,10 +31,11 @@ export const underhaven={
     const door=reflect(passageSite.x,passageSite.y);
     put('gate',door.x,door.y);
     put('folio',82,95);
-    put('mango',94,66);
+    const fruit=opposite(crescent,mangoSite);
+    put('mango',fruit.x,fruit.y,1);
     put('hollow',42,63);
     put('colonel',96,40);
-    const reserved=(x,y)=>[[94,66],[42,63],[96,40],[82,95],[door.x,door.y]].some(([u,v])=>Math.abs(x-u)<6&&y>v-4&&y<v+10);
+    const reserved=(x,y)=>[[fruit.x,fruit.y],[42,63],[96,40],[82,95],[door.x,door.y]].some(([u,v])=>Math.abs(x-u)<6&&y>v-4&&y<v+10);
     const random=rng(54091),homes=[],patrols=[];
     const land=(x,y)=>depth(x,y)>1.5&&underhaven.cliff(x,y)>1.5;
     let n=0;
@@ -50,8 +51,8 @@ export const underhaven={
       for(let j=0;j<count;j++){
         const a=(j/count)*Math.PI*2,dx=Math.cos(a)*4.4,dy=Math.sin(a)*4.4;
         const px=c.x+dx,py=c.y+dy;
-        // The second quay route bends away from the nearby dwelling.
-        const direction=i===0&&j===1?-1:1;
+        // Keep the quay dwelling and the mango clear of foot traffic.
+        const direction=(i===0&&j===1)||(i===1&&j===5)?-1:1;
         const end=[px-Math.sin(a)*2*direction,py+Math.cos(a)*2*direction];
         if(!land(px,py)||!land(...end))continue;
         const variant=underhavenResidents[n++%underhavenResidents.length].variant;

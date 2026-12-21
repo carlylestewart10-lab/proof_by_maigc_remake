@@ -1,4 +1,5 @@
-import {delegation,coffin,grave,inventor,folio,mango,ambassador,plumb,mirror,basket,lilies,colonel,hollow} from './passage.js';
+import {delegation,coffin,grave,inventor,folio,ambassador,plumb,mirror,basket,lilies,colonel,hollow} from './passage.js';
+import {mango} from './mango.js';
 import {order} from '../content/passage.js';
 import {doorOpen} from '../game/passage.js';
 import {spire,caps,plume} from './roots.js';

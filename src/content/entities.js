@@ -53,7 +53,7 @@ export const groups = {
     coffin:{name:'Oswald’s coffin',solid:true,size:[2,.7]},
     grave:{name:'Fresh grave'},
     inventor:{name:'Bartholomew',solid:true},
-    mango:{name:'Disputed mango'},
+    mango:{name:'Disputed mango',solid:true,size:[4.6,1.1]},
     folio:{name:'Reading desk'},
     ambassador:{name:'Diplomatic post'},
     gate:{name:'Rootbound passage',solid:true,size:[3,1]},

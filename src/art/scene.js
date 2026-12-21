@@ -24,19 +24,8 @@ function marker(g,x,y,active) {
 
 const level=o=>o.id==='bridge'?1:o.deck?2:0;
 const byHeight=(a,b)=>level(a)-level(b)||a.y-b.y;
-// The same paint order also drives pointer hit testing. Scenery can never
-// intercept a villager, story object or the traveller carrying the delegates.
-function layer(o){
-  const type=types[o.id];
-  if(o.id==='player')return 5;
-  if(o.funeral||o.name==='Beatrice'||o.name==='Agnes'||o.id==='healer')return 4;
-  if(type.group==='characters')return 2;
-  if(!type.scenery&&!type.choppable&&!type.gatherable)return 3;
-  return o.id==='bridge'?1:0;
-}
-const clearView=(a,b)=>layer(a)-layer(b)||byHeight(a,b);
-function layers(objects,player,exploring) {
-  return [...objects,player].sort(exploring?clearView:byHeight);
+function layers(objects,player) {
+  return [...objects,player].sort(byHeight);
 }
 
 export function renderer(canvas,map) {
@@ -98,7 +87,7 @@ export function* sceneSteps(canvas,map) {
     const world=s.bay?.hunter?[...map.objects,s.bay.hunter]:map.objects;
     const objects=world.filter(o=>!o.hidden&&!s.removed.has(o.uid) &&
       o.x*tile>left-120 && o.x*tile<left+w+115 && o.y*tile>top-55 && o.y*tile<top+h+270);
-    visible=layers(objects,{...player,id:'player',deck:s.deck||s.climb},map.exploring).map(o=>{
+    visible=layers(objects,{...player,id:'player',deck:s.deck||s.climb}).map(o=>{
       const art=library(o,s,t);
       const [X,Y]=project(o.x,o.y);
       const shake=o.id==='coffin'&&s.passage===order.funeral&&t%4<.8;
@@ -172,7 +161,7 @@ export function* sceneSteps(canvas,map) {
     target.height=ground.height;
     const g=target.getContext('2d');
     g.drawImage(ground,0,0);
-    for(const o of [...map.objects].sort(map.exploring?clearView:byHeight)){
+    for(const o of [...map.objects].sort(byHeight)){
       if(o.hidden||s.removed.has(o.uid))continue;
       const {image}=library(o,s,0);
       g.drawImage(image,Math.round(o.x*tile)-(image.width>>1),Math.round(o.y*tile)-image.height);

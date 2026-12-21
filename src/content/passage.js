@@ -7,13 +7,13 @@ export const voices={
 };
 export const scenes=[
   ['invitation',up,'healer','Ask Adaria about the sealed passage.',[
-    ['Adaria','A master? There is one. He lives behind the carved passage in the northern cliffs. I used to take him soup. Then one day he sent the bowl back through the stone.'],
+    ['Adaria','A master? There is one. He lives behind the carved passage in the northern cliffs. I used to take him soup. It’s been years since I last saw him.'],
     ['Adaria','The passage has been sealed for some time. A disagreement concerning the ownership of a mango, if memory serves me.'],
     ['Adaria','You should speak to the village headman. Although I believe he is currently attending a funeral.'],
     ['You','Whose funeral?']
-  ],'Listen', ['Adaria','His own, rather unfortunately.\n\nFollow the flowers west. And do try to look sad.']],
+  ],'Listen', ['Adaria','His own, rather unfortunately.\n\nFollow the flowers west. You can still catch the procession.']],
   ['funeral',up,'coffin','Follow the flowers west to Oswald’s funeral.',[
-    ['Reader','We gather to lay to rest Oswald, our beloved headman. A man of few words, who never once raised his voice in anger—'],
+    ['Reader','We gather to lay to rest Oswald, our beloved headman. He served this village for twenty-three years. Many of us here today—'],
     ['???','Would somebody PLEASE explain to me what is going on?'],
     ['Gravedigger','He slept clean through breakfast. The doctor called it. By the time he woke up we’d paid for the procession, the flowers and a very nice lunch.'],
     ['Physician','I have been practising medicine for thirty-seven years. I think I can recognise a dead man.'],
@@ -22,17 +22,17 @@ export const scenes=[
     ['You','Ask him something only a living man could answer.'],
     ['Physician','Oswald, how many fingers am I holding up?'],
     ['Oswald','Three. And if you come any nearer I shall have one of them.']
-  ],'Open the coffin',['Physician','I shall amend the certificate. Under “cause of death” I’ll put “pending”.']],
+  ],'Open the coffin',['Physician','I see.\n\nWould you excuse me a moment?']],
   ['depth',up,'Oswald','Speak to Oswald beside the open coffin.',[
-    ['Oswald','Right. Who ordered the little sandwiches? And who dug that enormous hole?'],
-    ['Gravedigger','Me, sir. The hole, that is.'],
+    ['Oswald','Who dug that grave?'],
+    ['Gravedigger','I did, sir.'],
     ['Oswald','How deep did you dig?'],
     ['Gravedigger','About six feet.']
   ],'Listen',['Oswald','Oh, you magnificent idiot.\n\nThere. Hear that knocking? Take the ladder. If anybody asks, I was dead when it happened.']],
   ['hole',up,'grave','Climb down into the grave and investigate the knocking.',[
-    ['Below the grave','You climb down between the roots. Beneath your feet is a beautifully polished wooden floor. Somebody has pushed a letter through a crack.'],
+    ['Below the grave','At the foot of the ladder, the shovel is wedged between two floorboards. A folded letter sticks out of the gap.'],
     ['Formal complaint','This is the third time this year.\n\nKindly remove the shovel from our municipal library.']
-  ],'Pull out the shovel and mend the floor',['Below the grave','As the boards slide together, a man in spectacles looks up at you through the gap. His feet are on the ceiling. He carefully turns his newspaper over.']],
+  ],'Pull out the shovel and mend the floor',['Below the grave','You pull the shovel free. Through the gap you catch a glimpse of a man standing upside down among rows of books. Then the boards slide shut.']],
   ['explain',up,'Oswald','Climb out and ask Oswald about the library.',[
     ['Oswald','We share the island. We live in Crescent Bay. The people underneath live in Underhaven. They call themselves Crescent Bay and they call us Underhaven.'],
     ['You','How do you tell which village anybody means?'],
@@ -53,29 +53,39 @@ export const scenes=[
     ['Bartholomew','I invented a spell that reverses the direction in which one falls. Nine days up here and I still haven’t worked out how to undo it.']
   ],'Offer a hand',['Bartholomew','Bring me the plumb bob and the little mirror. I want to see what the spell looks like from your end.']],
   ['weight',up,'plumb','Pick up the brass plumb bob left of the workshop.',[['Workbench','A brass weight swings on a thread. It points straight up.']],'Untie the weight',['Workbench','The weight tugs your hand towards the roof.']],
-  ['mirror',up,'mirror','Collect the mirror on the right of the workshop.',[['Looking glass','In the mirror, Bartholomew is standing on the floor. You’re the one in trouble.']],'Take the mirror',['Looking glass','A line of cramped handwriting runs backwards along the frame.']],
-  ['release',up,'inventor','Help Bartholomew reverse his spell.',[['Bartholomew','Hold the weight beside the mirror. See that line? That’s the inverse! I wrote it on the back of the first spell.\n\nDo stand clear.']],'Reverse the spell',['Bartholomew','Oh, lovely floor. I’ve missed you.\n\nTake my boots to the hollow tree just south of here. Steady the enchantment in the trunk before you turn over. And mind the furniture.']],
+  ['mirror',up,'mirror','Collect the mirror on the right of the workshop.',[['Looking glass','In the mirror, Bartholomew is standing on the floor.']],'Take the mirror',['Looking glass','A line of cramped handwriting runs backwards along the frame.']],
+  ['release',up,'inventor','Help Bartholomew reverse his spell.',[['Bartholomew','Hold the weight beside the mirror. See that line? That’s the inverse! I wrote it on the back of the first spell.\n\nDo stand clear.']],'Reverse the spell',['Bartholomew','Thank you. I was beginning to wonder if anyone would come.\n\nTake my boots to the hollow tree just south of here. Steady the enchantment in the trunk before you turn over.']],
   ['trunk',up,'hollow','Stabilise the boots at the hollow tree south of the workshop.',[['Hollow tree','Your heels pull in opposite directions. Inside the trunk, the roots twist together until you can no longer tell which way they grow.']],'Bring your heels together',['Hollow tree','The pulling stops. Press G or tap ↻ to turn over. Once the boots are steady you can cross from any solid ground.']],
   ['library',down,'Agnes','Find Agnes at the library in the south.',[
-    ['Agnes','Please wipe your feet. I’ve just had the ceiling done. And look. Another shovel.'],
+    ['Agnes','Were you the one who mended the ceiling? Thank you. I’ve had to move those shelves twice this year.'],
     ['You','I’m looking for the master. My father may have visited him.'],
     ['Agnes','Yes, I remember him. Polite fellow. Terrible handwriting. Borrowed three books, returned two.'],
     ['Agnes','If you’re here on his behalf, I should inform you that the outstanding fine is now sufficient to purchase a modest fishing vessel.']
-  ],'Ask what he read',['Agnes','The account of the passage. Hurry. The moths are eating the words. Yesterday there were six chapters. This morning there were three and a rather fat adjective.']],
+  ],'Ask what he read',['Agnes','He spent days reading the old account of the passage. It’s open on my desk. If you can save any of it, please do. The moths got to it last night.']],
   ['moths',down,'folio','Preserve the writing on the library desk.',[['The account of the passage','The paper is intact. The ink is vanishing under the wings of a pale blue moth. In the margin you recognise the peculiar backward curl of your father’s handwriting.']],'Preserve the ink',['Underlined three times','“The entrance may only be opened by agreement between those who dwell above and those who dwell below.”\n\nAgnes sighs. “You’d better see Beatrice, then. We’re at war.”']],
   ['war',down,'Beatrice','Ask Beatrice at Lantern Quay about the war.',[
-    ['Beatrice','Eleven years ago a tree bore one enormous mango. They picked it. We supplied the water. By the time we’d exchanged the first six letters it had rotted.'],
-    ['You','And the casualties?'],
-    ['Beatrice','A great deal of stationery. I have absolutely no interest in that wretched mango. What I am interested in is an admission, in writing, that it was ours.']
-  ],'Ask to see the tree',['Beatrice','Market Hollow. Follow the old irrigation ditch. You’ll find our roots still wet.']],
-  ['roots',down,'mango','Inspect the old mango roots in Market Hollow.',[['The lower tree','Two bands of bark meet in a thick seam. You scratch a small cross beside it.']],'Trace the seam',['The lower tree','The seam winds up through the island. Turn over here to find the other end.']],
-  ['bark',up,'mango','Examine the matching tree near Adaria.',[['The upper tree','Your cross is there. So is a second set of growth rings. Two separate trees have grown together at the roots.']],'Make a rubbing',['The upper tree','The two patterns fit together. You take the rubbing to show Oswald.']],
-  ['ownership',up,'Oswald','Show Oswald how the two trees grew together.',[['Oswald','It grew on my tree.'],['You','And hers. Look where the roots join.'],['Oswald','Well. That is a deeply unsatisfactory answer. She’ll hate it. I accept.']],'Propose a prisoner exchange',['Oswald','They’ve got our chicken. We’ve got their monkey. Or we did. He took the key to his cage and half my desk. Try the western treehouses.']],
+    ['Beatrice','Eleven years ago, a mango came up through the paving stones in Market Hollow. It grew for a week. Then it stopped. It’s been there ever since.'],
+    ['You','Why does Oswald think it belongs to him?'],
+    ['Beatrice','He says it grew in his village. My mother was the one who dug it out of the paving. I was there.'],
+    ['Beatrice','I have absolutely no interest in that wretched mango. What I am interested in is an admission, in writing, that it was ours.']
+  ],'Ask to see it',['Beatrice','Go to Market Hollow. You’ll see where my mother caught the skin with her spade.']],
+  ['roots',down,'mango','Examine the mango in Market Hollow.',[
+    ['Market Hollow','The rounded tip of an enormous mango protrudes from the ground. A pale scar runs down one side and disappears into the soil.']
+  ],'Brush away the soil',['Market Hollow','Even a hand’s breadth below the surface, the fruit is still getting wider. Turn over here to see what lies on the other side.']],
+  ['bark',up,'mango','Inspect the mango near Adaria.',[
+    ['Crescent Bay','A short stem and a pair of leaves grow from the top of the fruit. Near the ground you can just make out a pale line.']
+  ],'Trace the scar',['Crescent Bay','The cut from the spade continues here. You’ve been looking at opposite ends of the same mango.']],
+  ['ownership',up,'Oswald','Tell Oswald what you found on the other side.',[
+    ['Oswald','I remember the morning it appeared. There was a little nick in the skin. I always wondered what made it.'],
+    ['You','Beatrice’s mother caught it with her spade. The bottom half is in their village. The cut runs right through to our side.'],
+    ['Oswald','So it belongs to both of us.'],
+    ['Oswald','I suppose I owe her a letter.']
+  ],'Propose a prisoner exchange',['Oswald','They’ve got our chicken. We’ve got their monkey. Or we did. He took the key to his cage and half my desk. Try the western treehouses.']],
   ['chase',up,'ambassador','Look for the escaped monkey in the western grove.',[['The empty cage','The monkey watches you from a low branch. You take one step. He vanishes over the rail with a bunch of keys.']],'Follow him',['The empty cage','A trail of peel leads east. There’s a basket of fruit under the next treehouse.']],
   ['bait',up,'basket','Take a banana from the basket under the eastern landing.',[['Fruit basket','A small hand reaches out of the leaves. The moment you turn, it disappears.']],'Leave a trail of banana slices',['Fruit basket','You hear the keys jingling back towards the empty cage.']],
   ['seal',up,'ambassador','Wait by the cage for the monkey to come back.',[['The ambassador','He sits down beside you to eat. Among the spoons and stolen keys is a brass seal. The same carved circle as the door in the cliff.']],'Lift the enchantment',['The master’s seal','The brass warms in your hand. The monkey pockets a spoon and climbs onto your shoulder.']],
-  ['parade',down,'Beatrice','Take the monkey to Beatrice at Lantern Quay.',[['Beatrice','Joint ownership. How thoroughly unsatisfactory. Very well. Bring out the prisoner.']], 'Request the Colonel’s release',['Beatrice','Silas has assembled the entire guard by the little red flags. All two of him. Do go and fetch her.']],
-  ['colonel',down,'colonel','Collect the chicken at the red flags beside Beatrice.',[['Silas','By order of the headwoman, the prisoner is hereby restored to the full enjoyment of her civil liberties, including the right to scratch, roost and—'],['Beatrice','She’s trying to climb onto his shoulder, Silas.']],'Call the peace conference',['Beatrice','There she goes. Now you’ve got one on each shoulder. Take them both to the hollow trunk. I’ve put chairs on both floors.']],
+  ['parade',down,'Beatrice','Take the monkey to Beatrice at Lantern Quay.',[['Beatrice','He remembers the cut? Then I believe you. Tell Oswald I’ll sign, provided he does too.']], 'Request the Colonel’s release',['Beatrice','You’ll find Silas and the Colonel by the two red flags.']],
+  ['colonel',down,'colonel','Collect the chicken at the red flags beside Beatrice.',[['Silas','By order of the headwoman, the prisoner is hereby restored to the full enjoyment of her civil liberties, including the right to scratch, roost and—'],['Beatrice','She’s trying to climb onto his shoulder, Silas.']],'Call the peace conference',['Beatrice','Bring them both to the hollow trunk. Oswald’s waiting for us.']],
   ['treaty',down,'hollow','Meet both headmen inside the hollow trunk in the west.',[['Oswald','I won’t conduct negotiations with that woman standing on the ceiling.'],['Beatrice','You are on the ceiling, Oswald.'],['The old treaty','A line appears in both copies. “Only the village above may sign first.” Each signature disappears as soon as it is written.']],'Sign both copies together',['The peace of Crescent Bay','The ink holds. Outside, the first traders cross the trunk. Oswald and Beatrice agree to meet you at the passage.']],
   ['lower',down,'gate','Insert the master’s seal into the southern cliff door.',[['Beatrice','I haven’t stood here since he left. You can still see where he rested his walking stick.']],'Insert the seal',['The lower door','A stone wheel slides forward. You turn it until the two lower carvings glow. Somewhere above, a second wheel turns with it.']],
   ['upper',up,'gate','Turn over and align the upper wheel in the northern cliff.',[['Oswald','The lower marks are already lit. The other two are backwards. Easy now.']],'Turn the wheel in reverse',['The passage','The stone parts a finger’s breadth. Then it stops. Someone is holding it shut from the other side.']],

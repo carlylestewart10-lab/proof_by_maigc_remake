@@ -1,4 +1,3 @@
-import {interior} from '../art/interiors.js';
 import {bootsOn} from '../game/passage.js';
 import {speech} from './speech.js';
 import {types} from '../content/entities.js';
@@ -47,7 +46,6 @@ export function panels(s,map,scene,actions) {
     el('note').textContent=note || '';
     el('later').hidden=!accept || s.task==='woodcutter';
     const button=el('continue');
-    interior(el('interior'),message.room);
     voice.play(message);
     const options=el('choices');
     options.replaceChildren();

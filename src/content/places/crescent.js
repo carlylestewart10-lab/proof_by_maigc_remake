@@ -11,6 +11,7 @@ function cliff(x,y){
 }
 let gy=4;
 while(cliff(gateX,gy)<.75)gy+=.25;
+export const mangoSite={x:96,y:68};
 export const passageSite={x:gateX,y:gy+1.3};
 const clusters=[
   [[38,76],[52,81]],
@@ -70,7 +71,7 @@ export const crescent={
     for(const group of clusters){
       for(const [x,y] of group)patrol(x-2,y+2,x+3,y+2);
     }
-    for(const [x,y,u,v] of [[93,86,87,78],[91,70,98,63],[77,76,64,82],[35,57,43,45],
+    for(const [x,y,u,v] of [[93,86,87,78],[91,70,95,64],[77,76,64,82],[35,57,43,45],
       [61,47,76,43],[103,40,112,37],[117,72,132,79],[162,64,153,52],[139,40,128,40],
       [93,86,105,91],[30,89,23,101],[105,91,117,95]])patrol(x,y,u,v);
     for(const [index,[x,y,u,v]] of [[84,94,90,96],[99,96,104,96],[110,98,115,99]].entries()){
@@ -139,7 +140,7 @@ export const crescent={
     put('plumb',147,62);
     put('mirror',155,62);
     put('hollow',150,69);
-    put('mango',98,66);
+    put('mango',mangoSite.x,mangoSite.y);
     put('ambassador',42,81);
     put('basket',48,86);
     for(const o of objects){

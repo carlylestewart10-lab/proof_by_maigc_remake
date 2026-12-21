@@ -32,12 +32,11 @@ export function passageInteraction(s,o){
   const i=s.passage,step=scenes[i];
   if(step && passageObjective(s).targets?.includes(o.name||o.id)){
     const [key,,,,lines,action,...result]=step;
-    const room=key==='hole'?'grave':key==='treaty'?'trunk':undefined;
     function finish(){
       s.passage=i+1;
       if(key==='release'){s.inventory.boots=1;s.fallTime=0;}
       if(key==='seal')s.inventory.seal=1;
-      return {...sequence(s,result,{note:passageObjective(s).text}),room:key==='voice'?'cave':room};
+      return sequence(s,result,{note:passageObjective(s).text});
     }
     if(key==='treaty'){
       const choices=[
@@ -48,9 +47,9 @@ export function passageInteraction(s,o){
       const negotiate=()=>({...speech(s,lines[2]),choices:choices.map(([label,who,text],j)=>({
         label,next:()=>({...speech(s,[who,text]),action:j===2?'Try again':action,next:j===2?negotiate:finish})
       }))});
-      return {...sequence(s,lines.slice(0,2),{next:negotiate}),room};
+      return sequence(s,lines.slice(0,2),{next:negotiate});
     }
-    return {...sequence(s,lines,{action,next:finish}),room};
+    return sequence(s,lines,{action,next:finish});
   }
   if(o.funeral && asides[o.name])return {title:o.name,speaker:{id:'islander',variant:o.variant},text:asides[o.name]};
   if(o.name==='Oswald')return speech(s,['Oswald',i>=order.treaty?'I’ve been practising my signature.':'If the doctor comes back, tell him I’ve made a full recovery.']);
@@ -59,6 +58,6 @@ export function passageInteraction(s,o){
     return sequence(s,[['Adaria','Ah, you’ve been downstairs. Did you see my sister?'],['You','Which one was she?'],['Adaria','Me.']]);
   }
   if(o.id==='gate'&&doorOpen(s))return s.bay?sequence(s,scenes.at(-1).slice(5)):{title:'The lower door',text:'The lower half of the seal shines in the stone.'};
-  const hints={coffin:'The lid is off. Someone has left half a sandwich inside.',grave:'A faint smell of fried onions rises from the hole.',inventor:'Mind the plumb bob.',folio:'A moth sleeps on the index.',mango:'A carving of a golden mango marks the two trunks.',ambassador:'The lock is on the inside.',hollow:'The trunk hums under your fingers.',basket:'A basket of ripe bananas.',plumb:'The weight points upwards.',mirror:'The writing runs backwards.',colonel:'The Colonel inspects the guard.'};
-  if(hints[o.id])return {title:o.name||'Crescent Bay',text:hints[o.id]};
+  const hints={coffin:'The empty coffin lies beside the grave.',grave:'A ladder leads down between the roots.',inventor:'Mind the plumb bob.',folio:'A moth sleeps on the index.',mango:'The skin is warm to the touch. The rest of the fruit is buried in the earth.',ambassador:'The lock is on the inside.',hollow:'The trunk hums under your fingers.',basket:'A basket of ripe bananas.',plumb:'The weight points upwards.',mirror:'The writing runs backwards.',colonel:'The Colonel inspects the guard.'};
+  if(hints[o.id])return {title:o.name||({mango:'The mango',inventor:'Bartholomew'}[o.id])||(s.bay?'Crescent Bay':'Underhaven'),text:hints[o.id]};
 }

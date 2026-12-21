@@ -47,20 +47,6 @@ export const folio=(o,n)=>sprite(44,42,({box,line,oval})=>{
   for(const x of [-13,1]){box(x,-24,12,8,'#f4d596');line(x+2,-21,x+9,-21,'#926047');}
   if(!n){for(const d of [-1,1])oval(d*4,-32,3,4,'#96f6ff');box(-1,-35,2,7,'#724361');}
 });
-export const mango=(o,n)=>sprite(90,88,({oval,line,box})=>{
-  for(const d of [-1,1]){
-    line(d*33,-4,-d*8,-37,'#462436',10);
-    line(-d*8,-37,d*18,-66,'#5d3531',9);
-    line(d*33,-5,-d*7,-36,'#ad6a3b',4);
-    line(-d*7,-36,d*18,-66,'#b97947',4);
-    for(let i=0;i<6;i++)oval(d*(i*5+2),-66+Math.sin(i*2)*7,12,9,i%2?'#4b9254':'#23593e');
-    oval(d*31,-4,9,3,'#ac7042');
-  }
-  box(-20,-48,40,36,'#472238');box(-18,-46,36,32,'#9a5437');
-  oval(0,-30,13,14,'#a53921');oval(0,-31,11,12,'#f28d2d');oval(-3,-33,7,9,'#ffc343');
-  oval(-6,-36,3,4,'#fff29d');oval(6,-43,6,3,'#9cda5f');
-  if(n){line(-5,-9,4,-3,'#fff8be',2);line(4,-9,-5,-3,'#fff8be',2);}
-});
 export const ambassador=(o,n)=>sprite(62,55,p=>{
   p.box(-22,-6,45,6,'#83472b');p.box(-22,-9,45,3,'#e6a968');
   for(let x=-21;x<=21;x+=7)p.box(x,-27,2,18,'#ad7957');
