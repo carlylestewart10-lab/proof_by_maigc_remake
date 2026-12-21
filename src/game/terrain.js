@@ -30,14 +30,16 @@ export function makeMap(place) {
   const depthField = new Float32Array(cols*(height*scale+1));
   const pathField = new Float32Array(depthField.length);
   for (let i=0; i<depthField.length; i++) {
-    const x = i%cols/scale, y = Math.floor(i/cols)/scale;
+    const u=i%cols/scale,v=Math.floor(i/cols)/scale;
+    const x=place.inverted?width-u:u,y=place.inverted?height-v:v;
     const bend = Math.sin(x*1.3+y)*.18 + Math.cos(y*2.2-x*.69)*.16 + Math.sin(x*5+y*3)*.09;
     depthField[i] = distance(outline,x,y,true) + bend;
     pathField[i] = distance(roads,x,y,false) + bend*.43;
   }
   const index = (x,y) => Math.round(y*scale)*cols + Math.round(x*scale);
   const depth = (x,y) => depthField[index(x,y)] ?? -100;
-  const c=place.clearing;
+  const clearing=place.clearing;
+  const c=clearing&&place.inverted?{...clearing,x:width-clearing.x,y:height-clearing.y}:clearing;
   function path(x,y) {
     const road=pathField[index(x,y)] ?? 100;
     if(!c)return road;

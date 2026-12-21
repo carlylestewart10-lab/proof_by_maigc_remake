@@ -1,3 +1,4 @@
+import {spire,caps,plume} from './roots.js';
 import {bridge,canoe,gate,boatgear} from './jungle.js';
 import {snake} from './wildlife.js';
 import {characterSprite} from './islanders.js';
@@ -11,6 +12,7 @@ import {well, fence, hearth} from './buildings.js';
 import {sprite,surface} from './pixels.js';
 
 export const sprites = {
+  rootHome:spire,rootSpire:spire,glowcaps:caps,plume,
   treehouse,banyan,kapok,palm,fern,broadleaf,bridge,canoe,gate,boatgear,
   snake,
   ...Object.fromEntries(Object.keys(groups.characters).map(id=>[id,characterSprite])),

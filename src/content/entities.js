@@ -25,6 +25,9 @@ export const groups = {
     cow: {name: 'Cow'}
   },
   nature: {
+    rootSpire:{name:'Vault root',solid:true,scenery:true,size:[2.3,1.1]},
+    glowcaps:{name:'Glowcaps',scenery:true},
+    plume:{name:'Cave fern',scenery:true},
     banyan:{name:'Banyan',solid:true,choppable:true,size:[1.3,.8]},
     kapok:{name:'Kapok',solid:true,choppable:true,size:[1.35,.85]},
     palm:{name:'Palm',solid:true,choppable:true,size:[.85,.65]},
@@ -39,6 +42,7 @@ export const groups = {
     barley: {name: 'Barley', gatherable: true, yields: 'grain'}
   },
   structures: {
+    rootHome:{name:'Root dwelling',solid:true,scenery:true,size:[4.5,2.15]},
     treehouse:{name:'Treehouse',solid:true,scenery:true,size:[2,1]},
     boatgear:{name:'Fishing gear',scenery:true},
     canoe:{name:'Dugout canoe',scenery:true},

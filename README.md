@@ -45,6 +45,10 @@ Use your carried raft to sail around the bay by walking into the water, or click
 
 Arrive at the boat landing without a prescribed objective. Speak to any two boatsmen for a hint to explore the jungle, or venture inland independently. The jungle encounter leads to Adaria and two new Propositional Logic proofs: extracting venom and learning a protective spell. At a ladder, hold **W** (or ↑) to climb and **S** (or ↓) to descend; releasing the key stops you. Cross the rope bridges using normal movement. Ordinary villagers draw from 100 unique conversations that never repeat within a chapter, even after reload. Adaria reveals where the master lives. The rootbound passage in the northern cliff stays locked until a later chapter.
 
+## Explore the two groves
+
+Open [the rendering study](grove.html) from the local server or use the offline build `dist/Proof-by-Magic-Groves.html`. Click to walk or use WASD. Press Space or choose **Turn over** to see the corresponding point on the other side. This small pair of maps is separate from the adventure and never reads or writes saves. [Rendering guide](docs/guide.md#rendering-a-paired-destination)
+
 ## Test the proof engine
 
 Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. Select an exercise or choose **New exercise**. The first exercise lets you specialise a universal statement at any of three named objects. Click the first given, press ∀ and choose an object. To try a split proof, choose **6. Pairing**, select each implication goal and press →, then select the conjunction goal and press ∧. Each part opens in its own tab. To repeat a fact, select it and press **Restate**. When the final fact agrees with the current goal, press **Match** to join them. Click **?** for the other controls. Exercises 18–24 introduce Peano arithmetic. Choose **Definition** on a fact or goal, then choose one replacement. Use **Rewrite** with an equality, and **=** to establish an equality of identical terms before matching.
@@ -72,6 +76,9 @@ flowchart TD
     Controls["Game loop and controls"] --> Play
     Play --> State["Player and world state"]
     Map --> Scene["World renderer"]
+    Place --> Environment["Terrain palette, lights and particles"]
+    Environment --> Scene
+    Placement["Seeded plant spacing and paired sites"] --> Place
     State --> Scene
     State <--> Save["Browser save"]
     State --> UI["Inventory, dialogue and tree"]
@@ -121,6 +128,7 @@ flowchart TD
 | Mathematical proof checking | [Kernel](src/verifier/kernel.js) · [Formula syntax](src/verifier/formula.js) · [Terms](src/verifier/terms.js) · [Rewrites](src/verifier/rewrite.js) · [Peano definitions](src/verifier/peano.js) |
 | In-game lessons and tutorials | [Lesson catalogue](src/content/lessons.js) · [Shared editor](src/parchment/view.js) · [Submission verifier](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |
+| Two-sided rendering study | [Maps](src/content/places/grove.js) · [Camera turn](src/art/turn.js) · [Paired sites](src/game/correspondence.js) · [Plant spacing](src/game/growth.js) · [Roots](src/art/roots.js) · [Particles](src/art/air.js) |
 | World graphics and animation | [Scene](src/art/scene.js) · [Sprites](src/art/sprites.js) · [Water](src/art/water.js) · [Light](src/art/light.js) |
 | Controls, panels, inventory and scroll | [Controls](src/ui/controls.js) · [Panels](src/ui/panels.js) · [Pack](src/ui/pack.js) · [Tree](src/ui/tree.js) |
 | Startup, markup and styling | [Game loop](src/main.js) · [HTML](index.html) · [CSS](style.css) · [Shared parchment style](paper.css) |
@@ -129,4 +137,4 @@ flowchart TD
 
 Use any static server at the repository root. With Python 3, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local game](http://127.0.0.1:8000/). Browsers may block the source modules if you open the raw index from disk.
 
-With a recent Node.js, run `node --test` and then `node tools/pack.mjs`. No package installation is needed. The build checks for unused modules and cycles across both entry points. Each output contains only the modules it imports. Edit the source files and rebuild to update it.
+With a recent Node.js, run `node --test` and then `node tools/pack.mjs`. No package installation is needed. The build checks for unused modules and cycles across all three entry points. Each output contains only the modules it imports. Edit the source files and rebuild to update it.

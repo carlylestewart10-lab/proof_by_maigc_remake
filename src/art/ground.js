@@ -10,7 +10,7 @@ const band = (palette,a) => palette[Math.max(0,Math.min(palette.length-1,Math.fl
 const base = noise(81), texture = noise(287);
 
 function colour(map,x,y,r) {
-  const u=x/tile,v=y/tile;
+  const u=x/tile,v=y/tile,palette=map.environment?.ground;
   const wide=base(x/101,y/87),grain=texture(x/7,y/6);
   const fleck=grain*.44 + texture(x/19,y/16)*.7 + (r()-.5)*.25;
   const d=map.depth(u,v) + grain*.062;
@@ -18,20 +18,21 @@ function colour(map,x,y,r) {
   if(rim<=0)return escarpment(x,y,rim,grain);
   if(d<0) {
     const light=texture(x/43,y/25)*.42+wide*.6;
-    return band(sea,7.4 - 3*Math.log(1-d*1.7)+light);
+    return band(palette?.sea||sea,7.4 - 3*Math.log(1-d*1.7)+light);
   }
   if (d<.21) return '#373e40';
-  if (d<.98+fleck*.18) return band(rock,1.25+d*3+fleck);
+  if (d<.98+fleck*.18) return band(palette?.rock||rock,1.25+d*3+fleck);
   const road=map.path(u,v)+fleck*.22;
   const open=Math.max(0,1-Math.hypot(u-map.spawn.x,v-map.spawn.y)/12);
   const tone=3.1+wide*1.55+fleck+base(x/32,y/24)*.86+open*1.35;
   if(road<.97 || d<1.46+fleck*.3) {
-    return band(earth, tone-Math.max(0,(road-.27)*2.85) + (road>2?road*3-4:0));
+    return band(palette?.earth||earth, tone-Math.max(0,(road-.27)*2.85) + (road>2?road*3-4:0));
   }
-  return band(map.turf||turf,tone);
+  return band(palette?.turf||turf,tone);
 }
 
 function undergrowth(g,map,w,h,r) {
+  const colours=map.environment?.ground;
   function b(x,y,a,l,c) {
     g.fillStyle=c;
     g.fillRect(Math.round(x),Math.round(y),a,l);
@@ -52,7 +53,7 @@ function undergrowth(g,map,w,h,r) {
     const high=texture(x/23,y/21)>.08;
     b(x,y,2,1,r()<.5?'#1a292952':'#d3c78146');
     if(!high && r()>.15) continue;
-    const col = base(x/46,y/42)>.24?'#b3a759':'#8a9856';
+    const col = base(x/46,y/42)>.24?(colours?.leaf||'#b3a759'):(colours?.grass||'#8a9856');
     for(let j=-1;j<=1;j++){
       const k=1+Math.floor(r()*(high?5:3));
       b(x+2*j,y-k,1,k+1,'#21342c80');
@@ -62,7 +63,7 @@ function undergrowth(g,map,w,h,r) {
       for(let j=0;j<3;j++){
         const u=x+r()*14,v=y+r()*10;
         b(u,v-3,1,4,'#27342f');
-        b(u,v-4,2,2,j===1?'#d3b570':'#c5b895');
+        b(u,v-4,2,2,colours?.flower||(j===1?'#d3b570':'#c5b895'));
       }
     }
   }

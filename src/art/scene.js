@@ -5,7 +5,8 @@ import {taskSpeaker} from '../game/tasks.js';
 import {types} from '../content/entities.js';
 import {paintGround,tile} from './ground.js';
 import {waterLight} from './water.js';
-import {castShadow,atmosphere,smoke} from './light.js';
+import {airLayer} from './air.js';
+import {castShadow,atmosphere} from './light.js';
 import {spriteLibrary,raft} from './sprites.js';
 
 // Gold marks the next stop. A blue diamond marks the active proof.
@@ -28,7 +29,9 @@ function layers(objects,player) {
 
 export function renderer(canvas,map) {
   const ground=paintGround(map), water=waterLight(map,tile);
-  const library=spriteLibrary(), {light,dusk}=atmosphere(), boat=raft(), beginOcclusion=occlusionLayer();
+  const style=map.environment||{};
+  const air=(style.air||[]).map(layer=>({front:layer.front,paint:airLayer(ground.width,ground.height,layer)}));
+  const library=spriteLibrary(), {emit,dusk}=atmosphere(style), boat=raft(), beginOcclusion=occlusionLayer();
   let left=0,top=0,visible=[],deck;
   const project=(x,y)=>[Math.round(x*tile)-left,Math.round(y*tile)-top];
 
@@ -71,6 +74,7 @@ export function renderer(canvas,map) {
     g.imageSmoothingEnabled=false;
     g.drawImage(ground,left,top,w,h,0,0,w,h);
     water(g,left,top,w,h,t);
+    for(const layer of air)if(!layer.front)layer.paint(g,left,top,w,h,t);
 
     const world=s.bay?.hunter?[...map.objects,s.bay.hunter]:map.objects;
     const objects=world.filter(o=>!s.removed.has(o.uid) &&
@@ -78,34 +82,31 @@ export function renderer(canvas,map) {
     visible=layers(objects,{...player,id:'player',deck:s.deck||s.climb}).map(o=>{
       const art=library(o,s,t);
       const [X,Y]=project(o.x,o.y);
+      return {o,art,X,Y};
+    });
+    if(style.lights)for(const entry of visible)emit(g,entry,t,'ground');
+    g.globalAlpha=style.shadow??1;
+    for(const {o,art,X,Y} of visible){
       if(!o.deck){
         if(!art.shadow)art.shadow=castShadow(art);
         g.drawImage(art.shadow,X-(art.image.width>>1),Y-1);
       }
-      return {o,art,X,Y};
-    });
+    }
+    g.globalAlpha=1;
     const hero=visible.find(({o})=>o.id==='player'),pass=beginOcclusion(g);
     let foreground=false;
     for(const entry of visible) {
       const {o,art,X,Y}=entry,{image}=art;
-      if(o.id==='gate')light(g,X,Y-81,27,t);
-      if(o.id==='fire')light(g,X,Y-5,69,t);
-      if(o.id==='player' && map.water(o.x,o.y))g.drawImage(boat,X-19,Y-15);
       entry.faded=foreground&&obscures(hero,entry);
+      emit(g,entry,t,'back');
+      if(o.id==='player' && map.water(o.x,o.y))g.drawImage(boat,X-19,Y-15);
       pass.sprite(image,X-(image.width>>1),Y-image.height,entry.faded);
       if(o.id==='player')foreground=true;
-      if(o.id==='treehouse'){
-        for(const d of [-1,1])light(g,X+d*43,Y-113,24,t+o.x);
-      }
-      if(o.id==='tent')light(g,X+31,Y-11,32,t);
-      if(o.id==='fire'){
-        light(g,X,Y-11,28,t);
-        smoke(g,X,Y-18,t);
-      }
-      if(o.id==='lodge')smoke(g,X,Y-55,t+o.x);
+      emit(g,entry,t,'front');
     }
     pass.finish();
     dusk(g,w,h);
+    for(const layer of air)if(layer.front)layer.paint(g,left,top,w,h,t);
     if(s.bay?.poisoned){
       const [x,y]=project(player.x,player.y);
       for(let i=0;i<3;i++){

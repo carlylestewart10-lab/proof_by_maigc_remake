@@ -80,6 +80,16 @@ Earlier v3 saves retain their gear and proof credits. Legacy free-text drafts ca
 
 The [destination](../src/content/places/greyhaven.js) tags broken rails with Mara’s entity ID. The [sprite cache](../src/art/sprites.js) uses her completion state to draw the mended fence in both views.
 
+## Rendering a paired destination
+
+Use [the two groves](../src/content/places/grove.js) as a small working example. The [study controller](../src/grove.js) holds two small maps in memory for instant switching. The adventure still loads a single destination. A full-size chapter can capture a frame, load the other side and then animate between the two frames.
+
+- Keep coast and path coordinates in the surface frame. Set `inverted: true` on an equally sized underside to rotate those fields and their noise by 180°. Both maps draw upright. Use [opposite](../src/game/correspondence.js) for world positions and `pairedSites` for named points. A site may specify its own `underside` coordinates. Place objects in local coordinates. Check the destination footprint with `canStand` before landing. Authored cliff functions and gardens use local coordinates.
+- [Plant spacing](../src/game/growth.js) takes a candidate generator and planting callback. Return `{x,y,gap}` in tiles or skip a candidate. The resulting `crowded` query also protects the trunks while filling the understory. Use the same seeds and exclusion zones for linked trees, separate seeds for decorative plants.
+- Configure each place’s `environment`. The optional `ground` object sets sea, rock, earth and turf ramps from dark to light, plus grass, leaf and flower colours. The existing terrain canvas is painted once. `shadow` scales the cached silhouette opacity. `tint`, `edge` and `shade` control the wash and vignette.
+- [Lights](../src/art/light.js) are arrays keyed by entity ID. Each entry has a pixel radius `r`, optional RGB triplet, strength, pulse speed and pixel offsets `x,y` from the bottom centre. Use `ground:true` for light below shadows, `behind:true` for light just behind its owner, or neither for a visible source on its face. Set `pulse:0` for steady lamps. The glow texture is shared per colour. A faded object loses its face and back glows.
+- Each [air layer](../src/art/air.js) has a seed, approximate spacing in pixels, drift multiplier, colour and size. Set `front:true` for bright foreground insects. Otherwise the particles pass behind scenery. Use the [turn painter](../src/art/turn.js) with progress from zero to one, direction ±1 and the reduced-motion preference. Freeze walking and clicks until the new camera is active.
+
 ## Before a change ships
 
 - Trace the action through its input, game rule, persistent state and visible result. Remove obsolete paths and catalogue rows in the same change.

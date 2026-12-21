@@ -23,6 +23,7 @@ await mkdir('dist',{recursive:true});
 const preview=process.argv.includes('--crescent');
 for(const [entry,html,cssFile,out] of [
   ['src/main.js','index.html','style.css',preview?'Proof-by-Magic-Crescent':'Proof-by-Magic'],
+  ['src/grove.js','grove.html','grove.css','Proof-by-Magic-Groves'],
   ['src/parchment/main.js','parchment.html','parchment.css','Proof-Parchment']
 ]){
   imports={};

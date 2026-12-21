@@ -1,3 +1,4 @@
+import {plantSpaced} from '../../game/growth.js';
 import {islanders,boatCrew} from '../characters.js';
 import {rng,noise} from '../../random.js';
 
@@ -36,7 +37,7 @@ export const crescent={
   arrivalConsumes:['biscuits'],
   itemNotes:{fibre:'Gather tough stems from ferns and leafy thickets in the jungle.'},
   encounterArea:(x,y)=>y<84+5*growth(x/14,y/16),
-  turf:['#172f2c','#234438','#32583e','#426847','#52764b','#638550','#809254'],
+  environment:{ground:{turf:['#172f2c','#234438','#32583e','#426847','#52764b','#638550','#809254']}},
   populate({put,objects,depth,path}){
     const r=rng(484);
     let resident=0,bridge=0;
@@ -98,22 +99,22 @@ export const crescent={
       return cliff(x,y)>1.4 && depth(x,y)>1.8 && Math.hypot(x-gate.x,y-gate.y)>5;
     }
     // Seeded canopy placement, with density changing gradually across the map.
-    const trees=[];
-    for(let i=0;i<14000;i++){
+    const {plants:trees,crowded}=plantSpaced(14000,()=>{
       const x=5+r()*182,y=8+r()*117;
-      if(!land(x,y)||path(x,y)<1.9||nearPatrol(x,y,1.65))continue;
-      if(homes.some(([a,b])=>Math.abs(x-a)<4.8 && y>b-7 && y<b+4))continue;
-      if(open(x,y)||trees.some(o=>Math.hypot(o.x-x,o.y-y)<2.85+growth(x/12,y/12)*.45))continue;
+      if(!land(x,y)||path(x,y)<1.9||nearPatrol(x,y,1.65)||open(x,y))return;
+      if(homes.some(([a,b])=>Math.abs(x-a)<4.8 && y>b-7 && y<b+4))return;
+      return {x,y,gap:2.85+growth(x/12,y/12)*.45};
+    },(x,y)=>{
       const f=r(),id=f<.39?'banyan':f<.71?'kapok':'palm';
-      trees.push(put(id,x,y,Math.floor(r()*12)));
-    }
+      return put(id,x,y,Math.floor(r()*12));
+    });
     // Fill the understory separately from the trees. Solid leafy thickets
     // constrain movement, while ferns fill gaps; paths and patrols stay clear.
     for(let v=8;v<125;v+=1.7)for(let u=5;u<187;u+=1.7){
       const x=u+(r()-.5)*1.5,y=v+(r()-.5)*1.5;
       if(!land(x,y)||path(x,y)<1.47||nearPatrol(x,y,1.55))continue;
       if(homes.some(([a,b])=>Math.abs(x-a)<2.6 && y>b-2 && y<b+2.6))continue;
-      if(trees.some(o=>Math.hypot(o.x-x,o.y-y)<.76))continue;
+      if(crowded(x,y,.76))continue;
       const field=open(x,y);
       if(r()<(field?.84:.08))continue;
       const id=field||r()<.46?'fern':'broadleaf';
