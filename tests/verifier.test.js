@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {exercises} from '../src/parchment/exercises.js';
+import {start,step} from '../src/verifier/editor.js';
+import {verify,inspect} from '../src/verifier/kernel.js';
+import {print,same,parse,language,specialise} from '../src/verifier/formula.js';
+
+const intro={type:'intro'},close={type:'close'};
+const given=index=>({type:'given',index}), assume=text=>({type:'assume',text});
+const use=(type,...refs)=>({type,refs});
+const split=r=>use('split',r),copy=r=>use('copy',r),apply=r=>use('apply',r);
+const instance=(r,object)=>({...use('specialise',r),object});
+const pair=(a,b)=>use('pair',a,b),mp=(a,b)=>use('mp',a,b);
+const solve=(problem,...steps)=>steps.reduce((s,action)=>step(problem,s,action),start(problem));
+const solutions=[
+  [given(0),instance(1,'b'),given(1),mp(2,3)],
+  [intro],
+  [intro,intro,copy(1)],
+  [intro,split(1)],
+  [intro,split(1),pair(3,2)],
+  [intro,intro,pair(1,2)],
+  [intro,given(1),apply(2),given(0),mp(3,1)],
+  [intro,split(1),intro,given(1),apply(4),given(0),mp(2,5),given(2),mp(8,3)],
+  [intro,intro,intro,mp(1,3),mp(2,4)],
+  [intro,split(1),split(3),pair(2,4),pair(6,5)],
+  [intro,intro,split(2),mp(1,3),mp(5,4)],
+  [intro,intro,intro,pair(2,3),mp(1,4)],
+  [intro,intro,intro,intro,mp(1,3),mp(2,3)],
+  [given(0),intro,{type:'swap'},instance(1,'c'),instance(1,'a')],
+  [given(0),instance(1,'b'),instance(2,'a')],
+  [intro,given(0),instance(2,'u'),apply(3),given(1),instance(4,'u')],
+  [intro,intro,split(2),pair(4,3)]
+];
+assert.equal(solutions.length,exercises.length);
+for(const [i,p] of exercises.entries()){
+  test('Parchment · '+p.name,()=>{
+    const s=solve(p,...solutions[i]);
+    assert.deepEqual(s.pending,[]);
+    assert.equal(s.done,true);
+    const proof=JSON.parse(JSON.stringify(s.lines));
+    assert.equal(verify(p,proof).accepted,true);
+    proof.at(-1).text='FalseConclusion';
+    assert.equal(verify(p,proof).accepted,false);
+  });
+}
+test('the same universal premise may be used repeatedly for any named object',()=>{
+  const p=exercises[0],s=solve(p,given(0),instance(1,'a'),instance(1,'c'),instance(1,'b'));
+  assert.deepEqual(s.lines.slice(1).map(l=>l.text),['P(a) → Q(a)','P(c) → Q(c)','P(b) → Q(b)']);
+  assert.throws(()=>step(p,s,instance(1,'d')));
+  assert.equal(s.lines.length,4);
+  assert.equal(verify(p,s.lines).accepted,false);
+});
+test('manual brackets nest and close over the final fact, with no sibling leakage',()=>{
+  const p=exercises[2];
+  const s=solve(p,assume('P'),assume('Q'),copy(1),close,close);
+  assert.ok(s.done);
+  assert.deepEqual(s.lines.slice(-2).map(l=>l.start),[2,1]);
+  const t=solve(p,assume('P'),close,assume('Q'));
+  assert.throws(()=>step(p,t,copy(1)),/closed bracket/);
+  assert.equal(verify(p,[...t.lines,{rule:'copy',refs:[1],text:'P'}]).accepted,false);
+  assert.ok(!verify({givens:[],goal:'P'},[{rule:'assume',text:'P'}]).accepted);
+});
+test('backward obligations cannot serve as premises',()=>{
+  const p=exercises[6],s=solve(p,intro,given(1),apply(2));
+  assert.equal(s.goal,'Q');
+  assert.deepEqual([...inspect(p,s.lines).facts.keys()],[1,2]);
+  assert.throws(()=>step(p,s,copy(3)));
+  assert.throws(()=>step(p,s,mp(1,2)));
+});
+test('a universal binder avoids capturing a named object and ignores bound spelling',()=>{
+  const lang=language(['y']);
+  const x=specialise(parse('forall x. forall y. R(x,y)',lang),'y');
+  assert.ok(same(x,parse('∀z R(y,z)',lang)));
+  assert.ok(same(x,parse(print(x),lang)));
+  assert.ok(!same(x,parse('∀z R(z,z)',lang)));
+  assert.throws(()=>parse('R(y)',lang));
+  assert.throws(()=>parse('R(z,y)',lang));
+  assert.throws(()=>parse('P ∧'));
+});
+test('the kernel rejects a fixed object as arbitrary, a forged premise, and a leaked local name',()=>{
+  const p={objects:['a'],givens:['P(a)'],goal:'∀x P(x)'};
+  const forged=[{rule:'let',object:'a'},{rule:'given',text:'P(a)',index:0},{rule:'∀I',text:p.goal,start:1}];
+  assert.ok(!verify(p,forged).accepted);
+  forged[0].object='u';forged[1].text='P(u)';
+  assert.ok(!verify(p,forged).accepted);
+  const q={objects:[],givens:['∀x R(x,x)'],goal:'∀x R(x,x)'};
+  assert.throws(()=>inspect(q,[{rule:'let',object:'u'},{rule:'given',text:q.goal,index:0},
+    {rule:'∀E',object:'u',refs:[2],text:'R(u,u)'},{rule:'∀I',start:1,text:'∀x R(x,u)'}]),/available object/);
+});

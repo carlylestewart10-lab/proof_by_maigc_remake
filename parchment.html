@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof by Magic · The Parchment</title>
+<link rel="stylesheet" href="parchment.css">
+</head>
+<body>
+<canvas id="night" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <div class="brand"><canvas id="book" width="26" height="22" aria-hidden="true"></canvas>Proof by Magic</div>
+    <div class="tools">
+      <select id="lesson" aria-label="Choose an exercise"></select>
+      <button id="help" title="How to play" aria-label="How to play">?</button>
+    </div>
+  </header>
+  <article>
+    <div class="rod" aria-hidden="true"></div>
+    <div class="paper">
+      <div id="statement">
+        <div class="caption"><span id="heading">Given</span><i></i><span id="count"></span></div>
+        <div id="givens"></div>
+      </div>
+      <div id="proof" aria-label="Proof lines"></div>
+      <div id="foot">
+        <button id="undo" title="Undo (Ctrl Z)">↶ Undo</button>
+        <button id="redo" title="Redo (Ctrl Shift Z)">↷ Redo</button>
+        <button id="restart">Restart</button>
+      </div>
+    </div>
+    <div class="rod bottom" aria-hidden="true"></div>
+  </article>
+  <section id="desk">
+    <div id="hint" role="status"></div>
+    <div id="choices" hidden></div>
+    <div id="bar">
+      <div class="rules">
+        <button id="imp" class="spell" title="Implication">→</button>
+        <button id="and" class="spell" title="Conjunction">∧</button>
+        <button id="all" class="spell" title="Universal quantifier">∀</button>
+        <button id="copy">Restate</button>
+      </div>
+      <form id="assume"><input id="formula" autocomplete="off" spellcheck="false" aria-label="Temporary assumption" placeholder="P, P &amp; Q, P -&gt; Q …" maxlength="180"><button>Assume</button></form>
+    </div>
+    <button id="next" hidden>Next exercise →</button>
+  </section>
+</main>
+<dialog id="guide">
+  <h2>Writing a proof</h2>
+  <p>Click a given to write it on the parchment. Dark lines are facts you can use. The green line is your current goal. A matching fact fills the gap.</p>
+  <p><b>→ &nbsp; Implication</b><br>Select an implication and its premise, then press →. To work backwards, select the implication and the green goal instead. Press → on an implication goal to open a bracket.</p>
+  <p><b>∧ &nbsp; Conjunction</b><br>Select one conjunction to split it or two facts to join in click order. Split a goal to prove its parts separately. Click the second part to work on it first.</p>
+  <p><b>∀ &nbsp; For every object</b><br>Select a universal fact and press ∀. Choose any offered object. On a universal goal, ∀ introduces a fresh arbitrary object inside a bracket.</p>
+  <p><b>Assume</b> opens a temporary bracket. Type a formula using <code>&amp;</code>, <code>-&gt;</code> or <code>forall x. P(x)</code>. Clear your selection and press → to close the bracket with its last fact. Goal-directed brackets close automatically.</p>
+  <p>Click an earlier matching line to use it again. Click a selection twice to clear it, or press Esc. Use Undo to try a different approach.</p>
+  <form method="dialog"><button>Back to the parchment</button></form>
+</dialog>
+<dialog id="custom">
+  <form id="create">
+    <h2>New exercise</h2>
+    <label>Objects, separated by commas<input id="names" value="a, b, c" maxlength="100"></label>
+    <label>Givens, one per line<textarea id="premises" rows="4" maxlength="1200">forall x. P(x) -> Q(x)
+P(a)</textarea></label>
+    <label>Goal<input id="target" value="Q(a)" required maxlength="180"></label>
+    <p>Use capital letters for statements and predicates. Write <code>&amp;</code> for ∧, <code>-&gt;</code> for → and <code>forall x.</code> for ∀x.</p>
+    <p id="error" role="alert"></p>
+    <button type="button" id="cancel">Cancel</button> <button>Begin proof</button>
+  </form>
+</dialog>
+<script type="module" src="src/parchment/main.js"></script>
+</body>
+</html>

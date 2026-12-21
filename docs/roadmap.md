@@ -10,6 +10,8 @@ Each of the seven proofs grants 5% in Propositional Logic. Seven Greyhaven proof
 
 Crescent Bay is a 192 × 132 exploration map with a coastal landing, boatsmen, dense jungle with several tree species and three snakes, six clearings with 14 treehouses and eight traversable bridges. Movement-controlled ladders connect separate walking levels. Villagers patrol on the ground and across elevated bridges. Talking to two boatsmen provides an optional hint. First entry into the jungle triggers a pursuing snake and a healer referral. Adaria teaches poison extraction and venom protection, raising Propositional Logic from 35% to 45% after a normal Greyhaven departure. She reveals the master’s cave; the cliff passage remains sealed for a later chapter. Greyhaven and Crescent Bay load separately.
 
+The standalone [proof parchment](../parchment.html) tests implication, conjunction, explicit universal specialisation and universal introduction. It has its own exercises and an independent proof checker.
+
 ## Questions for playtesting
 
 - Can a new player find Georg and Bram and understand the empty bar after Georg hands over the primer?

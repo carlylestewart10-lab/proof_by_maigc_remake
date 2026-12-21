@@ -3,7 +3,7 @@
 import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
 import {posix} from 'node:path';
 
-const imports={};
+let imports;
 async function embed(file,parents=[]) {
   if(imports[file])return;
   if(parents.includes(file))throw Error('Circular dependency: '+[...parents,file].join(' -> '));
@@ -18,19 +18,26 @@ async function embed(file,parents=[]) {
   for(const child of children)await embed(child,[...parents,file]);
   imports[file]='data:text/javascript;base64,'+Buffer.from(code).toString('base64');
 }
-await embed('src/main.js');
-const files=await readdir('src',{recursive:true});
-const orphans=files.filter(f=>f.endsWith('.js') && !imports['src/'+f.replaceAll('\\','/')]);
-if(orphans.length)throw Error('Unused source modules: '+orphans.join(', '));
-
-const css=await readFile('style.css','utf8');
-const preview=process.argv.includes('--crescent');
-const page=(await readFile('index.html','utf8'))
-  .replace('<body>',preview?'<body data-start="crescent">':'<body>')
-  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
-  .replace('<script type="module" src="src/main.js"></script>',()=>
-    '<script type="importmap">'+JSON.stringify({imports})+'</script>\n  <script type="module">import "src/main.js"</script>');
-if(!page.includes('type="importmap"') || !page.includes('<style>'))throw Error('Missing HTML entry point');
+const reachable=new Set();
 await mkdir('dist',{recursive:true});
-await writeFile(preview?'dist/Proof-by-Magic-Crescent.html':'dist/Proof-by-Magic.html',page);
-console.log('Built '+Object.keys(imports).length+' modules, '+Buffer.byteLength(page)+' bytes');
+const preview=process.argv.includes('--crescent');
+for(const [entry,html,cssFile,out] of [
+  ['src/main.js','index.html','style.css',preview?'Proof-by-Magic-Crescent':'Proof-by-Magic'],
+  ['src/parchment/main.js','parchment.html','parchment.css','Proof-Parchment']
+]){
+  imports={};
+  await embed(entry);
+  for(const name of Object.keys(imports))reachable.add(name);
+  const css=await readFile(cssFile,'utf8');
+  const page=(await readFile(html,'utf8'))
+    .replace('<body>',preview&&html==='index.html'?'<body data-start="crescent">':'<body>')
+    .replace(`<link rel="stylesheet" href="${cssFile}">`,()=>'<style>'+css+'</style>')
+    .replace(`<script type="module" src="${entry}"></script>`,()=>
+      '<script type="importmap">'+JSON.stringify({imports})+'</script>\n  <script type="module">import "'+entry+'"</script>');
+  if(!page.includes('type="importmap"') || !page.includes('<style>'))throw Error('Missing HTML entry point');
+  await writeFile('dist/'+out+'.html',page);
+  console.log(out+' — '+Object.keys(imports).length+' modules, '+Buffer.byteLength(page)+' bytes');
+}
+const files=await readdir('src',{recursive:true});
+const orphans=files.filter(f=>f.endsWith('.js') && !reachable.has('src/'+f.replaceAll('\\','/')));
+if(orphans.length)throw Error('Unused source modules: '+orphans.join(', '));

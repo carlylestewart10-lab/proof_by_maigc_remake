@@ -85,3 +85,14 @@ The [destination](../src/content/places/greyhaven.js) tags broken rails with Mar
 - Trace the action through its input, game rule, persistent state and visible result. Remove obsolete paths and catalogue rows in the same change.
 - Use static relative imports. Run `node --test` and `node tools/pack.mjs`. The packer reports unreachable JavaScript modules and circular dependencies. These checks cannot spot every unused line within a module.
 - Open the standalone game and try the changed interaction. Check saving, resuming and the smaller screen layout. Keep the README diagram and file index current.
+
+## Proof engine
+
+The [parchment](../parchment.html) is a separate client of the browser-independent JavaScript modules in `src/verifier/`. To try a new level, add a statement to [exercises](../src/parchment/exercises.js) or use **New exercise** in the test page. Work persists across exercise switches for the current page session.
+
+- [Formula](../src/verifier/formula.js) parses a single-sorted language with propositions, predicates, named objects, ∧, → and ∀. Each predicate takes a fixed number of arguments. Bound arguments store their distance from the binding quantifier. This lets the engine compare formulas up to renaming and avoid variable capture. A dot after a quantifier extends its scope to the right. Without a dot it binds the next atom, quantifier or parenthesised formula.
+- [Editor](../src/verifier/editor.js) creates snapshots with `start(problem)` and `step(problem, snapshot, action)`. Lines carry evidence. The active goal and pending inferences describe the unfinished part of the proof. A typed assumption suspends the previous goal until the player discharges it. Splitting a conjunction allows either part first.
+- [Kernel](../src/verifier/kernel.js) replays the evidence in sequence. It checks availability by line number inside nested scopes. A universal introduction requires a fresh local object. Universal elimination uses the object explicitly selected by the player. A closed scope removes its local facts and objects.
+- [Interface](../src/parchment/main.js) owns selection, undo history, help and rendering. It uses the same modules as the [tests](../tests/verifier.test.js).
+
+For game integration, resolve a trusted problem `{objects, givens, goal}` from the level ID, then call `verify(problem, snapshot.lines)`. The result is `{accepted, message?}`. Never take a problem definition or a completion flag from a submitted proof. The current adventure continues to use [practice mode](../src/verifier/check.js) until its levels have assigned statements.

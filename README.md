@@ -45,6 +45,12 @@ Use your carried raft to sail around the bay by walking into the water, or click
 
 Arrive at the boat landing without a prescribed objective. Speak to any two boatsmen for a hint to explore the jungle, or venture inland independently. The jungle encounter leads to Adaria and two new Propositional Logic proofs: extracting venom and learning a protective spell. At a ladder, hold **W** (or ↑) to climb and **S** (or ↓) to descend; releasing the key stops you. Cross the rope bridges using normal movement. Ordinary villagers draw from 100 unique conversations that never repeat within a chapter, even after reload. Adaria reveals where the master lives. The rootbound passage in the northern cliff stays locked until a later chapter.
 
+## Test the proof engine
+
+Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. Select an exercise or choose **New exercise**. The first exercise lets you specialise a universal statement at any of three named objects. Click the first given, press ∀ and choose an object. Click **?** for the other controls.
+
+[The engine](docs/guide.md#proof-engine) supports implication, conjunction and universal quantification. The adventure still uses practice mode. The test page has no access to game saves.
+
 ## Architecture
 
 **Part A** runs the game and decides what a recorded proof unlocks. **Part B** receives a statement and proof and returns a decision with feedback. The diagram shows the main flow of data.
@@ -108,7 +114,9 @@ flowchart TD
 | Objectives, diamonds, task availability and sailing | [Journey](src/game/journey.js) |
 | Item descriptions, recipes, resource collection and rewards | [Inventory](src/game/inventory.js) · [Catalogue](src/content/entities.js) · [Item icons](src/art/icons.js) |
 | Vertices, weights, prerequisites and recording | [Proficiency](src/content/proficiencies.js) · [Submissions](src/game/spells.js) |
-| What qualifies as a valid proof | [Verifier](src/verifier/check.js) |
+| Parchment prototype | [Interface](src/parchment/main.js) · [Exercises](src/parchment/exercises.js) · [Proof editing](src/verifier/editor.js) |
+| Mathematical proof checking | [Kernel](src/verifier/kernel.js) · [Formula syntax](src/verifier/formula.js) |
+| Game practice mode | [Temporary checker](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |
 | World graphics and animation | [Scene](src/art/scene.js) · [Sprites](src/art/sprites.js) · [Water](src/art/water.js) · [Light](src/art/light.js) |
 | Controls, panels, inventory and scroll | [Controls](src/ui/controls.js) · [Panels](src/ui/panels.js) · [Pack](src/ui/pack.js) · [Tree](src/ui/tree.js) |
@@ -118,4 +126,4 @@ flowchart TD
 
 Use any static server at the repository root. With Python 3, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local game](http://127.0.0.1:8000/). Browsers may block the source modules if you open the raw index from disk.
 
-With a recent Node.js, run `node --test` and then `node tools/pack.mjs`. No package installation is needed. The build follows imports from the game loop, checks for unused modules and cycles, then writes a self-contained file to `dist/Proof-by-Magic.html`. Edit the source files and rebuild to update it.
+With a recent Node.js, run `node --test` and then `node tools/pack.mjs`. No package installation is needed. The build checks for unused modules and cycles across both entry points. Each output contains only the modules it imports. Edit the source files and rebuild to update it.
