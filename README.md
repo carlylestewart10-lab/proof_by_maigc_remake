@@ -59,9 +59,11 @@ Open [the rendering study](grove.html) from the local server or use the offline 
 
 ## Test the proof engine
 
-Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. Select an exercise or choose **New exercise**. The first exercise lets you specialise a universal statement at any of three named objects. Click the first given, press ∀ and choose an object. To try a split proof, choose **6. Pairing**, select each implication goal and press →, then select the conjunction goal and press ∧. Each part opens in its own tab. To repeat a fact, select it and press **Restate**. When the final fact agrees with the current goal, press **Match** to join them. Click **?** for the other controls. Exercises 18–24 introduce Peano arithmetic. Choose **Definition** on a fact or goal, then choose one replacement. Use **Rewrite** with an equality, and **=** to establish an equality of identical terms before matching.
+Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. The viewer opens on **Level 8**. Levels 8–20 cover disjunction, cases, negation and contradiction. Select a written disjunction and press ∨ to open case tabs, or select a disjunction goal and press ∨ to choose a side.
 
-[The engine](docs/guide.md#proof-engine) supports implication, conjunction, universal quantification, equality and the elementary recursive definitions of Peano arithmetic. The adventure uses the same editor and verifier, with its own introductory exercises. The test page has no access to game saves.
+The original exercises follow the levels in the menu. Select one or choose **New exercise**. Exercise 1 lets you specialise a universal statement at any of three named objects. Click the first given, press ∀ and choose an object. To try a split proof, choose **6. Pairing**, select each implication goal and press →, then select the conjunction goal and press ∧. Each part opens in its own tab. To repeat a fact, select it and press **Restate**. When the final fact agrees with the current goal, press **Match** to join them. Click **?** for the other controls. Exercises 18–24 introduce Peano arithmetic. Choose **Definition** on a fact or goal, then choose one replacement. Use **Rewrite** with an equality, and **=** to establish an equality of identical terms before matching.
+
+[The engine](docs/guide.md#proof-engine) supports implication, conjunction, disjunction, negation, contradiction, universal quantification, equality and the elementary recursive definitions of Peano arithmetic. The adventure uses the same editor and verifier, with its own introductory exercises. The test page has no access to game saves.
 
 ## Architecture
 

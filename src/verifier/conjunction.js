@@ -9,7 +9,7 @@ export function conjunction(goal,left,right,base){
 
 export function switchPart(state,index){
   const frame=state.pending[index];
-  if(frame?.kind!=='∧I')throw Error('Choose an open conjunction.');
+  if(!frame?.parts)throw Error('Choose an open branch.');
   const next=frame.other;
   frame.other={
     lines:state.lines.splice(frame.base),pending:state.pending.splice(index+1),

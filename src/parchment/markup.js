@@ -12,6 +12,9 @@ export const markup=`
         <div class="rules">
           <button id="ed-imp" class="spell" title="Implication" aria-label="Implication">→</button>
           <button id="ed-and" class="spell" title="Conjunction" aria-label="Conjunction">∧</button>
+          <button id="ed-or" class="spell" title="Disjunction">∨</button>
+          <button id="ed-not" class="spell" title="Negation">¬</button>
+          <button id="ed-bottom" class="spell" title="Contradiction">⊥</button>
           <button id="ed-all" class="spell" title="Universal quantifier" aria-label="Universal quantifier">∀</button>
         </div>
         <div id="ed-arithmetic" hidden>

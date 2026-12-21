@@ -1,6 +1,6 @@
 import {start,step} from '../verifier/editor.js';
 import {inspect} from '../verifier/kernel.js';
-import {parse,print,same,specialise,instances} from '../verifier/formula.js';
+import {absurd,negative,parse,print,same,specialise,instances} from '../verifier/formula.js';
 import {drawProof,animateMatch,animateEdit} from './proof.js';
 import {definitionChoices,rewriteChoices,isReflexive} from '../verifier/rewrite.js';
 
@@ -53,6 +53,15 @@ function help(){
   if(current()?.complete)return 'This part is proved. Select the unfinished tab to continue.';
   if(canMatch())return problem.actions&&!problem.remindMatch?'The two statements agree.':'Press Match to join the two expressions.';
   const [a,b]=selected.map(r=>context.facts.get(r)),goal=active();
+  if(problem.level){
+    if(manual())return 'Select the last line and press → to close this assumption. If it is ⊥ you can also press ¬.';
+    if(b&&((negative(a)&&same(a.left,b))||(negative(b)&&same(b.left,a))))return 'Press ¬ to derive a contradiction.';
+    if(a&&onGoal&&negative(a)&&absurd(goal))return 'Press ¬ to work backwards.';
+    if(a?.op==='∨'&&problem.level>=10)return 'Press ∨ to consider both cases.';
+    if(onGoal&&negative(goal))return 'Press ¬ to assume '+print(goal.left)+'.';
+    if(onGoal&&goal.op==='∨')return 'Press ∨ to choose a side.';
+    return problem.tip;
+  }
   if(problem.actions){
     const method=problem.actions;
     if(problem.openFirst){
@@ -122,7 +131,7 @@ function run(type,fields={}){
   try{
     const action={type,refs:type==='match'?[]:[...selected],...fields};
     const next=advance(problem,s,action);
-    const keep=autoSelectGivens&&type==='given'&&!same(context.givens[fields.index],active());
+    const keep=!problem.level&&autoSelectGivens&&type==='given'&&!same(context.givens[fields.index],active());
     const previous=selected,before=s;
     const commit=()=>{
       setState(next,action);
@@ -151,6 +160,51 @@ function selectLine(n){
     if(selected.length===2)onGoal=false;
   }
   render();
+}
+function options(message,items,input=false){
+  const list=el('choices');list.replaceChildren();
+  const field=make('input','');
+  if(input){
+    field.placeholder='Statement';field.maxLength=1200;
+    field.setAttribute('aria-label',message);
+    list.append(field);
+  }
+  for(const [text,act] of items){
+    const button=make('button','choice-formula',text);
+    button.onclick=()=>act(field.value.trim());list.append(button);
+  }
+  const cancel=make('button','','Cancel');
+  cancel.onclick=()=>{list.hidden=true;status(help());};
+  list.append(cancel);list.hidden=false;status(message);
+  if(input)field.focus();
+  list.scrollIntoView({block:'nearest'});
+}
+function logicRule(op){
+  const goal=active(),[a,b]=selected.map(n=>context.facts.get(n));
+  el('choices').hidden=true;
+  const error=text=>status(text,true);
+  if(op==='∨'){
+    if(onGoal&&goal?.op==='∨')return options('Choose one side to prove.',
+      [goal.left,goal.right].map((f,side)=>[print(f),()=>run('choose',{side,refs:[]})]));
+    if(!a||b||onGoal)return error('Select one fact or a disjunction goal.');
+    if(a.op==='∨'&&!manual())return run('cases');
+    return options('Enter the other statement and choose the order.',[
+      [print(a)+' ∨ …',text=>run('either',{text,side:0})],
+      ['… ∨ '+print(a),text=>run('either',{text,side:1})]
+    ],true);
+  }
+  if(op==='¬'){
+    if(b&&(negative(a)||negative(b)))return run('mp');
+    if(onGoal&&negative(goal)&&!a)return run('intro');
+    if(onGoal&&absurd(goal)&&negative(a))return run('apply');
+    if(manual()&&absurd(a)&&!b)return run('close');
+    return error('Select a negated goal, a contradictory pair, or a negation together with the goal ⊥.');
+  }
+  if(onGoal&&!absurd(goal))return run('explode',{goal:true,refs:[]});
+  if(absurd(a)&&!b)return options('What follows from the contradiction?',[
+    [s.goal,()=>run('explode',{text:s.goal})],['Use statement',text=>run('explode',{text})]
+  ],true);
+  error('Select ⊥ above the gap or the goal below it.');
 }
 function operate(op){
   const goal=active(),[a,b]=selected.map(n=>context.facts.get(n));
@@ -214,7 +268,7 @@ function hasEquality(f){
   if(!f)return false;
   if(f.op==='=')return true;
   if(f.op==='∀')return hasEquality(f.body);
-  return ['→','∧'].includes(f.op)&&(hasEquality(f.left)||hasEquality(f.right));
+  return ['→','∧','∨'].includes(f.op)&&(hasEquality(f.left)||hasEquality(f.right));
 }
 function render(){
   context=inspect(problem,s.lines);
@@ -237,8 +291,11 @@ function render(){
   const peano=problem.theory==='peano';
   el('imp').hidden=!!problem.actions&&!(allowed('mp')||allowed('apply')||allowed('intro')&&problem.goal.includes('→'));
   el('and').hidden=!!problem.actions&&!(allowed('pair')||allowed('split')||allowed('intro')&&problem.goal.includes('∧'));
-  el('all').hidden=!!problem.actions&&!problem.goal.includes('∀');
-  el('assumption').hidden=!allowed('assume');
+  el('or').hidden=!!problem.actions;
+  el('not').hidden=!!problem.actions||problem.level<13;
+  el('bottom').hidden=!!problem.actions||problem.level<16;
+  el('all').hidden=!!problem.level||!!problem.actions&&!problem.goal.includes('∀');
+  el('assumption').hidden=problem.level<13||!allowed('assume');
   el('copy').hidden=!allowed('copy');
   el('arithmetic').hidden=!peano&&!hasEquality(context.target)&&!context.givens.some(hasEquality);
   el('definition').hidden=!peano;
@@ -269,6 +326,9 @@ el('assumption').onsubmit=e=>{
 };
 el('copy').onclick=()=>run('copy');
 el('imp').onclick=()=>operate('→');el('and').onclick=()=>operate('∧');el('all').onclick=()=>operate('∀');
+el('or').onclick=()=>logicRule('∨');
+el('not').onclick=()=>logicRule('¬');
+el('bottom').onclick=()=>logicRule('⊥');
 el('match').onclick=()=>run('match');
 el('equal').onclick=()=>run('refl',{refs:[]});
 el('definition').onclick=()=>chooseChange('def');

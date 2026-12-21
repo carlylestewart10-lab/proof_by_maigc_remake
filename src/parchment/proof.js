@@ -7,7 +7,7 @@ function make(tag,cls,text=''){
 function drawTabs(host,pending,switchPart){
   host.replaceChildren();
   pending.forEach((frame,index)=>{
-    if(frame.kind!=='∧I')return;
+    if(!frame.parts)return;
     const tabs=make('div','parts');
     tabs.setAttribute('role','group');
     tabs.setAttribute('aria-label','Prove both parts of '+frame.result);
@@ -17,7 +17,7 @@ function drawTabs(host,pending,switchPart){
       const tab=make('button','part'+(active?' active':''));
       tab.setAttribute('aria-pressed',String(active));
       tab.setAttribute('aria-controls','ed-proof');
-      const label=make('span','part-label','Part '+(side+1)+(complete?'  ✓':''));
+      const label=make('span','part-label',(frame.kind==='∨E'?'Case ':'Part ')+(side+1)+(complete?'  ✓':''));
       tab.append(label,make('span','math',text));
       if(!active)tab.onclick=()=>switchPart(index);
       tabs.append(tab);
@@ -78,7 +78,7 @@ export function drawProof(area,tabs,s,ui){
     for(const frame of [...s.pending].reverse()){
       if(frame.kind==='manual')continue;
       if(frame.start)finishBracket();
-      row('future',frame.result,'');
+      if(frame.kind!=='∨E')row('future',frame.result,'');
     }
   }
   // A completed part can be reviewed inside a still-open outer scope.
@@ -147,7 +147,7 @@ export function animateEdit(area,tabs,before,after,type){
   }else{
     const opening=after.lines.length>before.lines.length&&
       ['assume','let'].includes(after.lines.at(-1).rule);
-    const splitting=type==='intro'&&after.pending.at(-1)?.kind==='∧I';
+    const splitting=type==='cases'||type==='intro'&&after.pending.at(-1)?.kind==='∧I';
     if(opening||splitting)options.duration=440;
     if(splitting){
       unfold(tabs.lastElementChild);

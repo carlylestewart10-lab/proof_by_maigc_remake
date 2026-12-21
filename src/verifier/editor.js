@@ -1,4 +1,4 @@
-import {parse,print,same,binary,specialise,instances} from './formula.js';
+import {absurd,parse,print,same,binary,specialise,instances} from './formula.js';
 import {inspect,verify} from './kernel.js';
 import {isReflexive,definitionChoices,rewriteChoices} from './rewrite.js';
 import {conjunction,switchPart,joinParts} from './conjunction.js';
@@ -77,7 +77,7 @@ export function step(problem,previous,action){
       if(!same(facts.get(lines.length),goal))throw Error('The last line must match the current goal.');
       // A shared fact can finish a part, but each branch needs its own
       // conclusion line for the eventual sequential proof.
-      const branch=pending.findLast(f=>f.kind==='∧I');
+      const branch=pending.findLast(f=>f.parts);
       if(branch?.base===lines.length)add('copy',goal,{refs:[lines.length]});
       break;
     }
@@ -99,6 +99,33 @@ export function step(problem,previous,action){
       }else throw Error('Use a fact to establish this goal.');
       break;
     }
+    case 'either':{
+      if(!a||refs.length!==1)throw Error('Select one fact.');
+      const other=parse(action.text,lang);
+      add('∨I',action.side===0?binary('∨',a,other):binary('∨',other,a),{refs});
+      break;
+    }
+    case 'choose':
+      if(goal?.op!=='∨'||![0,1].includes(action.side))throw Error('Select a disjunction goal.');
+      plan('∨I',action.side===0?goal.left:goal.right);break;
+    case 'cases':{
+      requireGoal();
+      if(a?.op!=='∨'||refs.length!==1)throw Error('Select one disjunction.');
+      const frame=conjunction(s.goal,print(a.left),print(a.right),lines.length);
+      frame.kind='∨E';frame.source=refs[0];frame.start=lines.length+1;
+      frame.other.goal=s.goal;
+      frame.other.lines=[{rule:'assume',text:print(a.right)}];
+      pending.push(frame);
+      add('assume',a.left);
+      break;
+    }
+    case 'explode':
+      if(action.goal)plan('⊥E',parse('⊥',lang));
+      else{
+        if(!absurd(a)||refs.length!==1)throw Error('Select a contradiction.');
+        add('⊥E',parse(action.text,lang),{refs});
+      }
+      break;
     case 'split':
       if(a?.op!=='∧')throw Error('Choose a conjunction to split.');
       add('∧E',a.left,{refs});add('∧E',a.right,{refs});break;
@@ -127,7 +154,11 @@ export function step(problem,previous,action){
   while(action.type==='match'&&s.goal){
     const t=pending.at(-1);
     if(!t){s.goal=null;s.done=true;break;}
-    if(t.kind==='∧I'&&!t.other.complete){
+    if(t.kind==='∨E'){
+      // Discharge each temporary case before its lines join the common proof.
+      add('→I',binary('→',parse(t.parts[t.side],lang),parse(t.result,lang)),{start:t.start});
+    }
+    if(t.parts&&!t.other.complete){
       t.complete=true;
       s.goal=null;
       switchPart(s,pending.length-1);
@@ -135,9 +166,11 @@ export function step(problem,previous,action){
     }
     pending.pop();
     const result=parse(t.result,lang);
-    if(t.kind==='∧I'){
+    if(t.parts){
       const refs=joinParts(lines,t);
-      add('∧I',result,{refs});
+      add(t.kind,result,{refs:t.kind==='∨E'?[t.source,...refs]:refs});
+    }else if(t.kind==='∨I'||t.kind==='⊥E'){
+      add(t.kind,result,{refs:[lines.length]});
     }else if(t.kind==='→E')add('→E',result,{refs:[t.imp,lines.length]});
     else if(t.kind==='rewrite')add('rewrite',result,{refs:[t.eq,lines.length]});
     else if(t.kind==='def')add('def',result,{refs:[lines.length]});

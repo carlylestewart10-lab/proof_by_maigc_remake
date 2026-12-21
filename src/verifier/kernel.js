@@ -1,4 +1,4 @@
-import {language,parse,binary,same,specialise,instances} from './formula.js';
+import {absurd,language,parse,binary,same,specialise,instances} from './formula.js';
 import {isReflexive,validDefinition,validRewrite} from './rewrite.js';
 
 // The trusted exercise supplies objects, premises and target. Only rechecked
@@ -36,6 +36,15 @@ export function inspect(problem,lines){
         break;
       }
       case '→E':require(a?.op==='→'&&same(a.left,b)&&same(a.right,f));break;
+      case '∨I':require(refs.length===1&&f.op==='∨'&&(same(a,f.left)||same(a,f.right)));break;
+      case '∨E':{
+        const c=facts.get(refs[2]);
+        require(refs.length===3&&a?.op==='∨'&&b?.op==='→'&&c?.op==='→'&&
+          same(b.left,a.left)&&same(c.left,a.right)&&same(b.right,f)&&same(c.right,f),
+          'Both cases must prove the same conclusion.');
+        break;
+      }
+      case '⊥E':require(refs.length===1&&absurd(a),'First derive a contradiction.');break;
       case '∧I':require(f.op==='∧'&&same(a,f.left)&&same(b,f.right));break;
       case '∧E':require(a?.op==='∧'&&(same(a.left,f)||same(a.right,f)));break;
       case 'refl':require(refs.length===0&&isReflexive(f),'The two terms must be identical.');break;

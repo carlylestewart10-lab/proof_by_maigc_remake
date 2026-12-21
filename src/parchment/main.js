@@ -1,22 +1,25 @@
 import {start} from '../verifier/editor.js';
 import {proofEditor,makeSession} from './view.js';
 import {exercises} from './exercises.js';
+import {logic} from './logic.js';
 import {night} from './night.js';
 
 const el=id=>document.getElementById(id);
+const listOfProblems=[...exercises,...logic];
 const sessions=new Map();
 let problem;
 const editor=proofEditor(el('editor'),{
   changed:menu,showHelp:()=>el('guide').showModal(),
-  nextExercise:()=>load((exercises.indexOf(problem)+1)%exercises.length)
+  nextExercise:()=>load((listOfProblems.indexOf(problem)+1)%listOfProblems.length)
 });
 function menu(){
   const list=el('lesson');list.replaceChildren();
-  exercises.forEach((p,i)=>list.add(new Option((sessions.get(p)?.now.done?'✓ ':'')+(i+1)+'. '+p.name,i)));
-  list.add(new Option('+ New exercise…','new'));list.value=String(exercises.indexOf(problem));
+  logic.forEach(p=>list.add(new Option((sessions.get(p)?.now.done?'✓ ':'')+'Level '+p.level+' · '+p.goal,listOfProblems.indexOf(p))));
+  exercises.forEach((p,i)=>list.add(new Option((sessions.get(p)?.now.done?'✓ ':'')+(i+1)+'. '+p.name,listOfProblems.indexOf(p))));
+  list.add(new Option('+ New exercise…','new'));list.value=String(listOfProblems.indexOf(problem));
 }
 function load(i){
-  problem=exercises[i];
+  problem=listOfProblems[i];
   if(!sessions.has(problem))sessions.set(problem,makeSession(problem));
   editor.open(problem,sessions.get(problem));menu();
 }
@@ -29,7 +32,7 @@ el('create').onsubmit=e=>{
   const split=(id,re)=>el(id).value.split(re).map(x=>x.trim()).filter(Boolean);
   const p={name:'Custom proof',theory:el('theory').value||'logic',objects:split('names',/,/),givens:split('premises',/\n/),goal:el('target').value};
   try{start(p);}catch(error){el('error').textContent=error.message;return;}
-  exercises.push(p);el('custom').close();load(exercises.length-1);
+  listOfProblems.push(p);exercises.push(p);el('custom').close();load(listOfProblems.length-1);
 };
 el('cancel').onclick=()=>el('custom').close();
 window.addEventListener('keydown',e=>{
@@ -38,5 +41,5 @@ window.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();editor.undo(e.shiftKey);}
 });
-load(0);
+load(listOfProblems.indexOf(logic[0]));
 night();

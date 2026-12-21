@@ -13,7 +13,7 @@ export const instances=lang=>lang.theory==='peano'?[...lang.objects,'0','1','2']
 
 export function parse(source,lang=language()){
   if(typeof source!=='string'||source.length>1200)throw Error('Enter a shorter formula.');
-  const tokens=source.replaceAll('->','→').replaceAll('&','∧').replaceAll('*','·').replace(/\bforall\b/g,'∀')
+  const tokens=source.replaceAll('|','∨').replace(/[!~]/g,'¬').replace(/\bfalse\b/g,'⊥').replaceAll('->','→').replaceAll('&','∧').replaceAll('*','·').replace(/\bforall\b/g,'∀')
     .match(/[a-zA-Z][a-zA-Z0-9_]*|[0-9]+|[^\s]/gu)||[];
   const arithmetic=lang.theory==='peano';
   let i=0;
@@ -45,6 +45,8 @@ export function parse(source,lang=language()){
     return t;
   }
   function unit(bound){
+    if(take('⊥'))return {op:'atom',pred:'⊥',args:[]};
+    if(take('¬'))return binary('→',unit(bound),{op:'atom',pred:'⊥',args:[]});
     if(take('∀')){
       const variable=name(),context=[variable,...bound];
       return {op:'∀',variable,body:take('.')?imp(context):unit(context)};
@@ -78,7 +80,8 @@ export function parse(source,lang=language()){
     return f;
   }
   function imp(b){
-    const a=and(b);
+    let a=and(b);
+    while(take('∨'))a=binary('∨',a,and(b));
     return take('→')?binary('→',a,imp(b)):a;
   }
   const result=imp([]);
@@ -124,13 +127,17 @@ export function print(formula){
       let v=f.variable,i=0;
       while(free.has(v)||b.includes(v))v=f.variable+(++i);
       const body=show(f.body,[v,...b]);
-      return '∀'+v+' '+(['∧','→'].includes(f.body.op)?'('+body+')':body);
+      return '∀'+v+' '+(['∧','∨','→'].includes(f.body.op)?'('+body+')':body);
     }
     function child(g){
       const text=show(g,b);
-      return ['→','∧'].includes(g.op)?'('+text+')':text;
+      return ['→','∧','∨'].includes(g.op)&&!negative(g)?'('+text+')':text;
     }
+    if(negative(f))return '¬'+child(f.left);
     return child(f.left)+' '+f.op+' '+child(f.right);
   }
   return show(formula,[]);
 }
+
+export const absurd=f=>f?.op==='atom'&&f.pred==='⊥';
+export const negative=f=>f?.op==='→'&&absurd(f.right);
