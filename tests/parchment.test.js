@@ -109,7 +109,10 @@ test('a click on an earlier matching atom selects it without adding a line',asyn
   await import('../src/parchment/main.js');
   const index=exercises.findIndex(x=>x.name==='Keep a premise');
   el('lesson').onchange({target:{value:index}});
-  el('imp').onclick();el('imp').onclick();
+  for(let i=0;i<2;i++){
+    el('proof').children.find(e=>e.className==='line goal').onclick();
+    el('imp').onclick();
+  }
   const facts=()=>el('proof').children.filter(x=>x['data-line']);
   assert.equal(facts().length,2);
   facts()[0].onclick();

@@ -6,11 +6,21 @@ import {definitionChoices,rewriteChoices,isReflexive} from '../verifier/rewrite.
 
 import {markup} from './markup.js';
 
+// Keep lesson-specific restrictions out of the proof kernel.
+function advance(problem,state,action){
+  if(problem.actions&&!problem.actions.includes(action.type))throw Error('Use the method described on the information page.');
+  if(problem.guidedAssumption){
+    if(action.type==='intro'&&state.pending.length)throw Error('Use Assume to open the inner bracket.');
+    if(action.type==='assume'&&(state.pending.length!==1||action.text.trim()!==problem.guidedAssumption))
+      throw Error(state.pending.length?'Type '+problem.guidedAssumption+' in the assumption field.':'Select the goal and press → first.');
+  }
+  return step(problem,state,action);
+}
+
 export function makeSession(problem,actions=[]){
   const session={now:start(problem),past:[],future:[],actions:[]};
   for(const action of actions){
-    if(problem.actions&&!problem.actions.includes(action.type))throw Error('Unsupported lesson action.');
-    const next=step(problem,session.now,action);
+    const next=advance(problem,session.now,action);
     session.past.push(session.now);session.actions.push(action);session.now=next;
   }
   return session;
@@ -27,7 +37,7 @@ const allowed=type=>!problem.actions||problem.actions.includes(type);
 const current=()=>s.pending.at(-1);
 const active=()=>s.goal&&parse(s.goal,context.lang);
 function clear(){
-  selected=[];onGoal=false;
+  selected=[];onGoal=false;el('formula').value='';
   el('choices').hidden=true;
 }
 function open(p,data=makeSession(p)){
@@ -39,21 +49,37 @@ function status(text,error=false){
   el('hint').className=error?'bad':s.done?'won':'';
   el('hint').textContent=text;
 }
-const canMatch=()=>same(context.facts.get(s.lines.length),active());
+const manual=()=>current()?.kind==='manual';
+const canMatch=()=>!manual()&&same(context.facts.get(s.lines.length),active());
 function help(){
   if(s.done)return 'Complete.';
   if(current()?.complete)return 'This part is proved. Select the unfinished tab to continue.';
-  if(canMatch())return 'Press Match to join the two expressions.';
+  if(canMatch())return problem.actions&&!problem.remindMatch?'The two statements agree.':'Press Match to join the two expressions.';
   const [a,b]=selected.map(r=>context.facts.get(r)),goal=active();
+  if(manual()&&problem.actions)return selected.length===1&&selected[0]===s.lines.length&&!onGoal?'Press → to close the bracket.':'Select only the last line inside the bracket. Click again to deselect.';
   if(problem.actions){
     const method=problem.actions;
-    if(method.includes('pair'))return b?'Press ∧ to combine the selected facts.':s.lines.length<2?'Write P and Q from the assumptions.':'Select P and Q on the parchment.';
-    if(method.includes('mp'))return b?'Press → to deduce Q.':s.lines.length<2?'Write both assumptions.':'Select the two statements on the parchment.';
-    if(method.includes('apply'))return s.pending.length?'Write P from the assumptions.':!s.lines.length?'Write P → Q from the assumptions.':a&&onGoal?'Press → to work backwards.':'Select P → Q and the goal Q.';
+    if(method.includes('assume')){
+      if(s.pending.length)return 'Type '+problem.guidedAssumption+' and press Assume.';
+      return onGoal?'Press → to open the outer bracket.':'Select the goal below the gap.';
+    }
+    if(method.includes('pair')){
+      if(b)return print(a)==='P'&&print(b)==='Q'?'Press ∧ to join the two facts.':'Deselect the lines, then select P followed by Q.';
+      if(!s.lines.some(l=>l.text==='P'))return 'Write P from the assumptions.';
+      if(!s.lines.some(l=>l.text==='Q'))return 'Write Q from the assumptions.';
+      return a?'Select Q after P. If needed, click a line again to deselect it.':'Select P and then Q above the gap.';
+    }
+    if(method.includes('mp')){
+      if(!s.lines.some(l=>l.text==='P'))return 'Write P from the assumptions.';
+      if(!s.lines.some(l=>l.text==='P → Q'))return 'Write P → Q from the assumptions.';
+      return b&&a.op!==b.op?'Press → to deduce Q.':'Select P and P → Q above the gap. Click again to deselect.';
+    }
+    if(method.includes('apply'))return s.pending.length?'Write P from the assumptions.':!s.lines.some(l=>l.text==='P → Q')?'Write P → Q from the assumptions.':a?.op==='→'&&onGoal?'Press → to work backwards.':'Select P → Q and the goal Q. Click again to deselect.';
     if(method.includes('split'))return a?'Press ∧ to separate the two facts.':s.lines.length?'Select P ∧ Q on the parchment.':'Write P ∧ Q from the assumptions.';
-    if(method.includes('intro'))return s.pending.length?'Write the assumption that matches this part.':goal.op==='∧'?(onGoal&&!a?'Press ∧ to prove the parts separately.':'Select the goal, then press ∧.'):'Press → to open a bracket.';
+    if(method.includes('intro'))return s.pending.length?'Write '+s.goal+' from the assumptions.':a?'Deselect the facts above the gap.':onGoal?'Press ∧ to prove the parts separately.':'Select the goal, then press ∧.';
     return 'Click the assumption P.';
   }
+  if(manual()&&!b)return 'To close this bracket, select its last line and press →.';
   if(b&&(a.op==='='||b.op==='='))return 'Press Rewrite to use the equality, or ∧ to join the two facts.';
   if(b)return (a.op==='→'&&same(a.left,b)||b.op==='→'&&same(b.left,a))?
     'Press → to deduce the conclusion, or ∧ to join these facts.':'Press ∧ to join the two facts in the order selected.';
@@ -70,7 +96,7 @@ function help(){
   if([...context.facts.values()].some(f=>same(f,goal)))return 'Select the matching fact and press Restate.';
   if(isReflexive(goal))return 'Both terms are identical. Press =.';
   if(problem.theory==='peano'&&definitionChoices(goal,context.lang).length)return 'Press Definition to change one term using a definition.';
-  if(goal.op==='→')return 'Press → to assume '+print(goal.left)+' and open a bracket.';
+  if(goal.op==='→')return onGoal?'Press → to assume '+print(goal.left)+' and open a bracket.':'Select the goal and press →.';
   if(goal.op==='∧')return onGoal?'Press ∧ to open a proof tab for each part.':'Select the goal, then press ∧.';
   if(goal.op==='∀')return 'Press ∀ to introduce an arbitrary object.';
   if(!s.lines.length&&context.givens[0]?.op==='∀')return 'Click the universal given above, then press ∀ to choose an object.';
@@ -93,9 +119,8 @@ function run(type,fields={}){
 
   if(animating)return;
   try{
-    if(!allowed(type))throw Error('Use the method described on the information page.');
     const action={type,refs:type==='match'?[]:[...selected],...fields};
-    const next=step(problem,s,action);
+    const next=advance(problem,s,action);
     const keep=autoSelectGivens&&type==='given'&&!same(context.givens[fields.index],active());
     const previous=selected,before=s;
     const commit=()=>{
@@ -131,7 +156,7 @@ function operate(op){
   el('choices').hidden=true;
   if(!a){
     if(goal?.op===op){
-      if(op==='∧'&&!onGoal)return status('Select the goal, then press ∧.',true);
+      if(op!=='∀'&&!onGoal)return status('Select the goal, then press '+op+'.',true);
       return run('intro');
     }
     return status('Select a fact using '+op+' or a goal with '+op+' as its main symbol.',true);
@@ -152,7 +177,8 @@ function operate(op){
   }
   if(op==='∧')return run(b?'pair':'split');
   if(b)return run('mp');
-  if(a.op==='→'&&goal&&(!problem.actions||onGoal))return run('apply');
+  if(manual()&&!onGoal)return run('close');
+  if(a.op==='→'&&goal&&onGoal)return run('apply');
   status('Select an implication with its premise or the goal.',true);
 }
 function chooseChange(type){
@@ -211,6 +237,7 @@ function render(){
   el('imp').hidden=!!problem.actions&&!(allowed('mp')||allowed('apply')||allowed('intro')&&problem.goal.includes('→'));
   el('and').hidden=!!problem.actions&&!(allowed('pair')||allowed('split')||allowed('intro')&&problem.goal.includes('∧'));
   el('all').hidden=!!problem.actions&&!problem.goal.includes('∀');
+  el('assumption').hidden=!allowed('assume')||!!problem.guidedAssumption&&(s.pending.length!==1||canMatch());
   el('copy').hidden=!allowed('copy');
   el('arithmetic').hidden=!peano&&!hasEquality(context.target)&&!context.givens.some(hasEquality);
   el('definition').hidden=!peano;
@@ -235,6 +262,10 @@ function undo(redo=false){
 el('undo').onclick=()=>undo();el('redo').onclick=()=>undo(true);
 el('restart').onclick=()=>{Object.assign(session,makeSession(problem));s=session.now;clear();changed(session);render();};
 el('next').onclick=()=>nextExercise?.();
+el('assumption').onsubmit=e=>{
+  e.preventDefault();
+  run('assume',{text:el('formula').value.trim(),refs:[]});
+};
 el('copy').onclick=()=>run('copy');
 el('imp').onclick=()=>operate('→');el('and').onclick=()=>operate('∧');el('all').onclick=()=>operate('∀');
 el('match').onclick=()=>run('match');

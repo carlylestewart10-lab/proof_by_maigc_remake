@@ -66,11 +66,17 @@ export function drawProof(area,tabs,s,ui){
         l.rule==='let'?'Let '+l.object+' be arbitrary.':l.text,n,live?()=>ui.selectLine(n):null);
   });
   if(!s.done&&!s.pending.at(-1)?.complete){
+    // A forward bracket encloses only the facts written under its assumption.
+    for(const frame of [...s.pending].reverse()){
+      if(frame.kind!=='manual')break;
+      finishBracket();
+    }
     const gap=make('div','gap'),space=make('span','');
     space.style.marginLeft='calc(var(--margin) + var(--indent) * '+stack.length+')';
     gap.append(space);place(gap);
     if(s.goal)row('goal'+(ui.onGoal?' selected':''),s.goal,'',ui.selectGoal);
     for(const frame of [...s.pending].reverse()){
+      if(frame.kind==='manual')continue;
       if(frame.start)finishBracket();
       row('future',frame.result,'');
     }
@@ -146,7 +152,7 @@ export function animateEdit(area,tabs,before,after,type){
     if(splitting){
       unfold(tabs.lastElementChild);
       unfold(area.querySelector('.goal'));
-    }else if(after.pending.length>before.pending.length){
+    }else if(type!=='assume'&&after.pending.length>before.pending.length){
       unfold(area.querySelector('.goal'));
     }
     for(let n=before.lines.length+1;n<=after.lines.length;n++)

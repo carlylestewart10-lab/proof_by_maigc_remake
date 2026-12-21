@@ -19,6 +19,10 @@ export const markup=`
           <button id="ed-definition">Definition</button>
           <button id="ed-rewrite">Rewrite</button>
         </div>
+        <form id="ed-assumption" hidden>
+          <input id="ed-formula" aria-label="Temporary assumption" placeholder="Statement" maxlength="1200" autocomplete="off" spellcheck="false">
+          <button id="ed-assume" type="submit">Assume</button>
+        </form>
         <div id="ed-choices" hidden></div>
         <button id="ed-copy">Restate</button>
         <button id="ed-match">Match</button>

@@ -38,10 +38,16 @@ test('all seven lessons can be solved through the shared tutorial controls',t=>{
     ()=>{given(0);click('match');},
     ()=>{given(0);given(1);line(1);line(2);click('and');click('match');},
     ()=>{goal();click('and');assert.equal(el('parts').children.length,1);given(0);click('match');given(1);click('match');},
+    ()=>{given(0);line(1);click('and');click('match');},
     ()=>{given(0);given(1);line(1);line(2);click('imp');click('match');},
     ()=>{given(1);line(1);goal();click('imp');given(0);click('match');},
-    ()=>{given(0);line(1);click('and');click('match');},
-    ()=>{click('imp');click('match');}
+    ()=>{
+      goal();click('imp');
+      assert.equal(el('assumption').hidden,false);
+      el('formula').value='Q';el('assumption').onsubmit({preventDefault(){}});
+      assert.equal(el('match').disabled,true);
+      line(2);click('imp');click('match');
+    }
   ];
   lessons.forEach((p,i)=>{
     finished=null;const session=makeSession(p);editor.open(p,session);

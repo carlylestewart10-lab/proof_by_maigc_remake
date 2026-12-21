@@ -101,7 +101,7 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
   el('proof-tree-back').onclick=tree;
   el('info-tree-back').onclick=tree;
   window.addEventListener('keydown',e=>{
-    if(el('scroll').hidden||editor.busy||busy)return;
+    if(el('scroll').hidden||editor.busy||busy||e.target.tagName==='INPUT')return;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();editor.undo(e.shiftKey);}
   });
   return {tree,active:()=>select(nextPage(s)),leave:()=>editor.cancelMotion()};

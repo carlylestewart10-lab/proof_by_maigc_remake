@@ -18,18 +18,35 @@ export function step(problem,previous,action){
     return s;
   }
   if(pending.at(-1)?.complete)throw Error('Choose the unfinished part to continue.');
-  const {lang,facts,givens}=inspect(problem,lines);
+  const {lang,facts,givens,scopes,last}=inspect(problem,lines);
   const goal=s.goal&&parse(s.goal,lang);
   const refs=action.refs||[], [a,b]=refs.map(r=>facts.get(r));
   if(refs.some(r=>!facts.has(r)))throw Error('That line is inside a closed bracket.');
   const add=(rule,f,fields={})=>lines.push({rule,text:print(f),...fields});
-  const requireGoal=()=>{if(!goal)throw Error('Choose an unfinished part.');};
+  const requireGoal=()=>{
+    if(!goal)throw Error('Choose an unfinished part.');
+    if(pending.at(-1)?.kind==='manual')throw Error('Close the temporary assumption with → first.');
+  };
   const plan=(kind,f,fields={})=>{
     requireGoal();
     pending.push({kind,result:s.goal,...fields});
     s.goal=print(f);
   };
   switch(action.type){
+    case 'assume':{
+      const start=add('assume',parse(action.text,lang));
+      pending.push({kind:'manual',start});
+      break;
+    }
+    case 'close':{
+      const block=scopes.at(-1),frame=pending.at(-1);
+      if(frame?.kind!=='manual'||block?.start!==frame.start||!block.assumption||!last)
+        throw Error('Open a temporary assumption first.');
+      if(refs.length!==1||refs[0]!==lines.length)throw Error('Select the last line inside the bracket.');
+      add('→I',binary('→',block.assumption,last),{start:block.start});
+      pending.pop();
+      break;
+    }
     case 'given':{
       const f=givens[action.index];
       if(!f)throw Error('Unknown given.');
