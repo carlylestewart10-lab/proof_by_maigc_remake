@@ -27,7 +27,7 @@ The 25 vertices are unnamed. Seven can be completed in a fresh Greyhaven playthr
 | Tap a line or portrait, choose Show all, or press E while a villager speaks | Reveal the rest of the line without advancing |
 | I, Tab or the bag | Inspect items, check the next clue or craft |
 | M or the compass | View the island and choose a walking destination |
-| P or the bar | Open the tree and scroll after receiving Georg’s primer |
+| P or the bar | Open the tree and scroll after Georg gives you your father’s primer |
 | Mouse wheel or + / − | Zoom |
 | Gear in the upper right | Open Settings for help or a fresh start |
 | H or ? | Show controls and the next clue |
@@ -51,7 +51,11 @@ Underhaven is a full-sized, 192 × 132 underside of Crescent Bay with seven sett
 
 ## Visit the master
 
-Enter the passage after the final exchange at the stone door. Walk up to the master by the fire and press **E** to speak. Inspect the drawings and desk, then use the southern stairs to return to the cliff. The game keeps both scenes in memory. For a separate preview starting inside, run `node tools/pack.mjs --cave`.
+After page 25, speak through the stone door and lay your hand on it. When the slabs part, press **E** again to enter. Speak to the master by the fire, then follow him to the desk. Press **Esc** or **Skip scene** to finish an animation immediately. The southern stairs return to the cliff.
+
+Pages 26–33 sit below the proficiency tree and add no extra percentage. The brass lens changes how negation is written across the parchment. Switching it leaves your proof and undo history intact.
+
+Build a separate preview with `node tools/pack.mjs --master` to start at the cliff door or `node tools/pack.mjs --cave` to start inside. Both previews use separate saves and skip earlier proof credit.
 
 ## Explore the two groves
 
@@ -73,7 +77,7 @@ After Greyhaven, the next 18 pages bring Propositional Logic from 35% to 100%. S
 
 ## Test the proof engine
 
-Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. The viewer opens on **Level 16** for testing the more independent exercises. Earlier levels are still available from the menu. From level 16, at most two opening hints are shown (none in levels 18–20). Players can use any valid proof method using the available rule buttons; the information page remains accessible. Levels 8–25 share the island curriculum and cover disjunction, cases, negation and contradiction. Select a written disjunction and press ∨ to open case tabs, or select a disjunction goal and press ∨ to choose a side.
+Open [the separate parchment](parchment.html) from a static server, or open the built `dist/Proof-Parchment.html` directly. The viewer opens on **Level 26** for the master’s trials. Earlier levels are still available from the menu. From level 16, at most two opening hints are shown (none in levels 18–20). Players can use any valid proof method using the available rule buttons; the information page remains accessible. Levels 8–25 share the island curriculum and cover disjunction, cases, negation and contradiction. Select a written disjunction and press ∨ to open case tabs, or select a disjunction goal and press ∨ to choose a side.
 
 The original exercises follow the levels in the menu. Select one or choose **New exercise**. Exercise 1 lets you specialise a universal statement at any of three named objects. Click the first given, press ∀ and choose an object. To try a split proof, choose **6. Pairing**, select each implication goal and press →, then select the conjunction goal and press ∧. Each part opens in its own tab. To repeat a fact, select it and press **Restate**. When the final fact agrees with the current goal, press **Match** to join them. Click **?** for the other controls. Exercises 18–24 introduce Peano arithmetic. Choose **Definition** on a fact or goal, then choose one replacement. Use **Rewrite** with an equality, and **=** to establish an equality of identical terms before matching.
 
@@ -106,6 +110,8 @@ flowchart TD
     Environment --> Scene
     Placement["Seeded plant spacing and paired sites"] --> Place
     State --> Scene
+    Clips[Cutscene tracks] --> Timeline[Playback and skip] --> Scene
+    Timeline --> Master[Master checkpoints] --> State
     State <--> Save["Browser save"]
     State --> UI["Inventory, dialogue and tree"]
     UI -->|Craft| Play
@@ -154,6 +160,8 @@ flowchart TD
 | Mathematical proof checking | [Kernel](src/verifier/kernel.js) · [Formula syntax](src/verifier/formula.js) · [Terms](src/verifier/terms.js) · [Rewrites](src/verifier/rewrite.js) · [Peano definitions](src/verifier/peano.js) |
 | In-game lessons and tutorials | [Lesson catalogue](src/content/lessons.js) · [Shared editor](src/parchment/view.js) · [Submission verifier](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |
+| Cutscenes | [Clip data](src/content/films.js) · [Timeline](src/game/timeline.js) · [Playback](src/ui/cutscenes.js) · [Effects](src/art/cinema.js) |
+| Master’s trials | [Dialogue and lessons](src/content/master.js) · [Story checkpoints](src/game/master.js) |
 | Master’s cave | [Layout](src/content/places/cave.js) · [Interior art](src/art/cave.js) |
 | Passage story and interactions | [Scenes](src/content/passage.js) · [Progress](src/game/passage.js) · [Props](src/art/passage.js) |
 | Underhaven, settlement layout and gravity travel | [Map](src/content/places/underhaven.js) · [Cave palette](src/content/places/underhaven-style.js) · [Travel](src/game/gravity.js) |

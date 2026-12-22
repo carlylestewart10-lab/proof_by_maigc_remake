@@ -95,12 +95,17 @@ export function* sceneSteps(canvas,map) {
     return plant?{object:plant}:{blocked};
   }
 
-  function draw(s,t,focus) {
-    const g=canvas.getContext('2d'), w=canvas.width,h=canvas.height;
-    const player=s.player;
+  function draw(s,t,focus,shot) {
+    const screen=shot?.screen||canvas,g=screen.getContext('2d'),w=screen.width,h=screen.height;
+    const player=shot?.cast.player||s.player;
     deck=s.deck;
     left=Math.max(0,Math.min(ground.width-w,Math.round(player.x*tile-w/2)));
     top=Math.max(0,Math.min(ground.height-h,Math.round((style.interior&&h>=260?ground.height/2:player.y*tile-Math.min(29,h*.1))-h/2)));
+    if(shot){
+      left=Math.round(shot.camera.x*tile-w/2);
+      top=Math.round(shot.camera.y*tile-h/2);
+      g.fillStyle='#000';g.fillRect(0,0,w,h);
+    }
     g.imageSmoothingEnabled=false;
     g.drawImage(ground,left,top,w,h,0,0,w,h);
     water(g,left,top,w,h,t);
@@ -110,6 +115,7 @@ export function* sceneSteps(canvas,map) {
     const objects=world.filter(o=>present(o,s) &&
       o.x*tile>left-120 && o.x*tile<left+w+115 && o.y*tile>top-55 && o.y*tile<top+h+270);
     visible=layers(objects,{...player,id:'player',deck:s.deck||s.climb}).map(o=>{
+      if(shot){const pose=shot.cast[o.uid]||shot.cast[o.id];if(pose)o={...o,...pose};}
       const art=library(o,s,t);
       const [X,Y]=project(o.x,o.y);
       const shake=o.id==='coffin'&&s.passage===order.funeral&&t%4<.8;
@@ -139,6 +145,7 @@ export function* sceneSteps(canvas,map) {
     pass.finish();
     dusk(g,w,h);
     for(const layer of air)if(layer.front)layer.paint(g,left,top,w,h,t);
+    if(shot)return project;
     if(s.bay?.poisoned){
       const [x,y]=project(player.x,player.y);
       for(let i=0;i<3;i++){

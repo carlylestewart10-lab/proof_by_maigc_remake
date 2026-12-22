@@ -4,13 +4,13 @@ function make(tag,cls,text=''){
   return node;
 }
 
-function drawTabs(host,pending,switchPart){
+function drawTabs(host,pending,switchPart,display){
   host.replaceChildren();
   pending.forEach((frame,index)=>{
     if(!frame.parts)return;
     const tabs=make('div','parts');
     tabs.setAttribute('role','group');
-    tabs.setAttribute('aria-label','Prove both parts of '+frame.result);
+    tabs.setAttribute('aria-label','Prove both parts of '+display(frame.result));
     frame.parts.forEach((text,side)=>{
       const active=frame.side===side;
       const complete=active?frame.complete:frame.other.complete;
@@ -18,7 +18,7 @@ function drawTabs(host,pending,switchPart){
       tab.setAttribute('aria-pressed',String(active));
       tab.setAttribute('aria-controls','ed-proof');
       const label=make('span','part-label',(frame.kind==='∨E'?'Case ':'Part ')+(side+1)+(complete?'  ✓':''));
-      tab.append(label,make('span','math',text));
+      tab.append(label,make('span','math',display(text)));
       if(!active)tab.onclick=()=>switchPart(index);
       tabs.append(tab);
     });
@@ -30,7 +30,8 @@ function drawTabs(host,pending,switchPart){
 // Lines and brackets share one grid. Each scope is a single continuous
 // border spanning its rows, independent of line padding and wrapping.
 export function drawProof(area,tabs,s,ui){
-  drawTabs(tabs,s.pending,ui.switchPart);
+  const display=ui.display||((text)=>text);
+  drawTabs(tabs,s.pending,ui.switchPart,display);
   area.replaceChildren();
   // Recover case labels from the checked inference references. This also
   // works for nested cases and cases completed in reverse tab order.
@@ -61,7 +62,7 @@ export function drawProof(area,tabs,s,ui){
     if(click)line.onclick=click;
     if(num)line.setAttribute('data-line',num);
     line.append(make('span','num',num));
-    const math=make('span','math',text);
+    const math=make('span','math',num&&s.lines[num-1].rule==='let'?text:display(text));
     math.style.paddingLeft='calc(var(--indent) * '+stack.length+')';
     line.append(math);
     if(cases.has(num))line.append(make('span','case-label',cases.get(num)));

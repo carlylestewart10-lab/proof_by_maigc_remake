@@ -19,9 +19,11 @@ export function restoreJourney(state,saved){
   if(saved?.passageVersion!==2||saved.passage==null)return;
   const stage=state.passage??-1;
   if(saved.passage<stage)return;
-  if(saved.passage===stage&&Object.keys(saved.proofs||{}).length<=Object.keys(state.proofs).length)return;
+  if(saved.passage===stage&&(saved.masterStage||0)<(state.masterStage||0))return;
+  if(saved.passage===stage&&(saved.masterStage||0)===(state.masterStage||0)&&Object.keys(saved.proofs||{}).length<=Object.keys(state.proofs).length)return;
   state.passage=saved.passage;
-  if(saved.inventory?.book){
+  state.masterStage=saved.masterStage;
+  if(saved.inventory?.book||saved.masterStage){
     for(const key of ['inventory','name','proofs','drafts'])state[key]=saved[key];
   }
   if(state.task&&!canHelp(state,state.task))state.task=null;
@@ -31,7 +33,7 @@ export function restoreJourney(state,saved){
 // local story flags or position. Clearing a destination uses this same path.
 export function loadDestination(storage,map,originMap) {
   const state=loadGame(storage.getItem(saveKey(map)),map);
-  if(map.exploring && !state.inventory.book && originMap){
+  if(map.exploring && !state.inventory.book && !state.masterStage && originMap){
     const origin=JSON.parse(storage.getItem(saveKey(originMap)) || 'null');
     if(origin && (origin.departed || originMap.id==='crescent' && map.id==='underhaven'))Object.assign(state,{name:origin.name,inventory:arrivalInventory(map,origin.inventory),proofs:origin.proofs,drafts:origin.drafts});
   }
@@ -54,7 +56,7 @@ export function packSave(state) {
   // Preserve the exact rung when a player pauses or exits mid-climb.
   const {x,y,face}=player;
   return JSON.stringify({version:3,layout:state.exploring?2:undefined, player:{x,y,face:face||'down'},deck:state.deck?.uid,ladder:state.climb?.uid, inventory,
-    passageVersion:2,passage:state.passage,bay:state.bay,removed:[...removed], fed:[...fed], started,name,task,visits,reacted,sailing,departed, drafts, proofs});
+    passageVersion:2,masterStage:state.masterStage,passage:state.passage,bay:state.bay,removed:[...removed], fed:[...fed], started,name,task,visits,reacted,sailing,departed, drafts, proofs});
 }
 
 export function loadGame(text,map) {
@@ -69,7 +71,8 @@ export function loadGame(text,map) {
   Object.assign(state,{started,sailing:!!sailing,departed,name:name || '',visits:visits || {},reacted:reacted || []});
   if(map.exploring)state.passage=(saved.passageVersion===2?saved.passage:[0,3,4,5,6,11,12,13,14,16,17,20,22,23,26][saved.passage])??(state.bay&&Object.values(proofs||{}).some(p=>p.villager==='venomWard')?0:undefined);
   if(state.bay && saved.bay)state.bay={...state.bay,...saved.bay};
-  if (inventory.book) {
+  if(map.exploring)state.masterStage=saved.masterStage;
+  if (inventory.book||state.masterStage) {
     state.drafts = drafts||{};
     state.proofs = proofs||{};
     // Early standalone runs placed Adaria's two credits in Greyhaven slots.

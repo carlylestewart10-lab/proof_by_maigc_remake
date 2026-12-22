@@ -1,7 +1,8 @@
+import {stages} from '../game/master.js';
 import {bootsOn} from '../game/passage.js';
 import {speech} from './speech.js';
 import {types} from '../content/entities.js';
-import {proficiency} from '../content/proficiencies.js';
+import {hasLogic,proficiency} from '../content/proficiencies.js';
 import {lead} from '../game/journey.js';
 import {verb,stop} from '../game/play.js';
 import {proofTree} from './tree.js';
@@ -40,6 +41,15 @@ export function panels(s,map,scene,actions) {
     if(id!=='speech')el('close').focus();
   }
   async function dialog(message) {
+    if(message.film){
+      close();
+      return actions.playFilm(message.film,()=>{
+        const next=message.after();
+        actions.stage();sync();actions.save();
+        if(next)dialog(next);
+      });
+    }
+    if(message.trial)return proofs.select(message.trial);
     if(message.crossing){
       close();
       await actions.firstCrossing();
@@ -66,7 +76,7 @@ export function panels(s,map,scene,actions) {
         const page=next();
         if(page.destination){close();return actions.visit(page.destination);}
         sync();
-        if(page.spotlight||map.exploring)scene.draw(s,performance.now()/1000);
+        if(!page.film&&(page.spotlight||map.exploring))scene.draw(s,performance.now()/1000);
         actions.save();
         return dialog(page);
       }
@@ -88,7 +98,8 @@ export function panels(s,map,scene,actions) {
     const strip=el('objective'),text=lead(s);
     if(strip.textContent!==text)strip.textContent=text;
     strip.hidden=!text;
-    bar.hidden=!s.inventory.book;
+    bar.hidden=!hasLogic(s);
+    bar.classList.toggle('ashes',s.masterStage===stages.ashes);
     const level=proficiency(s)+'%';
     el('percent').textContent=level;
     el('fill').style.width=level;

@@ -89,7 +89,8 @@ test('each passage target is reachable and a scene waits for all of its proofs',
     if(key==='bait')assert.equal(positionMonkey(map,s,2),'arrived');
     assert.equal(loadGame(packSave(s),map).passage,i+1);
     if(i===scenes.length-1){
-      assert.equal(reply.next().destination,'cave');
+      assert.equal(reply.film,'gate');
+      assert.equal(passageInteraction(s,{id:'gate'}).destination,'cave');
     }
   }
   assert.ok(doorOpen(s));
@@ -109,7 +110,7 @@ test('the cave has a walkable entrance, an inspectable room and a return to the 
   assert.match(see('sketches').text,/father/);
   assert.match(see('master').next().next().text,/Forty-seven/);
   assert.equal(see('caveExit').destination,'crescent');
-  assert.equal(objective(loadGame(packSave(s),map)).text,'');
+  assert.deepEqual(objective(loadGame(packSave(s),map)).targets,['master']);
   assert.equal(passageInteraction({...s,cave:false,bay:{}},{id:'gate'}).destination,'cave');
 });
 

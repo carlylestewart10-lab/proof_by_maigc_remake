@@ -1,3 +1,4 @@
+import {trials} from './master.js';
 import {logic} from './logic.js';
 // Anonymous pages, independent of which villager requests the next proof.
 // Actions describe the teaching method; the kernel still checks every line.
@@ -28,7 +29,7 @@ export const lessons=[
       'Now prove T ∧ S in whichever way you like. You can join two facts or split the goal into two parts.']}
 ];
 
-const curriculum=[...lessons,...logic];
+const curriculum=[...lessons,...logic,...trials];
 export function lessonFor(id){
   return curriculum[Number(id.slice(1))-1];
 }

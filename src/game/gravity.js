@@ -21,7 +21,7 @@ export function gravityLanding(map,state,point){
 }
 export function cross(map,state,source){
   const {passage,inventory,proofs,drafts,name,player}=source;
-  Object.assign(state,{passage,inventory,proofs,drafts,name,deck:null,climb:null,route:[],target:null});
+  Object.assign(state,{masterStage:source.masterStage,passage,inventory,proofs,drafts,name,deck:null,climb:null,route:[],target:null});
   if(state.task&&!canHelp(state,state.task))state.task=null;
   Object.assign(state.player,gravityLanding(map,state,player),{moving:false});
 }

@@ -255,3 +255,10 @@ dialog button:not(#close):not(#graph button):not(.proof-editor button){
 #choices:not(:empty){display:grid;gap:6px;margin-top:12px}
 #choices button{color:#502e1c;background:#dfbb7f;border:2px solid #75472c;text-align:left}
 #choices button:hover{background:#f5dda3}
+
+#trials{margin:10px 0;display:flex;flex-wrap:wrap;gap:5px}
+#trials button{font:14px var(--serif);padding:5px;min-height:33px}
+#proficiency.ashes{filter:grayscale(1) brightness(.46)}
+
+body.filming>:not(#world):not(#skip-film){display:none!important}
+#skip-film{position:fixed;right:var(--edge);bottom:var(--bottom);font:14px var(--serif);padding:5px 12px;min-height:32px;color:#ffe9b9;background:#1a1216de;border:1px solid #a88858}

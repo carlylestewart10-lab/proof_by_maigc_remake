@@ -10,7 +10,7 @@ To reach the Zermelo Islands, you need to cross the treacherous Falla-sea, but o
 
 export const greeting=name=>`Ahh, young ${name || 'one'}, you wish to learn the art of sorcery? Your father was truly gifted. If you’ve inherited but a piece of his talent, you should be a quick study.
 
-I myself have dabbled over the years, but I could never quite master Propositional Logic. You can have my old book to get you started, but if you really want to cross the great Falla-sea, you will need to learn from a master.`;
+I myself have dabbled over the years, but I could never quite master Propositional Logic. Your father left his old primer with me. You can have it to get you started, but if you really want to cross the great Falla-sea, you will need to learn from a master.`;
 
 export const proficiencyIntro={
   title:'Proficiency',
@@ -77,7 +77,7 @@ Don’t hold much with spells myself. Still, it’s me who’ll have to tell you
 
 export const chatter={
   elder:[
-    'How are you getting on with that book of mine? I spent the better part of a winter on the third page.',
+    'How are you getting on with your father’s primer? I spent the better part of a winter on the third page.',
     'Your father once tried to explain to me why, if something is false, anything follows from it. We were up until sunrise.',
     'I do hope you haven’t been paying too much attention to my notes in the margins. Some of them are quite wrong.'
   ],

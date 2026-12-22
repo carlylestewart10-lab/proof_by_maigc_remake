@@ -110,7 +110,7 @@ export function specialise(all,object){
   return visit(all.body,0);
 }
 
-export function print(formula){
+export function print(formula,expanded=false){
   const free=new Set();
   const collectTerm=t=>mapTerm(t,a=>{if(typeof a==='string')free.add(a);return a;});
   function collect(f){
@@ -131,9 +131,9 @@ export function print(formula){
     }
     function child(g){
       const text=show(g,b);
-      return ['→','∧','∨'].includes(g.op)&&!negative(g)?'('+text+')':text;
+      return ['→','∧','∨'].includes(g.op)&&(expanded===true||!negative(g))?'('+text+')':text;
     }
-    if(negative(f))return '¬'+child(f.left);
+    if(expanded!==true&&negative(f))return '¬'+child(f.left);
     return child(f.left)+' '+f.op+' '+child(f.right);
   }
   return show(formula,[]);

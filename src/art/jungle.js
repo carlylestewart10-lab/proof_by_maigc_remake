@@ -40,7 +40,7 @@ export function canoe(o){
     line(5,y-11,-11,y+9,'#b9935e',2);
   });
 }
-export function gate(o,open){
+export function gate(o,aperture){
   const r=rng(882);
   return sprite(112,106,({poly,box,line,oval})=>{
     poly([-52,-3,-47,-42,-37,-83,-20,-97,6,-100,34,-89,49,-56,52,-4],'#303b36');
@@ -67,10 +67,22 @@ export function gate(o,open){
       }
       oval(x,-72,6,3,'#9ac58e');
     }
-    if(open){
+    if(aperture){
       poly([-16,-1,-15,-52,0,-83,15,-52,16,-1],'#53cbbe');
       poly([-13,-1,-12,-51,0,-77,12,-51,13,-1],'#132033');
       for(let i=0;i<4;i++)box(-11+i,-4-i*3,23-2*i,2,'#83bdaf');
+    }
+    if(aperture<16)for(const d of [-1,1]){
+      const x=d*aperture;
+      for(let j=0;j<10;j++){
+        const y=-1-j*7,w=Math.max(0,Math.min(15,68-j*7)-aperture);
+        if(!w)continue;
+        const left=d<0?x-w:x;
+        box(left,y-7,w,7,'#27332f');
+        box(left,y-6,w,5,j%3?'#46554d':'#536457');
+        box(left,y-6,w,1,'#70765c');
+        box(x+(d<0?-1:0),y-7,1,7,'#1b2725');
+      }
     }
     oval(0,-81,8,7,'#273f34');oval(0,-81,5,4,'#41977b');oval(0,-81,2,2,'#c0e4a6');
     for(let i=0;i<14;i++)oval((r()-.5)*96,-3-r()*12,3,2,'#4c6b3f');

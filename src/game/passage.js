@@ -1,13 +1,15 @@
+import {stages,masterObjective,meetMaster} from './master.js';
 import {types} from '../content/entities.js';
 import {attempt} from './monkey.js';
 import {nextPage,proficiency} from '../content/proficiencies.js';
-import {scenes,voices,order,revelation,interludes} from '../content/passage.js';
+import {scenes,voices,order,interludes} from '../content/passage.js';
 
 export const bootsOn=s=>s.passage>order.trunk;
 export const doorOpen=s=>s.passage>=(s.bay?scenes.length:order.upper);
 export function passageObjective(s){
   const step=scenes[s.passage];
-  if(s.cave)return s.visits.master?{text:''}:{text:'Speak to the old man beside the fire.',targets:['master']};
+  if(s.cave)return masterObjective(s);
+  if(s.bay&&s.passage>=scenes.length&&s.masterStage!==stages.done)return {text:'Enter the passage.',targets:['gate']};
   if(!step)return {text:''};
   if(s.flight)return {text:s.flight.lured?'Wait for the monkey beside the cage.':'Follow the monkey.'};
   if(s.passage===order.bait&&s.bay?.monkeyFled)return {text:'Lay a trail of banana slices from the basket.',targets:['basket']};
@@ -60,7 +62,7 @@ function finish(s){
   if(key==='bait')attempt(s);
   if(key==='release'){s.inventory.boots=1;s.fallTime=0;}
   if(key==='seal')s.inventory.seal=1;
-  if(key==='voice')return sequence(s,result,{action:'Enter the cave',next:()=>({destination:'cave'})});
+  if(key==='voice')return {film:'gate',after:()=>null};
   if(key==='trunk')return {...sequence(s,result),crossing:true};
   return sequence(s,result,{note:passageObjective(s).text});
 }
@@ -79,11 +81,9 @@ export function passageResult(s,key,gain){
 export function passageInteraction(s,o){
   if(s.cave){
     if(o.id==='caveExit')return {destination:'crescent'};
-    if(o.id==='master'){
-      s.visits.master=1;
-      return sequence(s,revelation);
-    }
+    if(o.id==='master'||o.id==='study'&&s.masterStage>=stages.desk)return meetMaster(s);
     const notes={
+      seaChest:s.masterStage===stages.done?'There’s a line of dried salt along the bottom.':'A brass lock holds the lid shut.',
       sketches:'Two charcoal drawings hang side by side. The first is of your father. The other is of you, just as you look today. Both sheets have yellowed with age.',
       study:'A shallow groove runs across the desk where the old man rests his wrist. There’s still wet ink on the nib.',
       shelf:'The bindings are brittle. Several volumes bear the stamp of the municipal library in Underhaven.',

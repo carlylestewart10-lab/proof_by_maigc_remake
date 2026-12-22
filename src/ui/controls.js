@@ -43,6 +43,7 @@ export function controls(canvas,map,scene,s,ui,{handle,save,use,gravity,locked=(
     if(!blocked || s.deck)handle(walkTo(map,s,point||scene.screenPoint(e.clientX,e.clientY),object));
   };
   canvas.oncontextmenu=e=>{
+    if(locked()){e.preventDefault();return;}
     e.preventDefault();
     const o=scene.hit(e.clientX,e.clientY).object;
     if(o)ui.toast((o.name||types[o.id].name)+' · '+verb(o,s)+' with a click or E nearby.');

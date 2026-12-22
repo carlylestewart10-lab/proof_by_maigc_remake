@@ -10,9 +10,10 @@ export const nodes=Array.from({length:count},(_,i)=>{
     task:logic[i-7]?.task,at:[((row%2?columns-1-col:col)+.5)*100/columns,(row+.5)*100/rows]};
 });
 
+export const hasLogic=s=>!!(s.inventory.book||s.masterStage);
 export function proficiency(s) {
   const total=nodes.reduce((n,page)=>n+(s.proofs[page.id]?page.weight:0),0);
-  return s.inventory.book ? total : 0;
+  return hasLogic(s) ? total : 0;
 }
 
 // Direct previews skip earlier chapters without granting their proof credit.
@@ -28,7 +29,7 @@ export function missedPage(s,node){
   return s.exploring&&s.passage!=null&&node.task&&(order[node.task]??-1)<s.passage&&!s.proofs[node.id];
 }
 export function available(s,node) {
-  if(!s.inventory.book)return false;
+  if(!hasLogic(s))return false;
   if(s.proofs[node.id]||missedPage(s,node))return true;
   if(!s.task||node!==nextPage(s))return false;
   return s.exploring?node.task===s.task:node.requires.every(id=>s.proofs[id]);

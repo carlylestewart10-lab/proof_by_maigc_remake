@@ -1,4 +1,6 @@
-import {nodes,available,proficiency,nextPage} from '../content/proficiencies.js';
+import {stages,currentTrial} from '../game/master.js';
+import {trials} from '../content/master.js';
+import {hasLogic,nodes,available,proficiency,nextPage} from '../content/proficiencies.js';
 import {lessonFor} from '../content/lessons.js';
 import {submitDraft} from '../game/spells.js';
 import {lead} from '../game/journey.js';
@@ -34,7 +36,7 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
   });
 
   function tree(){
-    if(!s.inventory.book||busy)return;
+    if(!hasLogic(s)||busy)return;
     editor.cancelMotion();
     show('tree','Propositional Logic · '+proficiency(s)+'%');
     nodes.forEach((node,i)=>{
@@ -44,12 +46,23 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
       button.setAttribute('aria-label','Vertex '+(i+1)+(done?', proven':open?', available':', locked'));
       button.textContent=done?'✓':'';
     });
+    const extra=el('trials');
+    extra.replaceChildren();
+    for(const trial of trials){
+      if(!s.proofs[trial.id]&&trial!==currentTrial(s))continue;
+      const button=document.createElement('button');
+      button.textContent=trial.level+(s.proofs[trial.id]?' ✓':'');
+      button.onclick=()=>select(trial);extra.append(button);
+    }
+    extra.hidden=!extra.children.length;
     el('result').textContent=lead(s);
     el('to-pack').hidden=!canCraftRaft(s);
   }
 
   function select(node){
-    if(!node||busy||!available(s,node))return;
+    if(!node||busy)return;
+    const unlocked=node.trial?s.proofs[node.id]||node===currentTrial(s):available(s,node);
+    if(!unlocked)return;
     selected=node;
     const lesson=lessonFor(node.id),draft=s.drafts[node.id],record=s.proofs[node.id];
     try{
@@ -58,13 +71,13 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
         session={now:{lines:structuredClone(record.proof),pending:[],goal:null,done:true},past:[],future:[],actions:[]};
       else session=makeSession(lesson);
     }catch{session=makeSession(lesson);}
-    info();
+    if(node.trial)begin();else info();
   }
 
   function info(){
     if(!selected)return;
     const lesson=lessonFor(selected.id);
-    show('proof-info','Page '+(nodes.indexOf(selected)+1));
+    show('proof-info','Page '+selected.id.slice(1));
     const body=el('lesson-copy');
     body.replaceChildren();
     for(const text of lesson.info){
@@ -74,8 +87,9 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
   }
   function begin(){
     if(!selected||busy)return;
-    show('scroll','Page '+(nodes.indexOf(selected)+1));
-    editor.open(lessonFor(selected.id),session);
+    show('scroll','Page '+selected.id.slice(1));
+    const problem=lessonFor(selected.id);
+    editor.open({...problem,hasLens:!!s.inventory.lens,restoreNegation:s.masterStage===stages.done},session);
     // A completed draft may have been saved just before the reward was recorded.
     if(session.now.done&&s.drafts[selected.id]?.actions)complete(session.now);
   }
@@ -104,5 +118,5 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
     if(el('scroll').hidden||editor.busy||busy||e.target.tagName==='INPUT')return;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();editor.undo(e.shiftKey);}
   });
-  return {tree,active:()=>select(nextPage(s)),leave:()=>editor.cancelMotion()};
+  return {tree,select,active:()=>select(nextPage(s)),leave:()=>editor.cancelMotion()};
 }

@@ -7,13 +7,15 @@ import {conjunction,switchPart,joinParts} from './conjunction.js';
 // parchment will be justified once the missing premises have been supplied.
 export function start(problem){
   const {target}=inspect(problem,[]);
-  return {lines:[],pending:[],goal:print(target),done:false};
+  return {lines:[],pending:[],goal:problem.trial?problem.goal:print(target),done:false};
 }
 
 // Guided pages constrain the route. Free exercises still use every rule.
 export function advance(problem,state,action){
   const {actions,tip,level}=problem,{type}=action;
   if(actions&&!actions.includes(type))throw Error(problem.freeMethods?'That rule is not available in this exercise.':tip||'Use the method described on the information page.');
+  if(problem.bracket&&type==='match'&&!state.pending.some(f=>f.kind==='→I'))
+    throw Error('Open the goal and prove it inside a bracket.');
   if(problem.openFirst&&!state.pending.length&&type!=='intro')
     throw Error('Select the goal and press → first.');
   if(level&&!problem.freeMethods){
@@ -67,7 +69,7 @@ export function step(problem,previous,action){
     case 'given':{
       const f=givens[action.index];
       if(!f)throw Error('Unknown given.');
-      add('given',f,{index:action.index});break;
+      add('given',f,{index:action.index,...(problem.trial?{text:problem.givens[action.index]}:{})});break;
     }
     case 'copy':
       if(!a)throw Error('Choose an available fact.');
@@ -192,7 +194,7 @@ export function step(problem,previous,action){
     else if(t.kind==='rewrite')add('rewrite',result,{refs:[t.eq,lines.length]});
     else if(t.kind==='def')add('def',result,{refs:[lines.length]});
     else {
-      add(t.kind,result,{start:t.start});
+      add(t.kind,result,{start:t.start,...(problem.trial?{text:t.result}:{})});
       if(t.kind==='∀I')lang.objects.pop();
     }
     // The appended result discharges the parent obligation on the next pass.

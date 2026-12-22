@@ -44,16 +44,24 @@ export function caveFloor(map,tile){
     box(x,207+y,53,1,y%36<3?'#9a6544':'#602c2c');
     for(let j=0;j<3;j++)box(x+9+j*16+Math.abs(y%14-7),207+y,2,1,'#ae7248');
   }
+  const chair=map.objects.find(o=>o.id==='master');
+  const cx=chair.x*tile,cy=chair.y*tile;
+  box(cx-12,cy-27,24,26,'#291b22');box(cx-10,cy-26,20,18,'#7a4331');
+  for(const x of [-12,9])box(cx+x,cy-17,4,17,'#a06236');
+  for(let i=0;i<7;i++)box(cx-11,cy-15+i*2,2,1,'#d7ad71');
   return g.canvas;
 }
 export function master(o,n,s){
-  const c=sprite(44,44,({box})=>{
-    box(-12,-27,24,26,'#291b22');box(-10,-26,20,18,'#7a4331');
-    for(const x of [-12,9])box(x,-17,4,17,'#a06236');
-  });
+  if(o.standing)return characterSprite(o,n,s);
+  const c=surface(44,44).canvas;
   const g=c.getContext('2d'),body=characterSprite({...o,face:'down'},0,s);
   g.drawImage(body,0,0,body.width,body.height-4,2,44-body.height,body.width,body.height-4);
   g.fillStyle='#281b25';for(const x of [15,24])g.fillRect(x,39,6,4);
+  if(!o.readingDone){
+    g.fillStyle='#4c261f';g.fillRect(12,27,20,10);
+    g.fillStyle='#f6d695';g.fillRect(13,28,18,7);
+    g.fillStyle='#9d7148';g.fillRect(22,28,1,7);
+  }
   return c;
 }
 export const sketches=()=>sprite(74,52,({box,line,oval})=>{
@@ -107,3 +115,23 @@ export const caveExit=()=>sprite(70,27,({box,line})=>{
   }
   for(const x of [-30,20]){box(x,-25,10,24,'#302839');box(x,-25,8,20,'#514650');box(x,-25,10,3,'#958171');}
 });
+
+export function seaChest(o,open){
+  return sprite(38,32,({box,line})=>{
+    const wood='#8c5030',gold='#d3a357',ink='#221820';
+    box(-16,-17,32,17,ink);box(-15,-14,30,12,wood);
+    for(let i=0;i<3;i++)box(-14,-13+4*i,28,2,'#64392a');
+    if(open){
+      box(-16,-29,32,13,ink);box(-14,-27,28,10,'#673529');
+      box(-13,-26,26,7,'#382326');box(-10,-17,20,2,gold);
+    }else{
+      box(-16,-21,32,7,ink);box(-14,-22,28,7,wood);
+      line(-13,-21,13,-21,'#bc804b');box(-15,-16,30,2,gold);
+    }
+    for(const x of [-12,9]){
+      box(x,-20,3,19,ink);box(x,-19,1,17,gold);
+      for(const y of [-17,-9,-4])box(x+1,y,1,1,'#ffe79f');
+    }
+    box(-3,-16,6,7,ink);box(-2,-15,4,5,gold);box(0,-14,1,3,ink);
+  });
+}

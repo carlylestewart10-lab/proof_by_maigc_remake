@@ -1,11 +1,13 @@
 import {start} from '../verifier/editor.js';
 import {proofEditor,makeSession} from './view.js';
 import {exercises} from './exercises.js';
+import {trials} from '../content/master.js';
 import {logic} from '../content/logic.js';
 import {night} from './night.js';
 
 const el=id=>document.getElementById(id);
-const listOfProblems=[...exercises,...logic];
+const pages=[...logic,...trials];
+const listOfProblems=[...exercises,...pages];
 const sessions=new Map();
 let problem;
 const editor=proofEditor(el('editor'),{
@@ -14,7 +16,7 @@ const editor=proofEditor(el('editor'),{
 });
 function menu(){
   const list=el('lesson');list.replaceChildren();
-  logic.forEach(p=>list.add(new Option((sessions.get(p)?.now.done?'✓ ':'')+'Level '+p.level+' · '+p.goal,listOfProblems.indexOf(p))));
+  pages.forEach(p=>list.add(new Option((sessions.get(p)?.now.done?'✓ ':'')+'Level '+p.level+' · '+p.goal,listOfProblems.indexOf(p))));
   exercises.forEach((p,i)=>list.add(new Option((sessions.get(p)?.now.done?'✓ ':'')+(i+1)+'. '+p.name,listOfProblems.indexOf(p))));
   list.add(new Option('+ New exercise…','new'));list.value=String(listOfProblems.indexOf(problem));
 }
@@ -41,5 +43,5 @@ window.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();editor.undo(e.shiftKey);}
 });
-load(listOfProblems.indexOf(logic.find(p=>p.openingHints)||logic[0]));
+load(listOfProblems.indexOf(trials[0]));
 night();

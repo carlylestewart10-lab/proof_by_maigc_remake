@@ -19,7 +19,8 @@ export const cave={
       caveExit:[{y:-6,r:65,rgb:[91,159,183],ground:true,strength:.55}]
     }},
   populate({put}){
-    put('master',18.1,14);
+    put('master',18.1,14).mobile=true;
+    put('seaChest',28.6,16.8);
     put('fire',20.5,15);
     put('sketches',21.3,10.65);
     put('study',27.3,12.4);

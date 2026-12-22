@@ -130,7 +130,11 @@ export const crescent={
       const field=open(x,y);
       if(r()<(field?.84:.08))continue;
       const id=field||r()<.46?'fern':'broadleaf';
-      put(id,x,y,Math.floor(r()*12));
+      const variant=Math.floor(r()*12);
+      // The thicket footprint extends north of its base. Keep its entire
+      // collision box away from walking routes without reseeding the jungle.
+      if(id==='broadleaf'&&nearPatrol(x,y-.65,1.41))continue;
+      put(id,x,y,variant);
     }
     const monkeyTrees=trees.filter(o=>o.id==='banyan');
     for(const [x,y] of [[24,60],[58,63],[70,38],[80,69],[121,49],[135,66],[164,72],[103,24],[136,86]]){

@@ -90,15 +90,10 @@ export const scenes=[
   ['lower',down,'gate','Insert the master’s seal into the southern cliff door.',[['Beatrice','I haven’t stood here since he left. You can still see where he rested his walking stick.']],'Insert the seal',['The lower door','A stone wheel slides forward. You turn it until the two lower carvings glow. Somewhere above, a second wheel turns with it.']],
   ['upper',up,'gate','Turn over and align the upper wheel in the northern cliff.',[['Oswald','The lower marks are already lit. The other two are backwards. Easy now.']],'Turn the wheel in reverse',['The passage','The stone parts a finger’s breadth. Then it stops. Someone is holding it shut from the other side.']],
   ['voice',up,'gate','Listen at the opening in the stone.',[
-    ['???','Go away.'],['Oswald','Master?'],['???','Particularly you, Oswald.'],
+    ['???','Who’s there?'],['Oswald','Master? There’s someone here to see you.'],
     ['You','I’m looking for my father.'],['???','What’s your name?'],['You','{name}'],['???','…'],['???','How old are you?'],
     ['You','I’ve only just come of age.'],['???','No. That can’t be right.\n\nPut your hand on the stone. If it lets you through, you may come in.']
-  ],'Lay your hand on the stone',['The passage','The stone slides aside. A flight of steps leads down into the cliff.']]
-];
-export const revelation=[
-  ['Master','Your father told me you would come.'],
-  ['You','When?'],
-  ['Master','Forty-seven years ago.']
+  ],'Lay your hand on the stone']
 ];
 export const order=Object.fromEntries(scenes.map(([key],i)=>[key,i]));
 

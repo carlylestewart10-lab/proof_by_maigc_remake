@@ -21,6 +21,9 @@ const el=id=>root.querySelector('#ed-'+id);
 const make=(tag,cls,text='')=>{
   const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;
 };
+let expanded=false;
+const display=text=>expanded&&text.includes('¬')?print(parse(text,context.lang),true):text;
+const notation=f=>print(f,expanded);
 let problem,s,session,context,selected=[],onGoal=false,animating=false,generation=0;
 const allowed=type=>!problem.actions||problem.actions.includes(type);
 const current=()=>s.pending.at(-1);
@@ -31,6 +34,7 @@ function clear(){
 }
 function open(p,data=makeSession(p)){
   cancelMotion();
+  if(session!==data)expanded=!!p.lens&&!p.requireLens;
   problem=p;session=data;s=session.now;clear();render();
 }
 function cancelMotion(){generation++;animating=false;root.inert=false;}
@@ -39,10 +43,11 @@ function status(text,error=false){
   el('hint').textContent=text;
 }
 const manual=()=>current()?.kind==='manual';
-const canMatch=()=>!manual()&&same(context.facts.get(s.lines.length),active());
+const canMatch=()=>!(problem.requireLens&&!expanded)&&(!problem.bracket||s.pending.some(f=>f.kind==='→I'))&&!manual()&&same(context.facts.get(s.lines.length),active());
 function help(){
   if(s.done)return 'Complete.';
   if(current()?.complete)return 'This part is proved. Select the unfinished tab to continue.';
+  if(problem.requireLens)return expanded?'':'Click the brass lens beside Assumptions.';
   if(problem.openingHints)return problem.openingHints[session.actions.length]??'';
   if(canMatch())return problem.actions&&!problem.level&&!problem.remindMatch?'The two statements agree.':'Press Match to join the two expressions.';
   const [a,b]=selected.map(r=>context.facts.get(r)),goal=active();
@@ -200,13 +205,13 @@ function logicRule(op){
   if(op==='∨'){
     if(onGoal&&goal?.op==='∨'&&(!allowed('choose')||!problem.freeMethods&&allowed('cases')&&!s.pending.length))return error(problem.tip);
     if(onGoal&&goal?.op==='∨')return options('Choose one side to prove.',
-      [goal.left,goal.right].map((f,side)=>[print(f),()=>run('choose',{side,refs:[]})]));
+      [goal.left,goal.right].map((f,side)=>[notation(f),()=>run('choose',{side,refs:[]})]));
     if(!a||b||onGoal)return error('Select one fact or a disjunction goal.');
     if(a.op==='∨'&&!manual())return run('cases');
     if(!allowed('either'))return error(problem.tip);
     return options('Enter the other statement and choose the order.',[
-      [print(a)+' ∨ …',text=>run('either',{text,side:0})],
-      ['… ∨ '+print(a),text=>run('either',{text,side:1})]
+      [notation(a)+' ∨ …',text=>run('either',{text,side:0})],
+      ['… ∨ '+notation(a),text=>run('either',{text,side:1})]
     ],true);
   }
   if(op==='¬'){
@@ -219,14 +224,14 @@ function logicRule(op){
   if(onGoal&&!absurd(goal))return run('explode',{goal:true,refs:[]});
   if(problem.level&&!problem.freeMethods)return error(problem.tip);
   if(absurd(a)&&!b)return options('What follows from the contradiction?',[
-    [s.goal,()=>run('explode',{text:s.goal})],['Use statement',text=>run('explode',{text})]
+    [display(s.goal),()=>run('explode',{text:s.goal})],['Use statement',text=>run('explode',{text})]
   ],true);
   error('Select ⊥ above the gap or the goal below it.');
 }
 function operate(op){
   const goal=active(),[a,b]=selected.map(n=>context.facts.get(n));
   el('choices').hidden=true;
-  if(problem.level&&op==='→'&&(!a&&negative(goal)||negative(a)||negative(b)))
+  if(problem.level&&!problem.trial&&!expanded&&op==='→'&&(!a&&negative(goal)||negative(a)||negative(b)))
     return status('Use ¬ for a negation on this page.',true);
   if(!a){
     if(goal?.op===op){
@@ -295,23 +300,25 @@ function render(){
   const locked=s.done||!!current()?.complete;
   const givens=el('givens');givens.replaceChildren();
   context.givens.forEach((f,index)=>{
-    const button=make('button','given',print(f));
+    const button=make('button','given',problem.trial?display(problem.givens[index]):notation(f));
     button.disabled=locked||!!problem.openFirst&&!s.pending.length;button.title='Add given '+(index+1);
     button.onclick=()=>run('given',{index});givens.append(button);
   });
   drawProof(el('proof'),el('parts'),s,{
-    selected,onGoal,available:n=>!locked&&context.facts.has(n),selectLine,
+    selected,onGoal,display,available:n=>!locked&&context.facts.has(n),selectLine,
     selectGoal(){
       onGoal=!onGoal;el('choices').hidden=true;
       if(selected.length>1)selected=[];render();
     },
     switchPart:index=>run('switch',{index})
   });
+  el('lens').hidden=!(problem.lens||problem.hasLens&&!problem.bracket);
+  el('lens').setAttribute('aria-pressed',String(expanded));
   const peano=problem.theory==='peano';
-  el('imp').hidden=problem.level?![...problem.givens,problem.goal].some(f=>f.includes('→')):!!problem.actions&&!(allowed('mp')||allowed('apply')||allowed('intro')&&problem.goal.includes('→'));
+  el('imp').hidden=problem.trial||expanded?false:problem.level?![...problem.givens,problem.goal].some(f=>f.includes('→')):!!problem.actions&&!(allowed('mp')||allowed('apply')||allowed('intro')&&problem.goal.includes('→'));
   el('and').hidden=!!problem.actions&&!(allowed('pair')||allowed('split')||allowed('intro')&&problem.goal.includes('∧'));
   el('or').hidden=!(allowed('cases')||allowed('either')||allowed('choose'));
-  el('not').hidden=problem.level?problem.level<13:!!problem.actions;
+  el('not').hidden=problem.lens&&!problem.restoreNegation?true:problem.level?problem.level<13:!!problem.actions;
   el('bottom').hidden=!allowed('explode');
   el('all').hidden=!!problem.level||!!problem.actions&&!problem.goal.includes('∀');
   el('assumption').hidden=!allowed('assume');
@@ -336,6 +343,18 @@ function undo(redo=false){
   clear();changed(session);render();
   playMotion(animateEdit(el('proof'),el('parts'),before,s,'switch'),()=>{if(s.done)completed(s);});
 }
+el('lens').onclick=()=>{
+  if(animating)return;
+  expanded=!expanded;
+  el('choices').hidden=true;
+  render();
+  const paper=root.querySelector('.paper');
+  if(paper&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+    paper.classList.remove('unbinding');
+    void paper.offsetWidth;
+    paper.classList.add('unbinding');
+  }
+};
 el('undo').onclick=()=>undo();el('redo').onclick=()=>undo(true);
 el('restart').onclick=()=>{Object.assign(session,makeSession(problem));s=session.now;clear();changed(session);render();};
 el('next').onclick=()=>nextExercise?.();

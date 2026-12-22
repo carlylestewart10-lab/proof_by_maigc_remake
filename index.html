@@ -11,6 +11,7 @@
 </head>
 <body>
   <canvas id="world" tabindex="0" aria-label="Proof by Magic. Walk with WASD or click the ground. Click an object to interact."></canvas>
+  <button id="skip-film" hidden>Skip scene · Esc</button>
   <header id="hud">
     <button id="place" class="brass" title="Island map · M">
       <svg viewBox="0 0 44 44" aria-hidden="true">
@@ -83,6 +84,7 @@
     </section>
     <section id="tree" hidden>
       <div id="graph" aria-label="Proof tree"></div>
+      <div id="trials" hidden></div>
       <p id="result" class="note" role="status"></p>
       <button id="to-pack" hidden>Open inventory</button>
     </section>

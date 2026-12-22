@@ -1,4 +1,5 @@
-import {master,study,shelf,cot,caveExit,sketches} from './cave.js';
+import {stages} from '../game/master.js';
+import {master,study,shelf,cot,caveExit,sketches,seaChest} from './cave.js';
 import {delegation,coffin,grave,inventor,folio,monkey,perch,ambassador,plumb,mirror,basket,lilies,colonel,hollow} from './passage.js';
 import {mango} from './mango.js';
 import {order} from '../content/passage.js';
@@ -25,7 +26,7 @@ export const sprites = {
   treehouse,banyan,kapok,palm,fern,broadleaf,bridge,canoe,gate,boatgear,
   snake,
   ...Object.fromEntries(Object.keys(groups.characters).map(id=>[id,characterSprite])),
-  master,study,shelf,cot,caveExit,sketches,
+  master,study,shelf,cot,caveExit,sketches,seaChest,
   hen:(_,n)=>hen(n),
   cow:(o,n)=>cow(n,o.variant),
   oak:o=>tree(o.id,o.variant),
@@ -52,7 +53,8 @@ function frame(o,t,s) {
     case 'mango':return Number(step>order.roots);
     case 'monkey':return o.moving?1+Math.floor(t*12)%4:0;
     case 'colonel':return Number(step>order.colonel);
-    case 'gate':return Number(doorOpen(s));
+    case 'gate':return o.aperture??(doorOpen(s)?16:0);
+    case 'seaChest':return Number(o.open||s.masterStage===stages.done);
   }
   if(o.id==='snake')return Math.floor(t*(o.moving?7:1.5)+o.variant)%8;
   if(o.monkey)return Math.floor(t*2.6+o.x)%8;
@@ -72,7 +74,7 @@ export function spriteLibrary() {
   return (o,s,t) => {
     const n=o.repair?Number(helped(s,o.repair)):frame(o,t,s);
     const pets=o.id==='player'&&(s.passage>=order.parade&&s.passage<=order.colonel?1:s.passage===order.treaty?2:0);
-    const key=[pets,o.id,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book,o.id==='player' && s.inventory.boots].join('/');
+    const key=[pets,o.id,o.standing,o.readingDone,o.variant,o.repair,o.monkey,n,o.face,o.id==='woodcutter' && s.inventory.axe,o.id==='player' && s.inventory.book,o.id==='player' && s.inventory.boots].join('/');
     if (!cache.has(key)) {
       let image=sprites[o.id](o,n,s);
       // Mirror once so hit tests, the map and shadows share the same pixels.

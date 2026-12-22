@@ -44,6 +44,7 @@ export const groups = {
     barley: {name: 'Barley', gatherable: true, yields: 'grain'}
   },
   structures: {
+    seaChest:{name:'Salt-stained chest',solid:true,size:[1.9,.7]},
     caveExit:{name:'Stairs to Crescent Bay'},
     sketches:{name:'Charcoal drawings',solid:true,size:[4,.4]},
     study:{name:'Writing table',solid:true,size:[3.6,1.4]},
@@ -77,7 +78,9 @@ export const groups = {
     seal:{name:'Master’s seal',portable:true,info:'The two cliff doors bear this same mark.'},
     axe: {name: 'Hand axe', portable: true, info: 'Select a tree to chop it for timber.'},
     seaChart: {name:'Sea map', portable:true, info:'A chart of the strait between Greyhaven and Crescent Bay.'},
-    book: {name: 'Georg’s primer', portable: true, info: 'An introduction to Propositional Logic.'}
+    lens:{name:'Lens of Unbinding',portable:true,info:'Use the brass lens on a parchment to reveal what ¬ means. Carry it across the Falla-sea.'},
+    returnedBook:{name:'The second primer',portable:true,info:'The pages are stiff with salt. Your name is written inside the cover in your father’s hand.'},
+    book: {name: 'Father’s primer', portable: true, info: 'An introduction to Propositional Logic.'}
   },
   supplies: {
     wood: {name: 'Timber', portable: true, info: 'Lengths of timber cut with a hand axe.'},

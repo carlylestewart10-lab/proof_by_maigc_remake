@@ -1,3 +1,5 @@
+import {director} from './ui/cutscenes.js';
+import {stageMaster} from './game/master.js';
 import {scenes} from './content/passage.js';
 import {positionMonkey} from './game/monkey.js';
 import {stageActors} from './game/procession.js';
@@ -58,14 +60,16 @@ function visit(id){
 }
 const preview=document.body.dataset.story==='yes';
 const cavePreview=preview&&document.body.dataset.start==='cave';
-const keyFor=place=>(cavePreview?'cave-preview.':preview?'story2.':'')+saveKey(place);
+const gatePreview=document.body.dataset.story==='gate';
+const keyFor=place=>(gatePreview?'gate-preview.':cavePreview?'cave-preview.':preview?'story2.':'')+saveKey(place);
 let key=keyFor(map);
 let s,storage=true;
 try {
   const origin=map.id==='underhaven'&&localStorage.getItem(saveKey(crescent))?crescent:greyhaven;
-  s=preview?loadGame(localStorage.getItem(key),map):loadDestination(localStorage,map,origin);
+  s=(preview||gatePreview)?loadGame(localStorage.getItem(key),map):loadDestination(localStorage,map,origin);
   // Opening the original file again may start on the opposite side.
-  if(map.exploring&&!s.cave){
+  if(map.exploring){
+    if(!s.cave)restoreJourney(s,JSON.parse(localStorage.getItem(keyFor(cave))||'null'));
     const other=map.id==='crescent'?underhaven:crescent;
     const saved=JSON.parse(localStorage.getItem(keyFor(other))||'null');
     restoreJourney(s,saved);
@@ -75,8 +79,14 @@ catch {s=newGame(map);storage=false;}
 
 if(cavePreview&&s.cave&&s.passage==null){
   s.passage=scenes.length;
-  Object.assign(s.inventory,{boots:1,seal:1});
+  Object.assign(s.inventory,{boots:1,seal:1,book:1});
 }
+if(gatePreview&&s.bay&&s.passage==null){
+  s.bay.phase='healed';s.passage=scenes.length-1;
+  Object.assign(s.inventory,{boots:1,seal:1,book:1});
+  Object.assign(s.player,{x:passageSite.x,y:passageSite.y+1.3,face:'up'});
+}
+if(s.cave&&!s.masterStage)s.inventory.book=1;
 const freshPreview=preview&&s.bay&&s.bay.phase==='unseen';
 if(freshPreview){
   s.inventory.book=1;
@@ -101,7 +111,7 @@ function switchTo(id,land){
   replace(map,next.map);replace(scene,next.scene);replace(s,state);
   key=keyFor(map);
   window.location.hash=id;
-  stageActors(map,s);positionMonkey(map,s);
+  stageActors(map,s);positionMonkey(map,s);stageMaster(map,s);
   ui.sync();ui.hint(null);save();
 }
 async function throughDoor(id){
@@ -117,7 +127,7 @@ async function throughDoor(id){
   }
   switchTo(id,(destination,state,source)=>{
     const {inventory,proofs,drafts,name,passage}=source;
-    if(passage!=null)Object.assign(state,{inventory,proofs,drafts,name,passage});
+    if(passage!=null)Object.assign(state,{inventory,proofs,drafts,name,passage,masterStage:source.masterStage});
     state.deck=null;state.climb=null;
     stop(state);
     if(state.bay&&passage>=scenes.length&&state.bay.phase==='unseen')state.bay.phase='healed';
@@ -188,13 +198,20 @@ function use() {
   handle(o?interact(s,o):'Move closer to an object.');
 }
 
+const films=director(canvas,scene,map,s,sound);
+function stage(){
+  stageMaster(map,s);
+  input.changePlace();
+  scene.draw(s,performance.now()/1000);
+}
 const ui=panels(s,map,scene,{
+  stage,playFilm:(id,finish)=>films.play(id,finish),
   visit,save,restart,sound,toggleSound,use,firstCrossing:()=>gravity(true),travel:point=>handle(walkTo(map,s,point))
 });
 const gravityButton=document.getElementById('gravity-turn');
 gravityButton.onclick=()=>gravity();
-const input=controls(canvas,map,scene,s,ui,{handle,save,use,gravity,locked:()=>turning});
-stageActors(map,s);positionMonkey(map,s);scene.draw(s,0);
+const input=controls(canvas,map,scene,s,ui,{handle,save,use,gravity,locked:()=>turning||films.playing});
+stageActors(map,s);positionMonkey(map,s);stageMaster(map,s);scene.draw(s,0);
 if(freshPreview&&s.passage===0)handle(passageInteraction(s,{id:'healer'}));
 if(!s.started)ui.dialog(intro);
 if(!storage)ui.toast('Could not open local storage. This session is temporary.');
@@ -203,6 +220,7 @@ let last=performance.now(),checkpoint=last;
 function frame(now) {
   const dt=Math.min((now-last)/1000,.05);
   last=now;
+  if(films.playing){films.tick(dt);return requestAnimationFrame(frame);}
   const keys=turning?null:input.read();
   if(keys) {
     const [x,y,run]=keys;

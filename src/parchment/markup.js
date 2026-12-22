@@ -1,6 +1,7 @@
 export const markup=`
 <article class="paper parchment-surface">
       <section id="ed-statement" aria-label="Assumptions">
+        <button type="button" id="ed-lens" hidden aria-pressed="false" title="Lens of Unbinding" aria-label="Lens of Unbinding"><span></span></button>
         <h2>Assumptions</h2>
         <div id="ed-givens"></div>
       </section>
