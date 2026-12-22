@@ -186,33 +186,27 @@ test('late lessons keep their original rule buttons',async t=>{
   }
 });
 
-test('the lens changes a live proof without changing its evidence or selection',async t=>{
+test('the master distinguishes the written signs, then removes negation',async t=>{
   const {trials}=await import('../src/content/master.js');
   const el=fixture(t),editor=proofEditor(el('editor'));
   const goal=()=>el('proof').children.find(e=>e.className==='line goal');
   const math=node=>node.children[1].textContent;
-  editor.open(trials[0]);
-  assert.equal(math(goal()),'P → ⊥');
-  assert.equal(el('givens').children[0].textContent,'¬P');
-  assert.equal(el('lens').hidden,true);
-  const session=makeSession(trials[2]);
-  editor.open(trials[2],session);
-  assert.equal(el('not').hidden,true);
-  el('givens').children[0].onclick();
-  assert.ok(el('match').disabled);
-  const copy=structuredClone(session);
-  el('lens').onclick();
-  assert.deepEqual(session,copy);
-  assert.equal(el('givens').children[0].textContent,'P → ⊥');
-  assert.equal(el('match').disabled,false);
-  el('match').onclick();
-  assert.ok(editor.snapshot.done);
-  editor.open(trials[5]);
-  assert.equal(math(goal()),'(P → ⊥) → ⊥');
-  goal().onclick();el('imp').onclick();
-  assert.equal(editor.snapshot.goal,'⊥');
-  el('givens').children[0].onclick();
-  for(const n of [1,2])el('proof').children.find(e=>e['data-line']===n).onclick();
-  el('imp').onclick();el('match').onclick();
-  assert.ok(editor.snapshot.done);
+  for(const [n,open,use] of [[0,'imp','not'],[1,'not','imp']]){
+    editor.open(trials[n]);
+    goal().onclick();el(use).onclick();
+    assert.equal(editor.snapshot.lines.length,0);
+    el(open).onclick();
+    el('givens').children[0].onclick();
+    for(const r of [1,2])el('proof').children.find(e=>e['data-line']===r).onclick();
+    el(open).onclick();
+    assert.equal(editor.snapshot.lines.length,2);
+    el(use).onclick();el('match').onclick();
+    assert.ok(editor.snapshot.done);
+  }
+  for(const trial of trials.slice(2)){
+    editor.open(trial);
+    assert.ok(el('not').hidden);
+    assert.ok(!math(goal()).includes('¬'));
+    assert.equal(!!el('hint').textContent,trial.level<=29);
+  }
 });

@@ -17,8 +17,11 @@ import {routeTo} from '../src/game/navigation.js';
 const given=index=>({type:'given',index}),act=(type,...refs)=>({type,refs});
 const g=given(0),h=given(1),i=act('intro'),m=act('match'),mp=(...r)=>act('mp',...r);
 const routes=[
-  [i,g,mp(1,2),m],[i,g,mp(1,2),m],[g,m],[g,m],
-  [g,h,mp(1,2),m],[i,g,mp(1,2),m],[i,g,mp(1,2),h,mp(3,4),m],
+  [{...i,symbol:'→'},g,{...mp(1,2),symbol:'¬'},m],
+  [{...i,symbol:'¬'},g,{...mp(1,2),symbol:'→'},m],
+  [g,h,mp(1,2),m],[i,g,mp(1,2),m],
+  [i,i,mp(1,2),m],[g,h,mp(1,2),given(2),mp(3,4),m],
+  [i,g,mp(1,2),h,mp(3,4),m],
   [i,act('cases',1),g,mp(2,3),m,h,mp(2,3),m]
 ];
 function read(page){
@@ -36,7 +39,18 @@ test('two distinct written forms, one formula and an initial bracket requirement
   assert.equal(print(parse('¬¬P'),true),'(P → ⊥) → ⊥');
 });
 
-test('burn, eight verified trials, lens and parcel survive saves',async()=>{
+test('the first two pages distinguish the button in both directions on replay',()=>{
+  for(const [index,t] of trials.slice(0,2).entries()){
+    const [intro,,use]=routes[index];
+    assert.throws(()=>makeSession(t,[{...intro,symbol:use.symbol}]),/Use/);
+    assert.throws(()=>makeSession(t,[intro,g,{...use,symbol:intro.symbol}]),/Use/);
+    const back={type:'apply',refs:[2],symbol:use.symbol};
+    assert.throws(()=>makeSession(t,[intro,g,{...back,symbol:intro.symbol}]),/Use/);
+    assert.ok(makeSession(t,[intro,g,back,act('copy',1),m]).now.done);
+  }
+});
+
+test('burn, eight verified trials and parcel survive saves',async()=>{
   const map=makeMap(cave);
   let s=newGame(map);
   s.passage=scenes.length;s.name='Ada';s.inventory.book=1;
@@ -62,10 +76,6 @@ test('burn, eight verified trials, lens and parcel survive saves',async()=>{
     const result=await submitDraft(s,trial.id,proof);
     assert.equal(result.accepted,true,result.message);
     message=read(result.dialog);
-    if(index===1){
-      assert.equal(s.masterStage,stages.gift);
-      message=read(film('lens',message));assert.equal(s.inventory.lens,1);
-    }
     save();
   }
   assert.equal(message.film,'parcel');
@@ -74,7 +84,6 @@ test('burn, eight verified trials, lens and parcel survive saves',async()=>{
   const surface={passage:s.passage,proofs:{},inventory:{book:1}};
   restoreJourney(surface,JSON.parse(packSave(s)));
   assert.equal(surface.inventory.returnedBook,1);
-  assert.equal(surface.inventory.lens,1);
   assert.ok(!surface.inventory.book);
   assert.ok(surface.proofs.p33);
 });

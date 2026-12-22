@@ -6,7 +6,6 @@ const colours = {
   h:'#718354', a:'#c2cb91', w:'#fff9dd', r:'#9d4031'
 };
 const icons = {
-  lens:['     kk     ','    kyyk    ','   kkkkkk   ','  ksyyyyok  ',' kyskaaggok ',' kykawiahok ',' kykaiahhok ',' kokahhhkok ','  kokkkkok  ','   kooo k   ','    kkkk    '],
   boots:[' kkk  kkk   ',' kyyk kyyk  ',' ktok ktok  ',' ktok ktok  ',' ktokkktokk ',' ktoooktoook',' kkkkkkkkkkk'],
   seal:['   kkk   ','  kyssk  ',' kysyyyk ',' koykkyk ','  kooyk  ','   kyk   ','  kyyyk  ',' koooook ',' kkkkkkk '],
   axe:['        kk     ','      kkwwkk   ','     kippwwikk ','     kkpvppiik ','     kyotkppwk ','    kkok kkwwk ','    kok   kiik ','   kok     kk  ','  kok          ',' koyk          ',' ktk           ',' kk            '],

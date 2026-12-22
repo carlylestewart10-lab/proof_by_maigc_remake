@@ -1,4 +1,4 @@
-import {stages,currentTrial} from '../game/master.js';
+import {trialAvailable} from '../game/master.js';
 import {trials} from '../content/master.js';
 import {hasLogic,nodes,available,proficiency,nextPage} from '../content/proficiencies.js';
 import {lessonFor} from '../content/lessons.js';
@@ -49,7 +49,7 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
     const extra=el('trials');
     extra.replaceChildren();
     for(const trial of trials){
-      if(!s.proofs[trial.id]&&trial!==currentTrial(s))continue;
+      if(!trialAvailable(s,trial))continue;
       const button=document.createElement('button');
       button.textContent=trial.level+(s.proofs[trial.id]?' ✓':'');
       button.onclick=()=>select(trial);extra.append(button);
@@ -61,7 +61,7 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
 
   function select(node){
     if(!node||busy)return;
-    const unlocked=node.trial?s.proofs[node.id]||node===currentTrial(s):available(s,node);
+    const unlocked=node.trial?trialAvailable(s,node):available(s,node);
     if(!unlocked)return;
     selected=node;
     const lesson=lessonFor(node.id),draft=s.drafts[node.id],record=s.proofs[node.id];
@@ -89,7 +89,7 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
     if(!selected||busy)return;
     show('scroll','Page '+selected.id.slice(1));
     const problem=lessonFor(selected.id);
-    editor.open({...problem,hasLens:!!s.inventory.lens,restoreNegation:s.masterStage===stages.done},session);
+    editor.open(problem,session);
     // A completed draft may have been saved just before the reward was recorded.
     if(session.now.done&&s.drafts[selected.id]?.actions)complete(session.now);
   }
@@ -104,7 +104,10 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
       if(answer.accepted){save();sound('page');}
       sync();
       if(!el('scroll').hidden&&selected===node){
-        if(answer.dialog)dialog(answer.dialog);
+        if(answer.dialog?.trial){
+          busy=false;
+          select(answer.dialog.trial);
+        }else if(answer.dialog)dialog(answer.dialog);
         else editor.message(answer.message,!answer.accepted);
       }
     }catch{

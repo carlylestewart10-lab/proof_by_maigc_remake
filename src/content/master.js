@@ -7,10 +7,10 @@ export const meeting=[
   ['Master','I know. I counted twice.'],
   ['You','Did he make it to the Zermelo Islands?'],
   ['Master','I saw him off. He said you’d want to follow him. How much sorcery do you know?'],
-  ['You','I’ve worked through the whole of Propositional Logic. Georg gave me this primer.'],
-  ['Master','Red leather. A burn on the spine, just there. Your father used to read it in bed by candlelight.'],
-  ['You','He drew that little star on the cover, didn’t he?'],
-  ['Master','He did. May I see it?']
+  ['You','I’ve worked through the whole of Propositional Logic.'],
+  ['Master','The whole of it? Who taught you?'],
+  ['You','I taught myself. Georg gave me my father’s old book.'],
+  ['Master','May I have a look?']
 ];
 export const ashes=[
   ['You','What did you do that for?!'],
@@ -20,57 +20,40 @@ export const ashes=[
   ['You','What?'],
   ['Master','A conjunction. P and Q.'],
   ['You','You prove P and you prove Q. Now get it out of the fire!'],
-  ['You','You could have just asked me to close it.'],
-  ['Master','I tried that with your father. He kept a finger in the page.'],
-  ['Master','Now, how would you prove ¬P?'],
+  ['Master','You remembered that well enough. How do you prove ¬P?'],
   ['You','I’d assume P and show that it leads to a contradiction.'],
   ['Master','And how would you prove P → ⊥?'],
-  ['You','I’d assume P and…'],
-  ['Master','There. You felt it, didn’t you?'],
-  ['Master','Negation on one face of the coin. On the other, a path from P to falsehood. Turn it over as often as you like. It’s still one coin.'],
-  ['Master','Now you try. Take ¬P and prove P → ⊥. Then turn the parchment over and prove it the other way round.']
+  ['You','I’d assume P and… hang on. That’s what I just said.'],
+  ['Master','Well, let’s see. I’ll give you ¬P. Can you prove P → ⊥?']
 ];
-export const gift=[
-  ['You','Each statement implies the other. They’re equivalent.'],
-  ['Master','Equivalent? Have a look through this.'],
-  ['Master','Your father left this with me. He said to give it to you if you ever came this far.'],
-  ['You','He knew I’d come?'],
-  ['Master','He hoped you wouldn’t.']
+export const discovery=[
+  ['You','It’s the same proof both ways. I just swapped the signs.'],
+  ['Master','Two sides of the same coin. When you write ¬P, you’re saying that P leads to falsehood.'],
+  ['You','So I could have written P → ⊥ all along?'],
+  ['Master','Yes. In fact, I think you’ll find you can manage the rest of these without a single ¬.']
 ];
 export const ending=[
-  ['Master','What did you need the sign ¬ for?'],
-  ['You','Nothing. I could use an implication every time. Why bother with the sign at all?'],
+  ['You','Why bother with the sign at all?'],
   ['Master','You’re welcome to write it all out. I pay for the ink, though, so I’d rather you didn’t.'],
   ['Master','There’s no harm in a shorter name. The danger is forgetting what it stands for.'],
   ['You','Is that what happened to my father?'],
-  ['Master','On the Falla-sea, a mark on a chart can mean something quite different from what it meant when you left harbour. Take the lens. Read every mark through it.'],
+  ['Master','I don’t know. The last I saw of him, he was standing in the stern, waving his hat at me.'],
   ['You','Did you ever hear from him again?'],
   ['Master','No. But something washed ashore the following winter.'],
   ['Master','And before you ask, no, I’m not going to burn this one.']
 ];
 export const trials=[
-  [['¬P'],'P → ⊥','Assume P and use ¬P to derive a contradiction.'],
-  [['P → ⊥'],'¬P','Now prove the converse. Open the negated goal and use the implication.'],
-  [['¬P'],'P → ⊥','Turn the lens on. What changed above the gap?'],
-  [['P → ⊥'],'¬P','Try the reverse with the lens.'],
-  [['P','¬P'],'⊥',''],
-  [['P'],'¬¬P',''],
-  [['P → Q','¬Q'],'¬P',''],
-  [['¬P','¬Q'],'¬(P ∨ Q)','']
-].map(([givens,goal,hint],i)=>({
+  [['¬P'],'P → ⊥','Open the goal with →. Use ¬ on P and ¬P to derive ⊥.'],
+  [['P → ⊥'],'¬P','Open the goal with ¬. Use → on P and P → ⊥.'],
+  [['P','P → ⊥'],'⊥','Write both assumptions. Select the two lines and press → to derive ⊥.'],
+  [['P'],'(P → ⊥) → ⊥','Select the goal and press → to assume P → ⊥. Use it with P, just as you did on the last page.'],
+  [[], 'P → ((P → ⊥) → ⊥)'],
+  [['P','P → Q','Q → ⊥'],'⊥'],
+  [['P → Q','Q → ⊥'],'P → ⊥'],
+  [['P → ⊥','Q → ⊥'],'(P ∨ Q) → ⊥']
+].map(([givens,goal,hint=''],i)=>({
   id:'p'+(26+i),level:26+i,trial:true,givens,goal,objects:[],
-  info:hint?[hint]:['Use implication in place of negation.'],
-  openingHints:hint?[hint]:[],tip:hint,freeMethods:true,
-  bracket:i<2,lens:i>=2,requireLens:i===2,
+  info:hint?[hint]:[],tip:hint,freeMethods:true,
+  distinguishNegation:i<2,expanded:i>=2,
   actions:['given','copy','match','intro','mp','apply',...(i===7?['cases','choose','either','switch']:[])]
 }));
-export const afterTrial=[
-  [['Master','Now turn the parchment over. Can you go the other way?']],
-  null,
-  [['You','I only had to copy the assumption.'],['Master','Very good. Do you think you could manage that again?']],
-  [['You','They’re the very same statement!'],['Master','Exactly. We write ¬P as a short way of writing P → ⊥. The lens has simply unfolded the definition.']],
-  [['Master','Keep the lens close. There’s a second sign hidden inside the first on this page.']],
-  [['Master','Do you remember freeing Bartholomew? Try his spell again.']],
-  [['Master','One last page. This one bears a mark from the skin of a mango.']],
-  null
-];

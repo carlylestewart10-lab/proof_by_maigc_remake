@@ -21,9 +21,8 @@ const el=id=>root.querySelector('#ed-'+id);
 const make=(tag,cls,text='')=>{
   const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;
 };
-let expanded=false;
-const display=text=>expanded&&text.includes('¬')?print(parse(text,context.lang),true):text;
-const notation=f=>print(f,expanded);
+const display=text=>problem.expanded&&text.includes('¬')?print(parse(text,context.lang),true):text;
+const notation=f=>print(f,problem.expanded);
 let problem,s,session,context,selected=[],onGoal=false,animating=false,generation=0;
 const allowed=type=>!problem.actions||problem.actions.includes(type);
 const current=()=>s.pending.at(-1);
@@ -34,21 +33,19 @@ function clear(){
 }
 function open(p,data=makeSession(p)){
   cancelMotion();
-  if(session!==data)expanded=!!p.lens&&!p.requireLens;
   problem=p;session=data;s=session.now;clear();render();
 }
-let stopWave;
-function cancelMotion(){stopWave?.();generation++;animating=false;root.inert=false;}
+function cancelMotion(){generation++;animating=false;root.inert=false;}
 function status(text,error=false){
   el('hint').className=error?'bad':s.done?'won':'';
   el('hint').textContent=text;
 }
 const manual=()=>current()?.kind==='manual';
-const canMatch=()=>!(problem.requireLens&&!expanded)&&(!problem.bracket||s.pending.some(f=>f.kind==='→I'))&&!manual()&&same(context.facts.get(s.lines.length),active());
+const canMatch=()=>(!problem.distinguishNegation||s.pending.some(f=>f.kind==='→I'))&&!manual()&&same(context.facts.get(s.lines.length),active());
 function help(){
   if(s.done)return 'Complete.';
   if(current()?.complete)return 'This part is proved. Select the unfinished tab to continue.';
-  if(problem.requireLens)return expanded?'':'Click the brass lens beside Assumptions.';
+  if(problem.trial)return canMatch()?'':problem.tip;
   if(problem.openingHints)return problem.openingHints[session.actions.length]??'';
   if(canMatch())return problem.actions&&!problem.level&&!problem.remindMatch?'The two statements agree.':'Press Match to join the two expressions.';
   const [a,b]=selected.map(r=>context.facts.get(r)),goal=active();
@@ -216,9 +213,9 @@ function logicRule(op){
     ],true);
   }
   if(op==='¬'){
-    if(b&&(negative(a)||negative(b)))return run('mp');
-    if(onGoal&&negative(goal)&&!a)return run('intro');
-    if(onGoal&&absurd(goal)&&negative(a))return run('apply');
+    if(b&&(negative(a)||negative(b)))return run('mp',{symbol:op});
+    if(onGoal&&negative(goal)&&!a)return run('intro',{symbol:op});
+    if(onGoal&&absurd(goal)&&negative(a))return run('apply',{symbol:op});
     if(manual()&&absurd(a)&&!b)return run('close');
     return error('Select a negated goal, a contradictory pair, or a negation together with the goal ⊥.');
   }
@@ -232,12 +229,12 @@ function logicRule(op){
 function operate(op){
   const goal=active(),[a,b]=selected.map(n=>context.facts.get(n));
   el('choices').hidden=true;
-  if(problem.level&&!problem.trial&&!expanded&&op==='→'&&(!a&&negative(goal)||negative(a)||negative(b)))
+  if(problem.level&&!problem.trial&&op==='→'&&(!a&&negative(goal)||negative(a)||negative(b)))
     return status('Use ¬ for a negation on this page.',true);
   if(!a){
     if(goal?.op===op){
       if(op!=='∀'&&!onGoal)return status('Select the goal, then press '+op+'.',true);
-      return run('intro');
+      return run('intro',{symbol:op});
     }
     return status('Select a fact using '+op+' or a goal with '+op+' as its main symbol.',true);
   }
@@ -256,9 +253,9 @@ function operate(op){
     list.scrollIntoView({block:'nearest'});return;
   }
   if(op==='∧')return run(b?'pair':'split');
-  if(b)return run('mp');
+  if(b)return run('mp',{symbol:op});
   if(manual()&&!onGoal)return run('close');
-  if(a.op==='→'&&goal&&onGoal)return run('apply');
+  if(a.op==='→'&&goal&&onGoal)return run('apply',{symbol:op});
   status('Select an implication with its premise or the goal.',true);
 }
 function chooseChange(type){
@@ -313,13 +310,11 @@ function render(){
     },
     switchPart:index=>run('switch',{index})
   });
-  el('lens').hidden=!(problem.lens||problem.hasLens&&!problem.bracket);
-  el('lens').setAttribute('aria-pressed',String(expanded));
   const peano=problem.theory==='peano';
-  el('imp').hidden=problem.trial||expanded?false:problem.level?![...problem.givens,problem.goal].some(f=>f.includes('→')):!!problem.actions&&!(allowed('mp')||allowed('apply')||allowed('intro')&&problem.goal.includes('→'));
+  el('imp').hidden=problem.trial?false:problem.level?![...problem.givens,problem.goal].some(f=>f.includes('→')):!!problem.actions&&!(allowed('mp')||allowed('apply')||allowed('intro')&&problem.goal.includes('→'));
   el('and').hidden=!!problem.actions&&!(allowed('pair')||allowed('split')||allowed('intro')&&problem.goal.includes('∧'));
   el('or').hidden=!(allowed('cases')||allowed('either')||allowed('choose'));
-  el('not').hidden=problem.lens&&!problem.restoreNegation?true:problem.level?problem.level<13:!!problem.actions;
+  el('not').hidden=problem.expanded?true:problem.level?problem.level<13:!!problem.actions;
   el('bottom').hidden=!allowed('explode');
   el('all').hidden=!!problem.level||!!problem.actions&&!problem.goal.includes('∀');
   el('assumption').hidden=!allowed('assume');
@@ -328,6 +323,7 @@ function render(){
   el('definition').hidden=!peano;
   el('equal').disabled=locked||!isReflexive(active());
   el('rewrite').disabled=locked||!selected.some(n=>context.facts.get(n)?.op==='=');
+  el('help').hidden=problem.trial&&!problem.info.length;
   el('bar').hidden=locked;el('next').hidden=!nextExercise||!s.done;
   el('copy').disabled=selected.length!==1;
   el('undo').disabled=!session.past.length;el('redo').disabled=!session.future.length;
@@ -344,40 +340,6 @@ function undo(redo=false){
   clear();changed(session);render();
   playMotion(animateEdit(el('proof'),el('parts'),before,s,'switch'),()=>{if(s.done)completed(s);});
 }
-// Keep the old ink visible outside the same circle that draws the wave.
-function sweep(old,paper){
-  old.inert=true;old.setAttribute('aria-hidden','true');
-  old.classList.add('old-ink');
-  root.append(old);
-  old.querySelector('#ed-proof').scrollTop=el('proof').scrollTop;
-  const rect=paper.getBoundingClientRect(),lens=el('lens').getBoundingClientRect();
-  const x=lens.left+lens.width/2-rect.left,y=lens.top+lens.height/2-rect.top;
-  const radius=Math.hypot(Math.max(x,rect.width-x),Math.max(y,rect.height-y))+24;
-  old.style.setProperty('--origin',x+'px '+y+'px');
-  return new Promise(resolve=>{
-    let frame;
-    stopWave=()=>{
-      cancelAnimationFrame(frame);old.remove();stopWave=null;resolve();
-    };
-    const start=performance.now();
-    function tick(now){
-      const p=Math.max(0,(now-start)/1100);
-      if(p>=1)return stopWave();
-      old.style.setProperty('--reach',radius*p+'px');
-      frame=requestAnimationFrame(tick);
-    }
-    tick(start);
-  });
-}
-el('lens').onclick=()=>{
-  if(animating)return;
-  const paper=root.querySelector('.paper');
-  const old=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?null:paper.cloneNode(true);
-  expanded=!expanded;
-  el('choices').hidden=true;
-  render();
-  if(old)playMotion(sweep(old,paper),()=>{});
-};
 el('undo').onclick=()=>undo();el('redo').onclick=()=>undo(true);
 el('restart').onclick=()=>{Object.assign(session,makeSession(problem));s=session.now;clear();changed(session);render();};
 el('next').onclick=()=>nextExercise?.();

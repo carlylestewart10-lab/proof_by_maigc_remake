@@ -18,7 +18,6 @@ export function sound(event) {
   audio??=new AudioContext();
   if(audio.state==='suspended')audio.resume().catch(()=>{});
   if(event==='gate')return resonance([[110,.05,1.6],[165,.034,2],[220,.023,1.3],[220.6,.019,1.5],[330,.012,2.4],[660.8,.005,2.8]]);
-  if(event==='lens')return resonance([[196,.035,1.2],[294,.021,2.1],[392,.017,1.7],[392.7,.014,2.4],[588,.009,3.1],[980,.003,3.6]]);
   if(['paper','stone','flame','thud'].includes(event)){
     const [duration,hz,volume]={paper:[.24,3700,.042],stone:[2.45,145,.16],flame:[2.6,820,.12],thud:[.65,120,.55]}[event];
     const noise=audio.createBuffer(1,Math.ceil(duration*audio.sampleRate),audio.sampleRate);

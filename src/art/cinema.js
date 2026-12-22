@@ -21,39 +21,6 @@ function book(g,x,y,scale=1,turn=0){
   box(g,-2,-3,5,5,'#54222b');box(g,0,-3,1,5,gold);box(g,-2,-1,5,1,gold);
   box(g,-6,1,2,3,'#402426');g.restore();
 }
-function lensArt(edge=false){
-  return sprite(90,96,({oval,box,line,dot})=>{
-    if(edge){
-      oval(0,-85,8,8,'#92542b');oval(0,-45,38,38,'#92542b');
-      return;
-    }
-    for(const [r,c] of [[8,ink],[6,'#b86a35'],[4,gold],[3,ink]])oval(0,-85,r,r,c);
-    for(const [r,c] of [[38,ink],[36,'#a3572c'],[34,'#ffda80'],[32,'#b27636'],[29,ink],[27,'#4784b1'],[25,'#83c7ee'],[21,'#a9def8'],[16,'#c6eeff']])
-      oval(0,-45,r,r,c);
-    for(let i=0;i<32;i++){
-      const a=i*Math.PI/16,x=Math.cos(a),y=Math.sin(a);
-      line(x*31,-45+y*31,x*34,-45+y*34,i%4?'#81522c':'#fff7a4',2);
-      if(i%4===0)oval(x*33,-45+y*33,2,2,'#fff4bd');
-    }
-    line(-21,-52,-13,-63,'#b9fff1',2);line(-12,-64,-5,-66,'#8fcbbe');
-    line(23,-60,10,-50,'#79b5dc');line(10,-50,15,-49,'#79b5dc');line(15,-49,6,-42,'#79b5dc');
-    line(11,-50,8,-55,'#79b5dc');box(-16,-58,2,2,'#fffadc');dot(10,-31,'#fff5bb');
-  });
-}
-function turnLens(c,face,edge,k,p){
-  // Project the two faces and the thickness of the brass rim about a vertical axis.
-  const angle=2*Math.PI*smooth(clamp((p-.08)/.7));
-  const front=Math.cos(angle),side=Math.sin(angle),scale=.14+.86*k;
-  c.save();c.scale(scale,scale);
-  const thickness=4*Math.abs(side),width=Math.max(1,90*Math.abs(front));
-  for(let dx=-Math.ceil(thickness);dx<=Math.ceil(thickness);dx++)
-    c.drawImage(edge,dx-width/2,-51,width,96);
-  c.translate(side*(front<0?-4:4),0);
-  c.scale(front,1);c.drawImage(face,-45,-51);
-  if(front<0)c.scale(-1,1);
-  label(c,front<0?'¬':'→ ⊥',0,5,13,'#244464');
-  c.restore();
-}
 function particles(g,x,y,p,fire){
   for(let i=0;i<55;i++){
     const k=(p*2+i*.618)%1,d=Math.sin(i*17);
@@ -89,7 +56,7 @@ export function cinema(canvas,scene,map,state,clip){
   const widest=Math.max(...clip.camera.map(key=>key[3]));
   const height=2*Math.ceil(widest/2)+4,width=2*Math.ceil(widest*aspect/2)+4;
   const destH=Math.min(h*.9,w/aspect),destW=destH*aspect;
-  const g=canvas.getContext('2d'),frame=surface(width,height).canvas,lens=clip.effects.some(e=>e[2]==='artifact')?[lensArt(),lensArt(true)]:null;
+  const g=canvas.getContext('2d'),frame=surface(width,height).canvas;
   const anchors=new Map(map.objects.map(o=>[o.id,o]));
   return (shot,time)=>{
     for(const {kind,props,age} of shot.effects){
@@ -132,16 +99,6 @@ export function cinema(canvas,scene,map,state,clip){
           box(c,u-2,v-2,38,21,ink);box(c,u,v,34,17,paper);
           for(let j=0;j<5;j++)box(c,u+15+j,v+17+j,6-j,1,paper);
           label(c,props.text,u+17,v+13,14,'#772c24');break;
-        }
-        case 'artifact':{
-          const k=smooth(clamp(p*4))*smooth(clamp((1-p)*5)),u=mix(x,width/2,k),v=mix(y-15,height/2-9,k);
-          box(c,0,0,width,height,'rgba(164,216,244,'+(.97*k)+')');
-          glow(c,u,v,75*k+12,'#b2e3ff94');
-          c.translate(Math.round(u),Math.round(v));
-          turnLens(c,...lens,k,p);
-          c.globalAlpha=smooth(clamp((k-.8)*5));
-          label(c,props.title,0,60,11,'#233e5b');
-          break;
         }
         case 'bundle':case 'unwrap':{
           const v=y-14;

@@ -1,4 +1,4 @@
-import {currentTrial,trialResult} from './master.js';
+import {currentTrial,trialAvailable,trialResult} from './master.js';
 import {trials} from '../content/master.js';
 import {start,advance} from '../verifier/editor.js';
 import {verifyProof} from '../verifier/check.js';
@@ -15,7 +15,7 @@ export async function submitDraft(state,id,proof,check=verifyProof){
   const original=state.proofs[id],draft=state.drafts[id];
   const practice=!trial&&node&&missedPage(state,node);
   const villager=original?original.villager:practice?node.task:state.task;
-  const eligible=()=>trial?!!original||currentTrial(state)===trial:
+  const eligible=()=>trial?trialAvailable(state,trial):
     node&&available(state,node)&&(original||practice||(villager===state.task&&canHelp(state,villager)));
   if(!eligible()||trial&&!draft?.actions)
     return {accepted:false,message:'This page is still sealed.'};
@@ -38,7 +38,8 @@ export async function submitDraft(state,id,proof,check=verifyProof){
   state.proofs[id]={id,proof:evidence,villager:trial?'master':villager};
   if(state.drafts[id]===draft)delete state.drafts[id];
   if(original||practice)return result;
-  if(trial)return {...result,dialog:trialResult(state,trial)};
+  if(trial&&currentTrial(state)===trial)return {...result,dialog:trialResult(state,trial)};
+  if(trial)return result;
   state.task=null;
   return {...result,dialog:taskResult(state,villager,proficiency(state)-before)};
 }

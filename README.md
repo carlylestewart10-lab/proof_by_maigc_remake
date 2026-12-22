@@ -53,7 +53,7 @@ Underhaven is a full-sized, 192 × 132 underside of Crescent Bay with seven sett
 
 After page 25, speak through the stone door and lay your hand on it. When the slabs part, press **E** again to enter. Speak to the master by the fire to begin the trials. Press **Esc** or **Skip scene** to finish an animation immediately. The southern stairs return to the cliff.
 
-Pages 26–33 sit below the proficiency tree and add no extra percentage. The brass lens changes how negation is written across the parchment. Switching it leaves your proof and undo history intact.
+Pages 26–33 sit below the proficiency tree and add no extra percentage. On pages 26 and 27, use the symbol written on the goal or fact. The next six pages write negation as implication to ⊥. Pages 28 and 29 offer guidance, then the remaining four are independent.
 
 Build a separate preview with `node tools/pack.mjs --master` to start at the cliff door or `node tools/pack.mjs --cave` to start inside. Both previews use separate saves and skip earlier proof credit.
 

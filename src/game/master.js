@@ -1,19 +1,25 @@
-import {meeting,ashes,gift,ending,trials,afterTrial} from '../content/master.js';
+import {meeting,ashes,discovery,ending,trials} from '../content/master.js';
 
 // The stage advances after a clip ends or a trial is verified.
-export const stages={meeting:0,ashes:1,first:3,gift:5,lens:6,ending:12,done:13};
+export const stages={meeting:0,ashes:1,first:3,discovery:5,practice:6,ending:12,done:13};
 export function currentTrial(s){
   if(!s.cave)return;
   const n=s.masterStage;
-  if(n>=stages.first&&n<stages.gift)return trials[n-stages.first];
-  if(n>=stages.lens&&n<stages.ending)return trials[2+n-stages.lens];
+  if(n>=stages.first&&n<stages.discovery)return trials[n-stages.first];
+  if(n>=stages.practice&&n<stages.ending)return trials[2+n-stages.practice];
+}
+// Already reached pages stay available for practice after curriculum updates.
+export function trialAvailable(s,trial){
+  const index=trials.indexOf(trial);
+  const stage=index<2?stages.first+index:stages.practice+index-2;
+  return !!s.proofs[trial.id]||index>=0&&(s.masterStage>stage||currentTrial(s)===trial);
 }
 export function masterObjective(s){
   const n=s.masterStage||0;
   if(n===stages.done)return {text:''};
   const text=n===stages.meeting?'Speak to the old man beside the fire.':n<stages.first?'Speak to the master by the fire.':
     currentTrial(s)?'Complete page '+currentTrial(s).level+' with the master.':
-    n===stages.gift?'Take the lens from the master.':'Ask the master what came ashore.';
+    n===stages.discovery?'Show the master both proofs.':'Ask the master what came ashore.';
   return {text,targets:['master']};
 }
 export function stageMaster(map,s){
@@ -30,17 +36,17 @@ function invitation(s){
   const trial=currentTrial(s);
   return {action:s.drafts[trial.id]?'Resume proof':'Take the parchment',next:()=>({trial})};
 }
-function receive(s){
-  return talk(gift,{action:'Take the lens',next:()=>film('lens',()=>{
-    s.inventory.lens=1;s.masterStage=stages.lens;
-    return talk([['Master','Hold the Lens of Unbinding over the parchment. Try the same two pages again, without the sign for negation.']],invitation(s));
-  })});
+function compare(s){
+  return talk(discovery,{action:'Take the parchment',next:()=>{
+    s.masterStage=stages.practice;
+    return {trial:currentTrial(s)};
+  }});
 }
 function reveal(s){
   return talk(ending,{action:'Follow him',next:()=>film('parcel',()=>{
     s.masterStage=stages.done;s.inventory.returnedBook=1;
     const name=s.name?'\n\n'+s.name:'';
-    return {title:'The second primer',text:'The same red leather. The same burn on the spine. Beneath the salt stains, in your father’s hand, you read your own name.'+name};
+    return {title:'The second primer',text:'It’s another copy of the book you just watched burn. On the first page, in your father’s handwriting, is your name.'+name};
   })});
 }
 export function meetMaster(s){
@@ -54,15 +60,16 @@ export function meetMaster(s){
     case stages.ashes:return talk(ashes,{action:'Take the parchment',next:()=>{
       s.masterStage=stages.first;return {trial:currentTrial(s)};
     }});
-    case stages.gift:return receive(s);
+    case stages.discovery:return compare(s);
     case stages.ending:return reveal(s);
-    case stages.done:return talk([['Master','Keep the lens close. And give your father my regards. You can leave out the bit about the fire.']]);
+    case stages.done:return talk([['Master','Give your father my regards. You can leave out the bit about the fire.']]);
     default:return talk([['Master','Your parchment is here.']],invitation(s));
   }
 }
 export function trialResult(s,trial){
   s.masterStage++;
-  if(s.masterStage===stages.gift)return receive(s);
+  if(s.masterStage===stages.discovery)return compare(s);
   if(s.masterStage===stages.ending)return reveal(s);
-  return talk(afterTrial[trial.level-26],invitation(s));
+  if(trial===trials[0])return talk([['Master','Good. Now turn the parchment over and prove it the other way round.']],invitation(s));
+  return {trial:currentTrial(s)};
 }

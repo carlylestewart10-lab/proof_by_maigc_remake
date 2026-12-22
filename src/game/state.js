@@ -9,14 +9,33 @@ export const saveKey = map => 'proof-by-magic.' + map.id + '.v3';
 // destination save. Never change the saved departure inventory.
 function arrivalInventory(map,inventory){
   const bag={...inventory};
+  delete bag.lens;
   for(const id of map.arrivalConsumes||[])delete bag[id];
   return bag;
+}
+
+// Older cave saves used two pages for the retired item. The next two
+// exercises are now pages 28 and 29. Keep their proofs and any later progress.
+function migrateTrials(saved){
+  if(!saved.inventory?.lens)return;
+  delete saved.inventory.lens;
+  for(const records of [saved.proofs,saved.drafts]){
+    if(!records)continue;
+    for(const [from,to] of [['p30','p28'],['p31','p29']]){
+      delete records[to];
+      if(records[from])records[to]={...records[from],id:to};
+      delete records[from];
+    }
+  }
+  if(saved.masterStage>=6&&saved.masterStage<10)
+    saved.masterStage=Math.max(6,saved.masterStage-2);
 }
 
 // A saved position belongs to its own side, but a later chapter stage
 // must bring its spellbook and inventory with it when reopening the file.
 export function restoreJourney(state,saved){
   if(saved?.passageVersion!==2||saved.passage==null)return;
+  migrateTrials(saved);
   const stage=state.passage??-1;
   if(saved.passage<stage)return;
   if(saved.passage===stage&&(saved.masterStage||0)<(state.masterStage||0))return;
@@ -64,6 +83,7 @@ export function loadGame(text,map) {
   if (!text) return state;
   const saved = JSON.parse(text);
   if (saved.version !== 3 || !saved.inventory) throw Error('Incompatible save');
+  migrateTrials(saved);
   const {player,inventory,removed,fed,started,name,task,visits,reacted,sailing,departed,drafts,proofs} = saved;
   state.inventory = arrivalInventory(map,inventory);
   state.removed = new Set(removed);

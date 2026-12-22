@@ -14,8 +14,16 @@ export function start(problem){
 export function advance(problem,state,action){
   const {actions,tip,level}=problem,{type}=action;
   if(actions&&!actions.includes(type))throw Error(problem.freeMethods?'That rule is not available in this exercise.':tip||'Use the method described on the information page.');
-  if(problem.bracket&&type==='match'&&!state.pending.some(f=>f.kind==='→I'))
+  if(problem.distinguishNegation&&type==='match'&&!state.pending.some(f=>f.kind==='→I'))
     throw Error('Open the goal and prove it inside a bracket.');
+  // These pages teach the two spellings before allowing the abbreviation.
+  // Record the button so replay enforces the same distinction as live input.
+  if(problem.distinguishNegation&&['intro','mp','apply'].includes(type)){
+    const source=type==='intro'?state.goal:action.refs?.map(r=>state.lines[r-1]?.text)
+      .find(text=>text?.startsWith('¬')||text?.includes('→'));
+    const symbol=source?.startsWith('¬')?'¬':'→';
+    if(source&&action.symbol!==symbol)throw Error('Use '+symbol+' for '+source+' on this page.');
+  }
   if(problem.openFirst&&!state.pending.length&&type!=='intro')
     throw Error('Select the goal and press → first.');
   if(level&&!problem.freeMethods){
@@ -73,7 +81,7 @@ export function step(problem,previous,action){
     }
     case 'copy':
       if(!a)throw Error('Choose an available fact.');
-      add('copy',a,{refs});break;
+      add('copy',a,{refs,text:lines[refs[0]-1].text});break;
     case 'refl':
       requireGoal();
       if(!isReflexive(goal))throw Error('The two sides must be identical.');
