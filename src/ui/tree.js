@@ -2,7 +2,7 @@ import {trialAvailable} from '../game/master.js';
 import {trials} from '../content/master.js';
 import {hasLogic,nodes,available,proficiency,nextPage} from '../content/proficiencies.js';
 import {lessonFor} from '../content/lessons.js';
-import {submitDraft} from '../game/spells.js';
+import {submitDraft,skipDraft,STORY_SKIP_ENABLED} from '../game/spells.js';
 import {lead} from '../game/journey.js';
 import {canCraftRaft} from '../game/inventory.js';
 import {proofEditor,makeSession} from '../parchment/view.js';
@@ -74,10 +74,16 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
     if(node.trial)begin();else info();
   }
 
+  function skipButtons(){
+    for(const id of ['skip-info-proof','skip-scroll-proof'])
+      el(id).hidden=!STORY_SKIP_ENABLED||!!s.proofs[selected.id];
+  }
+
   function info(){
     if(!selected)return;
     const lesson=lessonFor(selected.id);
     show('proof-info','Page '+selected.id.slice(1));
+    skipButtons();
     const body=el('lesson-copy');
     body.replaceChildren();
     for(const text of lesson.info){
@@ -88,32 +94,35 @@ export function proofTree(s,{show,sync,save,sound,dialog}){
   function begin(){
     if(!selected||busy)return;
     show('scroll','Page '+selected.id.slice(1));
+    skipButtons();
     const problem=lessonFor(selected.id);
     editor.open(problem,session);
     // A completed draft may have been saved just before the reward was recorded.
     if(session.now.done&&s.drafts[selected.id]?.actions)complete(session.now);
   }
 
-  async function complete(snapshot){
-    if(busy||!selected)return;
+  async function complete(snapshot,skip=false){
+    if(busy||!selected||skip&&(editor.busy||!STORY_SKIP_ENABLED||s.proofs[selected.id]))return;
     busy=true;
     const node=selected;
     el('editor').inert=true;
     try{
-      const answer=await submitDraft(s,node.id,snapshot.lines);
+      const answer=await (skip?skipDraft(s,node.id):submitDraft(s,node.id,snapshot.lines));
       if(answer.accepted){save();sound('page');}
       sync();
-      if(!el('scroll').hidden&&selected===node){
+      if((!el('scroll').hidden||!el('proof-info').hidden)&&selected===node){
         if(answer.dialog?.trial){
           busy=false;
           select(answer.dialog.trial);
         }else if(answer.dialog)dialog(answer.dialog);
+        else if(skip&&answer.accepted){busy=false;tree();}
         else editor.message(answer.message,!answer.accepted);
       }
     }catch{
       if(!el('scroll').hidden)editor.message('Unable to check this proof. Your draft is still here.',true);
     }finally{busy=false;el('editor').inert=false;}
   }
+  for(const id of ['skip-info-proof','skip-scroll-proof'])el(id).onclick=()=>complete(null,true);
   el('begin-proof').onclick=begin;
   el('proof-tree-back').onclick=tree;
   el('info-tree-back').onclick=tree;
