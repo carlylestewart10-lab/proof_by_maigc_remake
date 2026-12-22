@@ -61,7 +61,7 @@ export const logic=[
     ['Split the goal into its two parts.']],
   ['upper',['P ∨ Q','¬(P ∧ Q)'],'(P ∧ ¬Q) ∨ (Q ∧ ¬P)','cases choose intro pair mp',
     'At least one of P and Q is true, and they cannot both be true. Show that exactly one is true.',
-    ['Start with the disjunction in your assumptions.','Open cases before choosing a side of the goal.']]
+    []]
 ].map(([task,givens,goal,method,idea,guidance],i)=>{
   const openingHints=Array.isArray(guidance)?guidance:null;
   const tip=openingHints?openingHints.join(' '):guidance;
