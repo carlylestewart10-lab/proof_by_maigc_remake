@@ -13,19 +13,16 @@ export function start(problem){
 // Guided pages constrain the route. Free exercises still use every rule.
 export function advance(problem,state,action){
   const {actions,tip,level}=problem,{type}=action;
-  if(actions&&!actions.includes(type))throw Error(tip||'Use the method described on the information page.');
+  if(actions&&!actions.includes(type))throw Error(problem.freeMethods?'That rule is not available in this exercise.':tip||'Use the method described on the information page.');
   if(problem.openFirst&&!state.pending.length&&type!=='intro')
     throw Error('Select the goal and press → first.');
-  if(level){
+  if(level&&!problem.freeMethods){
     const inCase=state.pending.some(frame=>frame.kind==='∨E');
     if(level===9&&!state.pending.length&&type!=='choose')throw Error(tip);
-    if(level===17&&!state.pending.length&&type!=='explode')throw Error(tip);
     if(type==='choose'&&actions.includes('cases')&&!inCase)throw Error(tip);
     if(type==='cases'&&inCase)throw Error('Finish the two open cases first.');
     if(type==='explode'&&(!action.goal||actions.includes('cases')&&!inCase))throw Error(tip);
     if(type==='pair'&&state.goal!=='⊥')throw Error(tip);
-    if(level===16&&((type==='mp'&&state.pending.at(-1)?.kind!=='→E')||(type==='apply'&&state.goal!=='⊥')))throw Error(tip);
-    if(level===20&&type==='cases'&&!state.lines.some(l=>l.rule==='∧E'))throw Error(tip);
   }
   return step(problem,state,action);
 }

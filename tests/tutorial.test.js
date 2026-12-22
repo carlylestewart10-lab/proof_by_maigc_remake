@@ -155,14 +155,33 @@ test('opening hints taper off after level fifteen and resume on undo',async t=>{
   goal();el('not').onclick();given(0);assert.ok(hint());
   const late=level(16);
   editor.open(late);assert.equal(hint(),late.openingHints[0]);
-  goal();el('not').onclick();assert.equal(hint(),late.openingHints[1]);
+  goal();el('not').onclick();assert.equal(hint(),'');
   given(1);assert.equal(hint(),'');
   el('not').onclick();assert.equal(el('hint').className,'bad');
-  editor.undo();assert.equal(hint(),late.openingHints[1]);
+  editor.undo();assert.equal(hint(),'');
+  editor.undo();assert.equal(hint(),late.openingHints[0]);
+  editor.undo(true);assert.equal(hint(),'');
   editor.undo(true);assert.equal(hint(),'');
   const single=level(17);
   editor.open(single);assert.equal(hint(),single.openingHints[0]);
   goal();el('bottom').onclick();assert.equal(hint(),'');
+  for(const n of [18,19,20]){editor.open(level(n));assert.equal(hint(),'');}
   editor.open(late,makeSession(late,[{type:'intro'},{type:'given',index:1}]));
   assert.equal(hint(),'');
+});
+
+
+test('late lessons keep their original rule buttons',async t=>{
+  const {logic}=await import('../src/content/logic.js');
+  const el=fixture(t),editor=proofEditor(el('editor'));
+  const buttons=['imp','and','or','not','bottom','all','assumption'];
+  const expected=[
+    ['imp','not'],['not','bottom'],['or','not','bottom'],['or','not'],
+    ['and','or','not'],['and','not'],['and','not'],['imp','and','not'],
+    ['and','not'],['and','or','not']
+  ];
+  for(const [i,visible] of expected.entries()){
+    editor.open(logic[i+8]);
+    assert.deepEqual(buttons.filter(id=>!el(id).hidden),visible);
+  }
 });

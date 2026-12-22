@@ -39,3 +39,23 @@ test('Second cases exercise allows backward and mixed implication proofs',()=>{
     assert.deepEqual(verify(problem,now.lines),{accepted:true});
   }
 });
+
+
+test('late lessons accept alternative proof routes using their existing rule palette',()=>{
+  const act=(type,...refs)=>({type,refs}),given=index=>({type:'given',index});
+  const intro=act('intro'),match=act('match');
+  const routes=[
+    // Derive T first, then contradict ¬T.
+    [16,[intro,given(0),act('mp',1,2),given(1),act('mp',3,4),match]],
+    // Reach contradiction first, then use explosion forwards.
+    [17,[given(0),given(1),act('mp',1,2),{type:'explode',refs:[3],text:'Q'},match]],
+    // Open cases first, then split the given conjunction inside each bracket.
+    [20,[intro,act('cases',1),given(0),act('split',3),act('mp',2,4),match,given(0),act('split',3),act('mp',2,5),match]],
+  ];
+  for(const [level,actions] of routes){
+    const problem=logic[level-8];
+    const {now}=makeSession(problem,actions);
+    assert.ok(now.done,'Level '+level);
+    assert.deepEqual(verify(problem,now.lines),{accepted:true});
+  }
+});

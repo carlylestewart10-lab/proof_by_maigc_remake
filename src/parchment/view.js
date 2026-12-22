@@ -198,7 +198,7 @@ function logicRule(op){
   el('choices').hidden=true;
   const error=text=>status(text,true);
   if(op==='∨'){
-    if(onGoal&&goal?.op==='∨'&&(!allowed('choose')||allowed('cases')&&!s.pending.length))return error(problem.tip);
+    if(onGoal&&goal?.op==='∨'&&(!allowed('choose')||!problem.freeMethods&&allowed('cases')&&!s.pending.length))return error(problem.tip);
     if(onGoal&&goal?.op==='∨')return options('Choose one side to prove.',
       [goal.left,goal.right].map((f,side)=>[print(f),()=>run('choose',{side,refs:[]})]));
     if(!a||b||onGoal)return error('Select one fact or a disjunction goal.');
@@ -217,7 +217,7 @@ function logicRule(op){
     return error('Select a negated goal, a contradictory pair, or a negation together with the goal ⊥.');
   }
   if(onGoal&&!absurd(goal))return run('explode',{goal:true,refs:[]});
-  if(problem.level)return error(problem.tip);
+  if(problem.level&&!problem.freeMethods)return error(problem.tip);
   if(absurd(a)&&!b)return options('What follows from the contradiction?',[
     [s.goal,()=>run('explode',{text:s.goal})],['Use statement',text=>run('explode',{text})]
   ],true);

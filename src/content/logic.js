@@ -31,21 +31,21 @@ export const logic=[
     'Select ¬P below the gap and press ¬. Use P and P → Q to get Q. Write ¬Q and combine it with Q.'],
   ['release',['S → T','¬T'],'¬S','intro apply mp',
     'Try the same argument with different letters. What would happen if S were true?',
-    ['Open the negated goal by assuming S.','Write ¬T and use it to work backwards from ⊥.']],
+    ['Open an assumption block by using ¬ on the goal.']],
 
   ['trunk',['P','¬P'],'Q','explode mp',
     'From a contradiction you can deduce any statement. Even Q, which has nothing to do with P. This rule is sometimes called explosion.',
     ['Select Q below the gap and press ⊥.']],
   ['moths',['P ∨ Q','¬P'],'Q','cases explode mp',
-    'One of your cases is impossible. You still need to prove Q in that tab. This is where the previous rule helps.',
-    ['Write P ∨ Q and open cases.','Use ⊥ in the impossible case.']],
+    'This exercise combines disjunction and negation.',
+    []],
 
   ['bark',['¬P','¬Q'],'¬(P ∨ Q)','intro cases mp',
-    'This time you want to rule out a whole statement. Suppose P ∨ Q is true. You need to show that either possibility leads to a contradiction.',
-    ['Open the negated goal.','Consider the two cases in your new assumption.']],
+    'Here you are proving the negation of a disjunction.',
+    []],
   ['bark',['¬P ∧ ¬Q'],'¬(P ∨ Q)','split intro cases mp',
-    'You have the same information as before, now written on a single line. Can you separate it before opening the cases?',
-    ['Separate the conjunction before opening cases.','Both facts will be available in either case.']],
+    'The same assumptions are now combined in a conjunction.',
+    []],
 
   ['seal',['P','¬(P ∧ Q)'],'¬Q','intro pair mp',
     'You know P. You also know that P and Q cannot both be true. To show that Q is false, start by assuming Q.',
@@ -65,9 +65,20 @@ export const logic=[
 ].map(([task,givens,goal,method,idea,guidance],i)=>{
   const openingHints=Array.isArray(guidance)?guidance:null;
   const tip=openingHints?openingHints.join(' '):guidance;
+  const freeMethods=i+8>=16;
+  const actions=new Set(['given','copy','match','switch',...method.split(' ')]);
+  // Later pages retain their original rule buttons, but each available
+  // connective can be used in either direction without a scripted route.
+  if(freeMethods){
+    for(const action of ['intro','mp','apply'])actions.add(action); // ¬ is available throughout
+    if(actions.has('pair')||actions.has('split'))
+      for(const action of ['pair','split'])actions.add(action);
+    if(['cases','choose','either'].some(action=>actions.has(action)))
+      for(const action of ['cases','choose','either'])actions.add(action);
+  }
   return {
     task,level:i+8,givens,goal,info:[idea,...(openingHints||[tip])],tip,objects:[],
     ...(openingHints?{openingHints}:{}),
-    actions:['given','copy','match','switch',...method.split(' ')]
+    ...(freeMethods?{freeMethods}:{}),actions:[...actions]
   };
 });
