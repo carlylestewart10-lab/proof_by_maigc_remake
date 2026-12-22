@@ -42,6 +42,10 @@ export const ending=[
   ['Master','No. But something washed ashore the following winter.'],
   ['Master','And before you ask, no, I’m not going to burn this one.']
 ];
+export const farewell=[
+  ['Master','You’re ready to cross the Falla-Sea. There’s a ship leaving Underhaven soon.'],
+  ['Master','Give your father my regards. You can leave out the bit about the fire.']
+];
 export const trials=[
   [['¬P'],'P → ⊥','Open the goal with →. Use ¬ on P and ¬P to derive ⊥.'],
   [['P → ⊥'],'¬P','Open the goal with ¬. Use → on P and P → ⊥.'],

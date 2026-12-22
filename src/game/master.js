@@ -1,4 +1,4 @@
-import {meeting,ashes,discovery,ending,trials} from '../content/master.js';
+import {meeting,ashes,discovery,ending,farewell,trials} from '../content/master.js';
 
 // The stage advances after a clip ends or a trial is verified.
 export const stages={meeting:0,ashes:1,first:3,discovery:5,practice:6,ending:12,done:13};
@@ -46,7 +46,8 @@ function reveal(s){
   return talk(ending,{action:'Follow him',next:()=>film('parcel',()=>{
     s.masterStage=stages.done;s.inventory.returnedBook=1;
     const name=s.name?'\n\n'+s.name:'';
-    return {title:'The second primer',text:'It’s another copy of the book you just watched burn. On the first page, in your father’s handwriting, is your name.'+name};
+    return {title:'The second primer',text:'It’s another copy of the book you just watched burn. On the first page, in your father’s handwriting, is your name.'+name,
+      next:()=>talk(farewell)};
   })});
 }
 export function meetMaster(s){
@@ -62,7 +63,7 @@ export function meetMaster(s){
     }});
     case stages.discovery:return compare(s);
     case stages.ending:return reveal(s);
-    case stages.done:return talk([['Master','Give your father my regards. You can leave out the bit about the fire.']]);
+    case stages.done:return talk(farewell);
     default:return talk([['Master','Your parchment is here.']],invitation(s));
   }
 }
