@@ -37,7 +37,8 @@ function open(p,data=makeSession(p)){
   if(session!==data)expanded=!!p.lens&&!p.requireLens;
   problem=p;session=data;s=session.now;clear();render();
 }
-function cancelMotion(){generation++;animating=false;root.inert=false;}
+let stopWave;
+function cancelMotion(){stopWave?.();generation++;animating=false;root.inert=false;}
 function status(text,error=false){
   el('hint').className=error?'bad':s.done?'won':'';
   el('hint').textContent=text;
@@ -343,17 +344,39 @@ function undo(redo=false){
   clear();changed(session);render();
   playMotion(animateEdit(el('proof'),el('parts'),before,s,'switch'),()=>{if(s.done)completed(s);});
 }
+// Keep the old ink visible outside the same circle that draws the wave.
+function sweep(old,paper){
+  old.inert=true;old.setAttribute('aria-hidden','true');
+  old.classList.add('old-ink');
+  root.append(old);
+  old.querySelector('#ed-proof').scrollTop=el('proof').scrollTop;
+  const rect=paper.getBoundingClientRect(),lens=el('lens').getBoundingClientRect();
+  const x=lens.left+lens.width/2-rect.left,y=lens.top+lens.height/2-rect.top;
+  const radius=Math.hypot(Math.max(x,rect.width-x),Math.max(y,rect.height-y))+24;
+  old.style.setProperty('--origin',x+'px '+y+'px');
+  return new Promise(resolve=>{
+    let frame;
+    stopWave=()=>{
+      cancelAnimationFrame(frame);old.remove();stopWave=null;resolve();
+    };
+    const start=performance.now();
+    function tick(now){
+      const p=Math.max(0,(now-start)/1100);
+      if(p>=1)return stopWave();
+      old.style.setProperty('--reach',radius*p+'px');
+      frame=requestAnimationFrame(tick);
+    }
+    tick(start);
+  });
+}
 el('lens').onclick=()=>{
   if(animating)return;
+  const paper=root.querySelector('.paper');
+  const old=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?null:paper.cloneNode(true);
   expanded=!expanded;
   el('choices').hidden=true;
   render();
-  const paper=root.querySelector('.paper');
-  if(paper&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
-    paper.classList.remove('unbinding');
-    void paper.offsetWidth;
-    paper.classList.add('unbinding');
-  }
+  if(old)playMotion(sweep(old,paper),()=>{});
 };
 el('undo').onclick=()=>undo();el('redo').onclick=()=>undo(true);
 el('restart').onclick=()=>{Object.assign(session,makeSession(problem));s=session.now;clear();changed(session);render();};

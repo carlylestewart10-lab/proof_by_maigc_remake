@@ -22,7 +22,7 @@ export function filmFor(id,map,s){
         [5.13,9,'blaze',{anchor:'fire'}],[5.65,7.7,'cry',{anchor:'player',text:'NO!'}]],
       sounds:[[2.45,'paper'],[3.4,'paper'],[4.4,'paper'],[5.15,'flame'],[5.8,'thud']]};
     case 'lens':return {duration:5,camera:[[0,19,14,163],[4.9,18.6,13.7,130]],
-      effects:[[0,5,'artifact',{anchor:'master',title:'Lens of Unbinding'}]],sounds:[[.6,'chime'],[4.5,'page']]};
+      effects:[[0,5,'artifact',{anchor:'master',title:'Lens of Unbinding'}]],sounds:[[0,'lens']]};
     case 'parcel':return {duration:12,
       camera:[[0,19,14,198],[3.8,26.9,15.4,146],[6.6,27.2,15.5,114],[11,27.2,15.5,102]],
       cast:{master:[[0,18.1,14,'down',false],[.4,18.1,14],[1.5,20,17.2],[3.9,27.1,16.5,'right'],[5.35,27.1,16.5,'left']],
