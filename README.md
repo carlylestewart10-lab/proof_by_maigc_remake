@@ -4,6 +4,11 @@ Your father, Greyhaven’s finest sorcerer, left for the Zermelo Islands more th
 
 [Architecture diagram](#architecture) · [Where to edit](#where-to-edit) · [Content guide](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
+## Distribution
+
+- **Windows (64-bit)** — run `bash tools/build-windows.sh` with Node.js, GCC and GNU binutils (including PE/COFF support) on Linux to build `dist/Proof-by-Magic.exe`. The executable contains the complete offline game. It extracts the embedded game to a stable local path and opens it in the default modern browser. Game data stays in the Windows user configuration directory. No installer or server is required. The executable is unsigned.
+- **GitHub Pages** — publish the repository's `main` branch from `/(root)` in Settings → Pages. The existing index.html and modules work directly as a static site, and `.nojekyll` prevents preprocessing.
+
 ## Play Greyhaven
 
 Open the standalone **Proof-by-Magic.html** in a current browser. It includes the game, artwork and audio. The first chapter takes place in a single island village. You begin in ordinary clothes with an empty bag.
