@@ -49,9 +49,13 @@ Arrive at the boat landing without a prescribed objective. Speak to any two boat
 
 Underhaven is a full-sized, 192 × 132 underside of Crescent Bay with seven settlements, glowing roots, mushrooms, dark waterways, 29 dwellings and 38 wandering residents. Open the offline build with `node tools/pack.mjs --underhaven`, or press **G** / **↻** in Crescent Bay while standing on solid ground to turn over. The same control returns you to Crescent Bay. Equipment and proofs travel with you; local scenery and story progress stay with their island. Help Bartholomew reverse his spell and put on his boots. Proving the theorem inside the hollow tree takes you straight to Underhaven. After that, use **G** or **↻** on solid ground. The other side prepares in the background, so subsequent turns need no page reload. Restarting Crescent Bay resets both sides together. Build the standalone story preview with `node tools/pack.mjs --story` to open with Adaria’s invitation after her lessons. This preview has a separate save. The monkey and chicken ride on your shoulders until the conference.
 
+## Automated playthrough
+
+Run `node --test tests/playthrough.test.js` for a single fresh journey across all four maps. The test walks to each objective, operates the proof editor, submits all 33 real proofs, reloads saves after progression, and plays the three cutscene timelines. Run `node --test` for the entire regression suite.
+
 ## Temporary story testing
 
-Choose **Skip proof (test)** on a lesson page or parchment to receive the usual reward and continue the story. Skips count towards progression but are saved with a skipped flag and no proof evidence. They persist in that save. Use Settings to clear test progress before a mathematical playthrough. Set `STORY_SKIP_ENABLED=false` in [spells.js](src/game/spells.js) to disable both buttons and the bypass.
+The proof skip feature is disabled. For future story testing, set `STORY_SKIP_ENABLED=true` in [spells.js](src/game/spells.js). Choose **Skip proof (test)** on a lesson page or parchment to receive the usual reward and continue the story. Skips count towards progression but are saved with a skipped flag and no proof evidence. They persist in that save. Use Settings to clear test progress before a mathematical playthrough. Set `STORY_SKIP_ENABLED=false` in [spells.js](src/game/spells.js) to disable both buttons and the bypass.
 
 ## Visit the master
 

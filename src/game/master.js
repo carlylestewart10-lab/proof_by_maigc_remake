@@ -1,3 +1,4 @@
+import {masterSeat,handover} from '../content/places/cave.js';
 import {meeting,ashes,discovery,ending,farewell,trials} from '../content/master.js';
 
 // The stage advances after a clip ends or a trial is verified.
@@ -25,7 +26,7 @@ export function masterObjective(s){
 export function stageMaster(map,s){
   if(!s.cave)return;
   const man=map.objects.find(o=>o.id==='master');
-  man.readingDone=!!s.masterStage;
+  Object.assign(man,s.masterStage===stages.done?handover.master:masterSeat,{moving:false,readingDone:!!s.masterStage});
 }
 function talk(lines,end={}){
   const [[title,text],...rest]=lines;
@@ -45,6 +46,7 @@ function compare(s){
 function reveal(s){
   return talk(ending,{action:'Follow him',next:()=>film('parcel',()=>{
     s.masterStage=stages.done;s.inventory.returnedBook=1;
+    Object.assign(s.player,handover.player,{moving:false});
     const name=s.name?'\n\n'+s.name:'';
     return {title:'The second primer',text:'It’s another copy of the book you just watched burn. On the first page, in your father’s handwriting, is your name.'+name,
       next:()=>talk(farewell)};

@@ -1,3 +1,4 @@
+import {masterSeat} from '../content/places/cave.js';
 import {sprite,surface} from './pixels.js';
 import {noise,rng} from '../random.js';
 import {characterSprite} from './islanders.js';
@@ -44,8 +45,7 @@ export function caveFloor(map,tile){
     box(x,207+y,53,1,y%36<3?'#9a6544':'#602c2c');
     for(let j=0;j<3;j++)box(x+9+j*16+Math.abs(y%14-7),207+y,2,1,'#ae7248');
   }
-  const chair=map.objects.find(o=>o.id==='master');
-  const cx=chair.x*tile,cy=chair.y*tile;
+  const cx=masterSeat.x*tile,cy=masterSeat.y*tile;
   box(cx-12,cy-27,24,26,'#291b22');box(cx-10,cy-26,20,18,'#7a4331');
   for(const x of [-12,9])box(cx+x,cy-17,4,17,'#a06236');
   for(let i=0;i<7;i++)box(cx-11,cy-15+i*2,2,1,'#d7ad71');

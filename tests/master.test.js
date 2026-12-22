@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {lessonActions} from './lesson-proofs.js';
 import {trials} from '../src/content/master.js';
 import {stages,currentTrial,meetMaster,stageMaster} from '../src/game/master.js';
 import {cave} from '../src/content/places/cave.js';
@@ -15,15 +16,8 @@ import {filmFor} from '../src/content/films.js';
 import {routeTo} from '../src/game/navigation.js';
 
 const given=index=>({type:'given',index}),act=(type,...refs)=>({type,refs});
-const g=given(0),h=given(1),i=act('intro'),m=act('match'),mp=(...r)=>act('mp',...r);
-const routes=[
-  [{...i,symbol:'→'},g,{...mp(1,2),symbol:'¬'},m],
-  [{...i,symbol:'¬'},g,{...mp(1,2),symbol:'→'},m],
-  [g,h,mp(1,2),m],[i,g,mp(1,2),m],
-  [i,i,mp(1,2),m],[g,h,mp(1,2),given(2),mp(3,4),m],
-  [i,g,mp(1,2),h,mp(3,4),m],
-  [i,act('cases',1),g,mp(2,3),m,h,mp(2,3),m]
-];
+const g=given(0),m=act('match');
+const routes=trials.map(t=>lessonActions(t.id));
 function read(page){
   while(page?.next)page=page.next();
   return page;

@@ -1,5 +1,7 @@
 import {noise} from '../../random.js';
 
+export const masterSeat={x:18.1,y:14,face:'down',standing:false};
+export const handover={master:{x:27.1,y:16.5,face:'left',standing:true},player:{x:25.2,y:16.1,face:'right'}};
 const edge=noise(417);
 const warm=[255,145,53];
 function cliff(x,y){
@@ -19,7 +21,7 @@ export const cave={
       caveExit:[{y:-6,r:65,rgb:[91,159,183],ground:true,strength:.55}]
     }},
   populate({put}){
-    put('master',18.1,14).mobile=true;
+    put('master',masterSeat.x,masterSeat.y).mobile=true;
     put('seaChest',28.6,16.8);
     put('fire',20.5,15);
     put('sketches',21.3,10.65);

@@ -9,7 +9,7 @@ import {taskResult} from './tasks.js';
 
 // Temporary story testing switch. Set false to remove the buttons and
 // disable the bypass. Skipped pages are recorded without mathematical evidence.
-export const STORY_SKIP_ENABLED=true;
+export const STORY_SKIP_ENABLED=false;
 export function skipDraft(state,id){
   if(!STORY_SKIP_ENABLED)return {accepted:false,message:'Proof skipping is disabled.'};
   return submitPage(state,id,[],verifyProof,true);

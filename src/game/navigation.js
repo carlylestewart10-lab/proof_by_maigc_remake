@@ -27,7 +27,7 @@ export function canStand(map,s,x,y,{characters=true}={}) {
   }
   for(const o of map.near(x,y,4)){
     const t=types[o.id];
-    if(!t.solid || (!characters && t.group==='characters') || s.removed.has(o.uid) || !sameLevel(s.deck,o.deck))continue;
+    if(o.hidden || !t.solid || (!characters && t.group==='characters') || s.removed.has(o.uid) || !sameLevel(s.deck,o.deck))continue;
     const f=footprint(o);
     if(Math.abs(f.x-x)<f.w&&Math.abs(f.y-y)<f.h)return false;
   }
@@ -41,7 +41,7 @@ export function closest(map,s) {
   const targets=s.passage!=null?objective(s).targets:null;
   for(const o of map.near(s.player.x,s.player.y,6)){
     if (!sameLevel(s.deck,o.deck))continue;
-    if (s.removed.has(o.uid) || types[o.id].scenery || ['fence','rock'].includes(o.id)) continue;
+    if (o.hidden || s.removed.has(o.uid) || types[o.id].scenery || ['fence','rock'].includes(o.id)) continue;
     const d=distance(s.player,o);
     // Nearby conversation takes priority over harvesting dense vegetation.
     const rank=targets?.includes(o.name||o.id)?2:types[o.id].talkative?1:0;

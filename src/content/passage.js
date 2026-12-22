@@ -21,8 +21,8 @@ export const scenes=[
     ['Physician','Muscular contractions. Quite common.'],
     ['You','Ask him something only a living man could answer.'],
     ['Physician','Oswald, how many fingers am I holding up?'],
-    ['Oswald','Three. And if you come any nearer I shall have one of them.']
-  ],'Open the coffin',['Physician','I see.\n\nWould you excuse me a moment?']],
+    ['Oswald','I can’t see! I’m in a coffin!']
+  ],'Open the coffin',['Physician','Very well then, if you’ll excuse me.']],
   ['depth',up,'Oswald','Speak to Oswald beside the open coffin.',[
     ['Oswald','Who dug that grave?'],
     ['Gravedigger','I did, sir.'],

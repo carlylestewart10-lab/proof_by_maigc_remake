@@ -374,3 +374,14 @@ test('surface light drifts continuously and stays anchored to world coordinates'
   assert.ok(Math.abs(a[i]-reflection(x,y,2.05))<.12);
   assert.notEqual(a[i],reflection(x,y,6));
 });
+
+test('hidden objects cannot block walking or the interaction prompt',()=>{
+  const m=makeMap(greyhaven),s=newGame(m),o=m.objects.find(o=>o.id==='woodcutter');
+  assert.ok(!canStand(m,s,o.x,o.y));
+  Object.assign(s.player,{x:o.x,y:o.y});
+  o.hidden=true;
+  assert.ok(canStand(m,s,o.x,o.y));
+  assert.notEqual(closest(m,s),o);
+  o.hidden=false;
+  assert.ok(!canStand(m,s,o.x,o.y));
+});

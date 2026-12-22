@@ -114,10 +114,12 @@ export function* sceneSteps(canvas,map) {
     for(const layer of air)if(!layer.front)layer.paint(g,left,top,w,h,t);
 
     const world=s.bay?.hunter?[...map.objects,s.bay.hunter]:map.objects;
-    const objects=world.filter(o=>present(o,s) &&
-      o.x*tile>left-120 && o.x*tile<left+w+115 && o.y*tile>top-55 && o.y*tile<top+h+270);
+    const posed=shot?world.map(o=>{
+      const pose=shot.cast[o.uid]||shot.cast[o.id];
+      return pose?{...o,...pose}:o;
+    }):world;
+    const objects=posed.filter(o=>present(o,s) && o.x*tile>left-120 && o.x*tile<left+w+115 && o.y*tile>top-55 && o.y*tile<top+h+270);
     visible=layers(objects,{...player,id:'player',deck:s.deck||s.climb}).map(o=>{
-      if(shot){const pose=shot.cast[o.uid]||shot.cast[o.id];if(pose)o={...o,...pose};}
       const art=library(o,s,t);
       const [X,Y]=project(o.x,o.y);
       const shake=o.id==='coffin'&&s.passage===order.funeral&&t%4<.8;

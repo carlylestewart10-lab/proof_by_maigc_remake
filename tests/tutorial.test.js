@@ -9,22 +9,7 @@ import {greyhaven} from '../src/content/places/greyhaven.js';
 import {makeMap} from '../src/game/terrain.js';
 import {submitDraft} from '../src/game/spells.js';
 
-function fixture(t){
-  const nodes=new Map();
-  const el=id=>{
-    if(!nodes.has(id))nodes.set(id,node());
-    return nodes.get(id);
-  };
-  function node(){
-    return {style:{},children:[],append(...kids){this.children.push(...kids);},
-      replaceChildren(){this.children=[];},setAttribute(k,v){this[k]=v;},
-      querySelector(q){return q.startsWith('#ed-')?el(q.slice(4)):null;},focus(){},value:"",scrollIntoView(){}};
-  }
-  globalThis.document={getElementById:el,createElement:node};
-  globalThis.window={addEventListener(){}};
-  t.after(()=>{delete globalThis.document;delete globalThis.window;});
-  return el;
-}
+import {fixture} from './dom-fixture.js';
 
 test('all seven lessons can be solved through the shared tutorial controls',t=>{
   const el=fixture(t);
