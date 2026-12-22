@@ -30,7 +30,7 @@ export const discovery=[
   ['You','It’s the same proof both ways. I just swapped the signs.'],
   ['Master','Two sides of the same coin. When you write ¬P, you’re saying that P leads to falsehood.'],
   ['You','So I could have written P → ⊥ all along?'],
-  ['Master','Yes. In fact, I think you’ll find you can manage the rest of these without a single ¬.']
+  ['Master','Yes. In fact, I think you’ll find you can manage the rest of these using → wherever you’d normally use ¬.']
 ];
 export const ending=[
   ['You','Why bother with the sign at all?'],
@@ -45,15 +45,15 @@ export const ending=[
 export const trials=[
   [['¬P'],'P → ⊥','Open the goal with →. Use ¬ on P and ¬P to derive ⊥.'],
   [['P → ⊥'],'¬P','Open the goal with ¬. Use → on P and P → ⊥.'],
-  [['P','P → ⊥'],'⊥','Write both assumptions. Select the two lines and press → to derive ⊥.'],
-  [['P'],'(P → ⊥) → ⊥','Select the goal and press → to assume P → ⊥. Use it with P, just as you did on the last page.'],
-  [[], 'P → ((P → ⊥) → ⊥)'],
-  [['P','P → Q','Q → ⊥'],'⊥'],
-  [['P → Q','Q → ⊥'],'P → ⊥'],
-  [['P → ⊥','Q → ⊥'],'(P ∨ Q) → ⊥']
+  [['P','¬P'],'⊥','Write both assumptions. Select the two lines and press → to derive ⊥.'],
+  [['P'],'¬¬P','Select the goal and press → to assume ¬P. Use it with P, just as you did on the last page.'],
+  [[], 'P → ¬¬P'],
+  [['P','P → Q','¬Q'],'⊥'],
+  [['P → Q','¬Q'],'¬P'],
+  [['¬P','¬Q'],'¬(P ∨ Q)']
 ].map(([givens,goal,hint=''],i)=>({
   id:'p'+(26+i),level:26+i,trial:true,givens,goal,objects:[],
   info:hint?[hint]:[],tip:hint,freeMethods:true,
-  distinguishNegation:i<2,expanded:i>=2,
+  distinguishNegation:i<2,hideNegationButton:i>=2,
   actions:['given','copy','match','intro','mp','apply',...(i===7?['cases','choose','either','switch']:[])]
 }));

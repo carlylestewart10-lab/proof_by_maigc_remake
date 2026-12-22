@@ -186,7 +186,7 @@ test('late lessons keep their original rule buttons',async t=>{
   }
 });
 
-test('the master distinguishes the written signs, then removes negation',async t=>{
+test('the master distinguishes the written signs, then hides only the negation button',async t=>{
   const {trials}=await import('../src/content/master.js');
   const el=fixture(t),editor=proofEditor(el('editor'));
   const goal=()=>el('proof').children.find(e=>e.className==='line goal');
@@ -206,7 +206,8 @@ test('the master distinguishes the written signs, then removes negation',async t
   for(const trial of trials.slice(2)){
     editor.open(trial);
     assert.ok(el('not').hidden);
-    assert.ok(!math(goal()).includes('¬'));
+    assert.equal(math(goal()),trial.goal);
+    assert.ok([math(goal()),...el('givens').children.map(b=>b.textContent)].some(text=>text.includes('¬')));
     assert.equal(!!el('hint').textContent,trial.level<=29);
   }
 });

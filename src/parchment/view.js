@@ -21,8 +21,8 @@ const el=id=>root.querySelector('#ed-'+id);
 const make=(tag,cls,text='')=>{
   const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;
 };
-const display=text=>problem.expanded&&text.includes('¬')?print(parse(text,context.lang),true):text;
-const notation=f=>print(f,problem.expanded);
+const display=text=>problem.hideNegationButton&&text.includes('→')?print(parse(text,context.lang)):text;
+const notation=print;
 let problem,s,session,context,selected=[],onGoal=false,animating=false,generation=0;
 const allowed=type=>!problem.actions||problem.actions.includes(type);
 const current=()=>s.pending.at(-1);
@@ -314,7 +314,7 @@ function render(){
   el('imp').hidden=problem.trial?false:problem.level?![...problem.givens,problem.goal].some(f=>f.includes('→')):!!problem.actions&&!(allowed('mp')||allowed('apply')||allowed('intro')&&problem.goal.includes('→'));
   el('and').hidden=!!problem.actions&&!(allowed('pair')||allowed('split')||allowed('intro')&&problem.goal.includes('∧'));
   el('or').hidden=!(allowed('cases')||allowed('either')||allowed('choose'));
-  el('not').hidden=problem.expanded?true:problem.level?problem.level<13:!!problem.actions;
+  el('not').hidden=problem.hideNegationButton?true:problem.level?problem.level<13:!!problem.actions;
   el('bottom').hidden=!allowed('explode');
   el('all').hidden=!!problem.level||!!problem.actions&&!problem.goal.includes('∀');
   el('assumption').hidden=!allowed('assume');
