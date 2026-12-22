@@ -1,3 +1,4 @@
+import {worldSpeech} from './bubbles.js';
 import {order} from '../content/passage.js';
 import {occlusionLayer,obscures,opacityAt,bubbleY} from './occlusion.js';
 import {sameLevel,ladderPoint} from '../game/platforms.js';
@@ -176,17 +177,15 @@ export function* sceneSteps(canvas,map) {
       const [x,y]=project(o.x,o.y);
       arrows.push([x,y-(o.lift||0)-18]);
     }
+    let bubble;
     if(s.passage===order.funeral&&t%7<3.5){
       const c=visible.find(e=>e.o.id==='coffin');
       if(c&&Math.hypot(c.o.x-player.x,c.o.y-player.y)<11){
-        const x=Math.max(91,Math.min(w-91,c.X)),y=Math.max(24,c.Y-86);
-        g.save();g.fillStyle='#301e25';g.fillRect(x-90,y-15,180,30);
-        g.fillStyle='#fff0be';g.fillRect(x-88,y-13,176,26);
-        g.fillStyle='#372124';g.font='bold 10px monospace';g.textAlign='center';
-        g.fillText('Would somebody PLEASE',x,y-2);g.fillText('explain what’s going on?',x,y+9);
-        g.restore();
+        bubble={x:c.X,y:c.Y-86,width:180,height:30,font:10,
+          text:'Would somebody PLEASE\nexplain what’s going on?'};
       }
     }
+    worldSpeech(canvas,bubble);
     const dest=s.route[s.route.length-1];
     if(dest) {
       const [x,y]=project(dest.x,dest.y);

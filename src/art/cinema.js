@@ -1,3 +1,4 @@
+import {worldSpeech} from './bubbles.js';
 import {surface} from './pixels.js';
 import {smooth,clamp} from '../game/timeline.js';
 
@@ -10,9 +11,6 @@ function glow(g,x,y,r,c){
   const light=g.createRadialGradient(x,y,0,x,y,r);
   light.addColorStop(0,c);light.addColorStop(1,'transparent');
   g.save();g.globalCompositeOperation='lighter';g.fillStyle=light;g.fillRect(x-r,y-r,r*2,r*2);g.restore();
-}
-function label(g,text,x,y,size,c,max=250){
-  g.fillStyle=c;g.font='bold '+size+'px monospace';g.textAlign='center';g.fillText(text,Math.round(x),Math.round(y),max);
 }
 function book(g,x,y,scale=1,turn=0){
   g.save();g.translate(Math.round(x),Math.round(y));g.rotate(turn);g.scale(scale,scale);
@@ -81,6 +79,7 @@ export function cinema(canvas,scene,map,state,clip){
     }
     shot.screen=frame;
     const project=scene.draw(shot.cast.player?.emptyHanded?{...state,inventory:{...state.inventory,book:0}}:state,time,null,shot),c=frame.getContext('2d');
+    let cry;
     for(const {kind,props={},p,age} of shot.effects){
       const o=shot.cast[props.anchor]?.x!=null?shot.cast[props.anchor]:anchors.get(props.anchor);
       const [x,y]=o?project(o.x,o.y):[width/2,height/2];
@@ -110,10 +109,9 @@ export function cinema(canvas,scene,map,state,clip){
           particles(c,x,y,p,true);break;
         }
         case 'cry':{
-          const u=x-8+Math.round(Math.sin(age*55)*(1-p)),v=y-61;
-          box(c,u-2,v-2,38,21,ink);box(c,u,v,34,17,paper);
-          for(let j=0;j<5;j++)box(c,u+15+j,v+17+j,6-j,1,paper);
-          label(c,props.text,u+17,v+13,14,'#772c24');break;
+          cry={x:x+9+Math.round(Math.sin(age*55)*(1-p)),y:y-52.5,
+            width:38,height:21,font:14,text:props.text,tail:true};
+          break;
         }
         case 'bundle':case 'unwrap':{
           const v=y-14;
@@ -128,8 +126,11 @@ export function cinema(canvas,scene,map,state,clip){
     g.imageSmoothingEnabled=false;
     box(g,0,0,w,h,'#08070c');
     const cropH=shot.camera.height,cropW=cropH*aspect;
-    g.drawImage(frame,(width-cropW)/2+shot.offsetX,(height-cropH)/2+shot.offsetY,
-      cropW,cropH,(w-destW)/2,(h-destH)/2,destW,destH);
+    const cropX=(width-cropW)/2+shot.offsetX,cropY=(height-cropH)/2+shot.offsetY;
+    const scale=destH/cropH;
+    g.drawImage(frame,cropX,cropY,cropW,cropH,(w-destW)/2,(h-destH)/2,destW,destH);
+    worldSpeech(canvas,cry&&{...cry,x:(cry.x-cropX)*scale+(w-destW)/2,y:(cry.y-cropY)*scale+(h-destH)/2,
+      width:cry.width*scale,height:cry.height*scale,font:cry.font*scale});
     g.save();g.translate(w/2,h/2);
     for(const {kind,p,props} of shot.effects){
       if(kind==='cover')reveal(g,destW,destH,p,props.name);

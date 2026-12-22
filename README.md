@@ -168,7 +168,7 @@ flowchart TD
 | Mathematical proof checking | [Kernel](src/verifier/kernel.js) · [Formula syntax](src/verifier/formula.js) · [Terms](src/verifier/terms.js) · [Rewrites](src/verifier/rewrite.js) · [Peano definitions](src/verifier/peano.js) |
 | In-game lessons and tutorials | [Lesson catalogue](src/content/lessons.js) · [Shared editor](src/parchment/view.js) · [Submission verifier](src/verifier/check.js) |
 | Save format or starting inventory | [State](src/game/state.js) |
-| Cutscenes | [Clip data](src/content/films.js) · [Timeline](src/game/timeline.js) · [Playback](src/ui/cutscenes.js) · [Effects](src/art/cinema.js) |
+| Cutscenes | [Clip data](src/content/films.js) · [Timeline](src/game/timeline.js) · [Playback](src/ui/cutscenes.js) · [Effects](src/art/cinema.js) · [Speech bubbles](src/art/bubbles.js) |
 | Master’s trials | [Dialogue and lessons](src/content/master.js) · [Story checkpoints](src/game/master.js) |
 | Master’s cave | [Layout](src/content/places/cave.js) · [Interior art](src/art/cave.js) |
 | Passage story and interactions | [Scenes](src/content/passage.js) · [Progress](src/game/passage.js) · [Props](src/art/passage.js) |
