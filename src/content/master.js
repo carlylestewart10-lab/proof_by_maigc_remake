@@ -4,7 +4,7 @@ export const meeting=[
   ['You','When?'],
   ['Master','Forty-seven years ago.'],
   ['You','You must be thinking of someone else. He left Greyhaven three years ago.'],
-  ['Master','I know. I’ve counted twice. You’re welcome to check the leg of my chair.'],
+  ['Master','I know. I counted twice.'],
   ['You','Did he make it to the Zermelo Islands?'],
   ['Master','I saw him off. He said you’d want to follow him. How much sorcery do you know?'],
   ['You','I’ve worked through the whole of Propositional Logic. Georg gave me this primer.'],
@@ -20,15 +20,15 @@ export const ashes=[
   ['You','What?'],
   ['Master','A conjunction. P and Q.'],
   ['You','You prove P and you prove Q. Now get it out of the fire!'],
-  ['Master','Well, that’s the first chapter accounted for.'],
   ['You','You could have just asked me to close it.'],
   ['Master','I tried that with your father. He kept a finger in the page.'],
   ['Master','Now, how would you prove ¬P?'],
   ['You','I’d assume P and show that it leads to a contradiction.'],
   ['Master','And how would you prove P → ⊥?'],
   ['You','I’d assume P and…'],
-  ['Master','Go on.'],
-  ['You','Give me a piece of paper.']
+  ['Master','There. You felt it, didn’t you?'],
+  ['Master','Negation on one face of the coin. On the other, a path from P to falsehood. Turn it over as often as you like. It’s still one coin.'],
+  ['Master','Now you try. Take ¬P and prove P → ⊥. Then turn the parchment over and prove it the other way round.']
 ];
 export const gift=[
   ['You','Each statement implies the other. They’re equivalent.'],

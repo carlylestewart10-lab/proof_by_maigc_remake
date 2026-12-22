@@ -1,11 +1,25 @@
 // A short, low plucked note for gathering. Binding a page adds a fifth.
 let audio,enabled=true;
+// Slightly detuned voices swell together as the runes light up.
+function gateResonance(){
+  const now=audio.currentTime;
+  for(const [hz,volume,rise] of [[110,.05,1.6],[165,.034,2],[220,.023,1.3],[220.6,.019,1.5],[330,.012,2.4],[660.8,.005,2.8]]){
+    const voice=audio.createOscillator(),gain=audio.createGain();
+    voice.frequency.value=hz;
+    gain.gain.setValueAtTime(0,now);
+    gain.gain.linearRampToValueAtTime(volume,now+rise);
+    gain.gain.exponentialRampToValueAtTime(.00001,now+5);
+    voice.connect(gain).connect(audio.destination);
+    voice.start(now);voice.stop(now+5);
+  }
+}
 export function sound(event) {
   if(!enabled || !window.AudioContext)return;
   audio??=new AudioContext();
   if(audio.state==='suspended')audio.resume().catch(()=>{});
+  if(event==='gate')return gateResonance();
   if(['paper','stone','flame','thud'].includes(event)){
-    const [duration,hz,volume]={paper:[.24,3700,.042],stone:[2.45,190,.35],flame:[2.6,820,.12],thud:[.65,120,.55]}[event];
+    const [duration,hz,volume]={paper:[.24,3700,.042],stone:[2.45,145,.16],flame:[2.6,820,.12],thud:[.65,120,.55]}[event];
     const noise=audio.createBuffer(1,Math.ceil(duration*audio.sampleRate),audio.sampleRate);
     const samples=noise.getChannelData(0);
     for(let i=0;i<samples.length;i++){

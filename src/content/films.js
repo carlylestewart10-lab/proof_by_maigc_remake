@@ -10,7 +10,7 @@ export function filmFor(id,map,s){
         cast:{player:[[0,x,y,'up']]},
         effects:[[0,6,'door',{anchor:'gate',start:2.25,end:4.65}],
           [1,5.8,'runes',{anchor:'gate'}],[2.15,5.45,'dust',{anchor:'gate'}]],
-        sounds:[[1,'chime'],[2.2,'stone'],[4.55,'thud']]};
+        sounds:[[1,'gate'],[2.2,'stone']]};
     }
     case 'burn':return {duration:9,
       camera:[[0,x,y-1,216],[1.6,18.45,13.65,113],[4.2,18.8,13.5,103],[5.4,19.6,13.7,114],[8.9,19.6,14,137]],
