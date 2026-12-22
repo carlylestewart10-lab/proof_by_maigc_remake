@@ -81,7 +81,7 @@ export function passageResult(s,key,gain){
 export function passageInteraction(s,o){
   if(s.cave){
     if(o.id==='caveExit')return {destination:'crescent'};
-    if(o.id==='master'||o.id==='study'&&s.masterStage>=stages.desk)return meetMaster(s);
+    if(o.id==='master')return meetMaster(s);
     const notes={
       seaChest:s.masterStage===stages.done?'There’s a line of dried salt along the bottom.':'A brass lock holds the lid shut.',
       sketches:'Two charcoal drawings hang side by side. The first is of your father. The other is of you, just as you look today. Both sheets have yellowed with age.',

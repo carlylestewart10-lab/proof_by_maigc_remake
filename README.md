@@ -51,7 +51,7 @@ Underhaven is a full-sized, 192 × 132 underside of Crescent Bay with seven sett
 
 ## Visit the master
 
-After page 25, speak through the stone door and lay your hand on it. When the slabs part, press **E** again to enter. Speak to the master by the fire, then follow him to the desk. Press **Esc** or **Skip scene** to finish an animation immediately. The southern stairs return to the cliff.
+After page 25, speak through the stone door and lay your hand on it. When the slabs part, press **E** again to enter. Speak to the master by the fire to begin the trials. Press **Esc** or **Skip scene** to finish an animation immediately. The southern stairs return to the cliff.
 
 Pages 26–33 sit below the proficiency tree and add no extra percentage. The brass lens changes how negation is written across the parchment. Switching it leaves your proof and undo history intact.
 

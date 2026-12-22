@@ -1,7 +1,7 @@
-import {meeting,ashes,lesson,gift,ending,trials,afterTrial} from '../content/master.js';
+import {meeting,ashes,gift,ending,trials,afterTrial} from '../content/master.js';
 
 // The stage advances after a clip ends or a trial is verified.
-export const stages={meeting:0,ashes:1,desk:2,first:3,gift:5,lens:6,ending:12,done:13};
+export const stages={meeting:0,ashes:1,first:3,gift:5,lens:6,ending:12,done:13};
 export function currentTrial(s){
   if(!s.cave)return;
   const n=s.masterStage;
@@ -11,17 +11,15 @@ export function currentTrial(s){
 export function masterObjective(s){
   const n=s.masterStage||0;
   if(n===stages.done)return {text:''};
-  const text=n===stages.meeting?'Speak to the old man beside the fire.':n===stages.ashes?'Speak to the master by the fire.':
-    n===stages.desk?'Join the master at his desk.':currentTrial(s)?'Complete page '+currentTrial(s).level+' with the master.':
+  const text=n===stages.meeting?'Speak to the old man beside the fire.':n<stages.first?'Speak to the master by the fire.':
+    currentTrial(s)?'Complete page '+currentTrial(s).level+' with the master.':
     n===stages.gift?'Take the lens from the master.':'Ask the master what came ashore.';
   return {text,targets:['master']};
 }
 export function stageMaster(map,s){
   if(!s.cave)return;
   const man=map.objects.find(o=>o.id==='master');
-  const desk=s.masterStage>=stages.desk;
   man.readingDone=!!s.masterStage;
-  Object.assign(man,desk?{x:25.2,y:13.6,standing:true,face:'down'}:{x:18.1,y:14,standing:false,face:'down'});
 }
 function talk(lines,end={}){
   const [[title,text],...rest]=lines;
@@ -52,8 +50,8 @@ export function meetMaster(s){
       Object.assign(s.player,{x:19.3,y:15.9,face:'right'});
       return meetMaster(s);
     })});
-    case stages.ashes:return talk(ashes,{action:'Step aside',next:()=>film('desk',()=>{s.masterStage=stages.desk;})});
-    case stages.desk:return talk(lesson,{action:'Take the parchment',next:()=>{
+    case 2: // Saves made after the former walk to the desk.
+    case stages.ashes:return talk(ashes,{action:'Take the parchment',next:()=>{
       s.masterStage=stages.first;return {trial:currentTrial(s)};
     }});
     case stages.gift:return receive(s);

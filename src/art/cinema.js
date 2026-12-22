@@ -130,7 +130,7 @@ export function cinema(canvas,scene,map,state,clip){
           break;
         }
         case 'bundle':case 'unwrap':{
-          const v=y-(kind==='bundle'?14:21);
+          const v=y-14;
           book(c,x,v);
           const r=kind==='bundle'?0:p*15;
           for(const d of [-1,1])box(c,x+(d===1?0:-10)+d*r,v-9,10,18,'#ab855c');

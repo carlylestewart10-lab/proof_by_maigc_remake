@@ -21,18 +21,15 @@ export function filmFor(id,map,s){
         [4.32,5.22,'arc',{from:[18.45,13.2],to:[20.5,14.6],rise:26,turn:1}],
         [5.13,9,'blaze',{anchor:'fire'}],[5.65,7.7,'cry',{anchor:'player',text:'NO!'}]],
       sounds:[[2.45,'paper'],[3.4,'paper'],[4.4,'paper'],[5.15,'flame'],[5.8,'thud']]};
-    case 'desk':return {duration:3.9,
-      camera:[[0,19,14,163],[3.8,23.4,13.4,185]],
-      cast:{master:[[0,18.1,14],[.75,18.5,12.3],[3.2,24.5,12.3],[3.8,25.2,13.6,'down']]}};
-    case 'lens':return {duration:5,camera:[[0,25.2,13,163],[4.9,25.2,13,130]],
+    case 'lens':return {duration:5,camera:[[0,19,14,163],[4.9,18.6,13.7,130]],
       effects:[[0,5,'artifact',{anchor:'master',title:'Lens of Unbinding'}]],sounds:[[.6,'chime'],[4.5,'page']]};
     case 'parcel':return {duration:12,
-      camera:[[0,25,13,198],[2,27.7,15.2,130],[4,27.7,15.2,130],[6.1,27,12,110],[11,27,12,102]],
-      cast:{master:[[0,25.2,13.6],[1.8,27.1,16.5,'right'],[3.7,27.1,16.5,'up'],[5.8,26.9,13.45,'up']],
-        player:[[0,x,y],[2.1,24.9,15.5,'right'],[4.6,24.9,15.5],[6,25.6,13.7,'right']]},
-      effects:[[2,12,'lid',{anchor:'seaChest'}],[3.2,5.8,'bundle',{anchor:'master'}],
-        [5.8,6.6,'unwrap',{anchor:'study'}],[6.6,12,'cover',{name:s.name||'✧'}],[10.8,12,'fade']],
-      sounds:[[2,'thud'],[3.4,'paper'],[5.8,'paper'],[7,'chime']]};
+      camera:[[0,19,14,198],[3.8,26.9,15.4,146],[6.6,27.2,15.5,114],[11,27.2,15.5,102]],
+      cast:{master:[[0,18.1,14,'down',false],[.4,18.1,14],[1.5,20,17.2],[3.9,27.1,16.5,'right'],[5.35,27.1,16.5,'left']],
+        player:[[0,x,y],[.9,x,y],[1.9,21,16.1],[3.95,25.2,16.1,'right']]},
+      effects:[[4,12,'lid',{anchor:'seaChest'}],[4.9,5.8,'bundle',{anchor:'master'}],
+        [5.8,6.6,'unwrap',{anchor:'master'}],[6.6,12,'cover',{name:s.name||'✧'}],[10.8,12,'fade']],
+      sounds:[[4,'thud'],[4.9,'paper'],[5.8,'paper'],[7,'chime']]};
     default:throw Error('Unknown cutscene '+id);
   }
 }

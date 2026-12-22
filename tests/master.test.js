@@ -36,7 +36,7 @@ test('two distinct written forms, one formula and an initial bracket requirement
   assert.equal(print(parse('¬¬P'),true),'(P → ⊥) → ⊥');
 });
 
-test('burn, desk, eight verified trials, lens and parcel survive saves',async()=>{
+test('burn, eight verified trials, lens and parcel survive saves',async()=>{
   const map=makeMap(cave);
   let s=newGame(map);
   s.passage=scenes.length;s.name='Ada';s.inventory.book=1;
@@ -50,7 +50,6 @@ test('burn, desk, eight verified trials, lens and parcel survive saves',async()=
   };
   film('burn',read(meetMaster(s)));save();
   assert.ok(!s.inventory.book);
-  film('desk',read(meetMaster(s)));save();
   assert.ok(routeTo(map,s,map.objects.find(o=>o.id==='master'),true));
   let message=read(meetMaster(s));
   for(const [index,trial] of trials.entries()){

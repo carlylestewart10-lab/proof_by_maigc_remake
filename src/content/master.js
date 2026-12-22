@@ -23,17 +23,12 @@ export const ashes=[
   ['Master','Well, that’s the first chapter accounted for.'],
   ['You','You could have just asked me to close it.'],
   ['Master','I tried that with your father. He kept a finger in the page.'],
-  ['Master','Come over to the desk. I’d like to see how much of the last chapter survived.']
-];
-export const lesson=[
-  ['Master','There’s a little drawing of a cow on the last page. Do you remember it?'],
-  ['You','The one with five legs?'],
-  ['Master','That fifth one was meant to be a tail. Now, suppose I told you there was a cow in this room.'],
-  ['You','There isn’t.'],
-  ['Master','How do you know?'],
-  ['You','If there were, I’d see it. I can see the whole room and there’s no cow.'],
-  ['Master','You allowed me my cow for a moment. Then you showed me that it led to a contradiction.'],
-  ['Master','Here. See if you can put that argument on paper.']
+  ['Master','Now, how would you prove ¬P?'],
+  ['You','I’d assume P and show that it leads to a contradiction.'],
+  ['Master','And how would you prove P → ⊥?'],
+  ['You','I’d assume P and…'],
+  ['Master','Go on.'],
+  ['You','Give me a piece of paper.']
 ];
 export const gift=[
   ['You','Each statement implies the other. They’re equivalent.'],
