@@ -1,4 +1,4 @@
-import {surface,sprite} from './pixels.js';
+import {surface} from './pixels.js';
 import {smooth,clamp} from '../game/timeline.js';
 
 const ink='#211621',gold='#ffcf72',paper='#ffe3a6';
@@ -34,10 +34,14 @@ function particles(g,x,y,p,fire){
   }
   g.globalAlpha=1;
 }
+// Paint the close-up directly on the display canvas. Page marks and type
+// stay sharp through the zoom, independent of the world pixel grid.
 function reveal(g,w,h,p,name){
-  const a=smooth(clamp(p*4)),x=w/2,y=h/2;
-  box(g,0,0,w,h,'rgba(12,8,17,'+(.84*a)+')');
-  g.translate(x,y);g.scale(.24+.76*a,.24+.76*a);
+  const a=smooth(clamp(p*4)),scale=h/102*(.24+.76*a);
+  g.save();
+  g.fillStyle='rgba(12,8,17,'+(.84*a)+')';
+  g.fillRect(-w/2,-h/2,w,h);
+  g.scale(scale,scale);
   box(g,-56,-40,112,81,ink);box(g,-54,-38,108,77,'#77342c');
   box(g,-50,-35,100,70,'#bc7849');box(g,-48,-33,96,66,'#702c2b');
   for(let d of [-1,1]){
@@ -45,10 +49,21 @@ function reveal(g,w,h,p,name){
     for(let j=0;j<7;j++)box(g,d*23+Math.sin(4*j)*15,20+Math.cos(j)*4,1+j%3,2,'#d3b583');
   }
   box(g,-1,-32,2,64,'#9b724c');box(g,-50,6,6,11,'#432326');
-  for(let j=0;j<10;j++)box(g,-39,-22+j*4,17+9*Math.sin(j*4),1,'#ac825b');
-  box(g,-36,-4,26,14,'#f7dfab');label(g,'¬P',-23,6,11,'#754833');
-  g.globalAlpha=clamp((p-.25)*5);label(g,name,22,2,10,'#593029',36);
-  box(g,7,6,30,1,'#b28a5b');
+  // Leave a real gap in the writing for the formula.
+  g.strokeStyle='#a6774c';g.lineWidth=.52;g.lineCap='round';
+  g.beginPath();
+  for(const [y,end] of [[-22,-9],[-19,-6],[-16,-12],[-13,-18],[12,-8],[15,-10],[18,-6],[21,-17]]){
+    g.moveTo(-37,y);g.lineTo(end,y);
+  }
+  g.stroke();
+  g.fillStyle='#57311e';g.textAlign='center';
+  g.font='bold 14px "Cambria Math","DejaVu Serif",Georgia,serif';
+  g.fillText('¬P',-22,5);
+  g.globalAlpha=clamp((p-.25)*5);
+  g.font='italic bold 9px Georgia,serif';
+  g.fillText(name,22,2,35);
+  g.beginPath();g.moveTo(7,6);g.lineTo(37,6);g.stroke();
+  g.restore();
 }
 export function cinema(canvas,scene,map,state,clip){
   // One padded world buffer per clip. Only the crop changes during a zoom.
@@ -107,8 +122,6 @@ export function cinema(canvas,scene,map,state,clip){
           for(const d of [-1,1])box(c,x+(d===1?0:-10)+d*r,v-9,10,18,'#ab855c');
           box(c,x-10,v,20,2,'#ebbf7b');break;
         }
-        case 'cover':reveal(c,width,height,p,props.name);break;
-        case 'fade':c.globalAlpha=smooth(p);box(c,0,0,width,height,'#000');break;
       }
       c.restore();
     }
@@ -117,5 +130,14 @@ export function cinema(canvas,scene,map,state,clip){
     const cropH=shot.camera.height,cropW=cropH*aspect;
     g.drawImage(frame,(width-cropW)/2+shot.offsetX,(height-cropH)/2+shot.offsetY,
       cropW,cropH,(w-destW)/2,(h-destH)/2,destW,destH);
+    g.save();g.translate(w/2,h/2);
+    for(const {kind,p,props} of shot.effects){
+      if(kind==='cover')reveal(g,destW,destH,p,props.name);
+      if(kind==='fade'){
+        g.globalAlpha=smooth(p);g.fillStyle='#000';
+        g.fillRect(-destW/2,-destH/2,destW,destH);
+      }
+    }
+    g.restore();
   };
 }
