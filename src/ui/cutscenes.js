@@ -14,15 +14,20 @@ export function director(canvas,scene,map,s,sound){
     tick(dt){active?.tick(dt);},
     play(id,finish){
       const clip=filmFor(id,map,s);
-      const paint=cinema(canvas,scene,map,s);
+      // Composite at display resolution so each camera step is a screen pixel.
+      // The normal world viewport is restored by changePlace on completion.
+      const ratio=Math.min(window.devicePixelRatio||1,2,2560/Math.max(canvas.clientWidth,canvas.clientHeight));
+      canvas.width=Math.round(canvas.clientWidth*ratio);
+      canvas.height=Math.round(canvas.clientHeight*ratio);
+      const paint=cinema(canvas,scene,map,s,clip);
       const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let lastFrame=-1;
+      const first=clip.camera[0],last=clip.camera.at(-1);
+      const steady={x:(first[1]+last[1])/2,y:(first[2]+last[2])/2,height:Math.max(...clip.camera.map(k=>k[3]))};
       document.body.classList.add('filming');
       skip.hidden=false;skip.focus();
       active=timeline(clip,(shot,t)=>{
-        const frame=Math.floor(t*2);
-        if(!reduced||frame!==lastFrame)paint(shot,t);
-        lastFrame=frame;
+        if(reduced)shot.camera=steady;
+        paint(shot,t);
       },sound,()=>{
         active=null;skip.hidden=true;document.body.classList.remove('filming');
         canvas.focus();finish();

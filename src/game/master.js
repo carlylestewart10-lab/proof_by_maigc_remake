@@ -58,7 +58,7 @@ export function meetMaster(s){
     }});
     case stages.gift:return receive(s);
     case stages.ending:return reveal(s);
-    case stages.done:return talk([['Master','Keep the lens close. And if you find him, tell him I kept my promise.']]);
+    case stages.done:return talk([['Master','Keep the lens close. And give your father my regards. You can leave out the bit about the fire.']]);
     default:return talk([['Master','Your parchment is here.']],invitation(s));
   }
 }

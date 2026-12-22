@@ -102,8 +102,10 @@ export function* sceneSteps(canvas,map) {
     left=Math.max(0,Math.min(ground.width-w,Math.round(player.x*tile-w/2)));
     top=Math.max(0,Math.min(ground.height-h,Math.round((style.interior&&h>=260?ground.height/2:player.y*tile-Math.min(29,h*.1))-h/2)));
     if(shot){
-      left=Math.round(shot.camera.x*tile-w/2);
-      top=Math.round(shot.camera.y*tile-h/2);
+      // Keep the pixel grid stable and carry the subpixel pan into the final crop.
+      const x=shot.camera.x*tile-w/2,y=shot.camera.y*tile-h/2;
+      left=Math.floor(x);top=Math.floor(y);
+      shot.offsetX=x-left;shot.offsetY=y-top;
       g.fillStyle='#000';g.fillRect(0,0,w,h);
     }
     g.imageSmoothingEnabled=false;

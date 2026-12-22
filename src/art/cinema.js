@@ -65,13 +65,15 @@ function reveal(g,w,h,p,name){
   g.globalAlpha=clamp((p-.25)*5);label(g,name,22,2,10,'#593029',36);
   box(g,7,6,30,1,'#b28a5b');
 }
-export function cinema(canvas,scene,map,state){
-  const g=canvas.getContext('2d'),frame=surface(1,1).canvas,lens=lensArt();
+export function cinema(canvas,scene,map,state,clip){
+  // One padded world buffer per clip. Only the crop changes during a zoom.
+  const w=canvas.width,h=canvas.height,aspect=Math.max(1.6,Math.min(2.3,w/h));
+  const widest=Math.max(...clip.camera.map(key=>key[3]));
+  const height=2*Math.ceil(widest/2)+4,width=2*Math.ceil(widest*aspect/2)+4;
+  const destH=Math.min(h*.9,w/aspect),destW=destH*aspect;
+  const g=canvas.getContext('2d'),frame=surface(width,height).canvas,lens=lensArt();
   const anchors=new Map(map.objects.map(o=>[o.id,o]));
   return (shot,time)=>{
-    const w=canvas.width,h=canvas.height;
-    const height=Math.round(shot.camera.height),width=Math.round(height*Math.max(1.6,Math.min(2.3,w/h)));
-    if(frame.width!==width||frame.height!==height){frame.width=width;frame.height=height;}
     for(const {kind,props,age} of shot.effects){
       if(kind==='handOff')shot.cast.player.emptyHanded=true;
       if(kind==='door')shot.cast[props.anchor]={aperture:Math.round(16*smooth(clamp((age-props.start)/(props.end-props.start))))};
@@ -141,7 +143,8 @@ export function cinema(canvas,scene,map,state){
     }
     g.imageSmoothingEnabled=false;
     box(g,0,0,w,h,'#08070c');
-    const scale=Math.min(w/width,h*.9/height);
-    g.drawImage(frame,(w-width*scale)/2,(h-height*scale)/2,width*scale,height*scale);
+    const cropH=shot.camera.height,cropW=cropH*aspect;
+    g.drawImage(frame,(width-cropW)/2+shot.offsetX,(height-cropH)/2+shot.offsetY,
+      cropW,cropH,(w-destW)/2,(h-destH)/2,destW,destH);
   };
 }
